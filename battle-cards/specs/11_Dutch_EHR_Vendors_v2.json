@@ -1,0 +1,250 @@
+{
+ "number": "11",
+ "title": "Dutch EHR Vendors",
+ "file_slug": "Dutch_EHR_Vendors",
+ "constraints": "Netherlands; EHR and health-IT vendors serving Dutch care; lead: customer demand and EHDS; neutral, no vendor endorsed; first step: a reusable OMOP export built with one pilot hospital and OHDSI NL",
+ "who": "EHR and health-IT vendors serving Dutch care: ChipSoft (HiX), Epic (4 of 7 UMCs), PharmaPartners (GP systems), Philips, Siemens Healthineers.",
+ "role": "Product manager data & analytics (roadmap); CTO / head of interoperability (standards, EHDS); account lead for hospitals (customer demand).",
+ "why": "A vendor-supported OMOP export turns a pipeline each customer builds by hand into a product feature that helps customers meet the EHDS.",
+ "pitch": "From 2029 your hospital customers must open their data for research under the EHDS, and many already build OMOP pipelines from your system by hand, one by one. Build that export once, in the product, on OMOP, the open model European research networks use. Every customer gets the same tested output, your support load drops and your product is EHDS-ready. Which customer would pilot it with OHDSI NL?",
+ "problem_subhead": "Challenges commonly reported by EHR vendors and their customers",
+ "rows": [
+  {
+   "problem": "**Each hospital builds its own OMOP pipeline.** Customers map the same EHR tables and codes by hand, then ask the vendor for extracts one by one.",
+   "themes": [
+    "Duplication",
+    "Cost",
+    "Support load"
+   ],
+   "solution": "**Build the OMOP export once, in the product.** Mapping logic maintained with each release, so every customer on the same EHR gets the same tested output.",
+   "tools": [
+    "WhiteRabbit",
+    "Rabbit-in-a-Hat",
+    "Usagi",
+    "Athena vocabularies"
+   ],
+   "proof_label": "Reuse",
+   "proof": "UTSW built its Epic-to-OMOP ETL in Epic's own warehouse tooling: 25 OMOP tables refreshed daily, packaged to move to other Epic sites[^10]. US Epic sites share Clarity and Caboodle code for OMOP v5.4[^13]."
+  },
+  {
+   "problem": "**EHDS makes secondary use a customer duty.** From 26 Mar 2029 hospitals must supply requested data within three months; each request is still a bespoke extract.",
+   "themes": [
+    "EHDS",
+    "Deadlines",
+    "Customer demand"
+   ],
+   "solution": "**An EHDS-ready output in the product.** A standard OMOP copy with automated quality checks, so customers answer permits from data already prepared.",
+   "tools": [
+    "DataQualityDashboard",
+    "Achilles",
+    "Broadsea",
+    "Strategus"
+   ],
+   "proof_label": "Regulatory",
+   "proof": "EHDS secondary-use duties apply from 26 Mar 2029, with a three-month limit to supply data[^5]; the Dutch access body must be ready by 26 Mar 2029[^6]."
+  },
+  {
+   "problem": "**Openness is now a buying and legal criterion.** Hospitals report lock-in and rank interoperability first; the EHDS bars features that restrict export.",
+   "themes": [
+    "Interoperability",
+    "Tenders",
+    "Compliance"
+   ],
+   "solution": "**Open, documented export as a product feature.** OMOP for research next to the EHDS exchange format for care: a public standard customers can check.",
+   "tools": [
+    "CommonDataModel",
+    "Athena vocabularies",
+    "github.com/OHDSI"
+   ],
+   "proof_label": "Market",
+   "proof": "Hospitals named interoperability most often when choosing an EHR and described being locked in (KPMG for ACM, 2021)[^3]; under the EHDS, EHR systems may not restrict data export[^4]."
+  },
+  {
+   "problem": "**No national secondary-use model yet.** Health-RI has not adopted one, so vendors risk building custom exports per project, consortium or region.",
+   "themes": [
+    "Standards",
+    "Uncertainty",
+    "Rework"
+   ],
+   "solution": "**Follow the model European networks use.** OMOP is the common model of EHDEN and the OHDSI network, so one export serves Dutch and EU requests.",
+   "tools": [
+    "EHDEN Portal",
+    "OHDSI Europe",
+    "OHDSI network"
+   ],
+   "proof_label": "Standards",
+   "proof": "Health-RI's advisory board advised building oncology data on an existing model, \"preferably OMOP\" (June 2025)[^7]; EHDEN has 187 data partners in 29 countries, 10 of them Dutch[^9]."
+  },
+  {
+   "problem": "**OMOP skills are scarce in product teams.** Vocabulary mapping and data-quality work are specialist tasks outside the core EHR roadmap.",
+   "themes": [
+    "Skills",
+    "Cost",
+    "Time to market"
+   ],
+   "solution": "**Open tools and a Dutch community to build with.** No license fees; OHDSI NL members bring mapping experience, review and a pilot site.",
+   "tools": [
+    "HADES (CRAN)",
+    "EHDEN Academy",
+    "Book of OHDSI",
+    "OHDSI workgroups"
+   ],
+   "proof_label": "Community",
+   "proof": "OHDSI NL had 92 members and 8 data partners in 2025 and built an inventory of mappings by Dutch data holders[^8]; OHDSI tools are open source[^12]."
+  }
+ ],
+ "use_cases": [
+  {
+   "title": "EHDS dataset descriptions & permits",
+   "text": "Customers profile their OMOP data and answer access-body requests from a prepared, checked copy.",
+   "tools": [
+    "Achilles",
+    "DataQualityDashboard",
+    "Strategus"
+   ]
+  },
+  {
+   "title": "Network studies for customers",
+   "text": "Hospitals join EHDEN, DARWIN EU and OHDSI studies without a separate conversion project.",
+   "tools": [
+    "ATLAS",
+    "CohortDiagnostics",
+    "Strategus"
+   ]
+  },
+  {
+   "title": "Pathway & outcome dashboards",
+   "text": "Standard treatment-pathway and outcome analyses that run unchanged at every customer site.",
+   "tools": [
+    "Characterization",
+    "IncidencePrevalence",
+    "Ares"
+   ]
+  },
+  {
+   "title": "Release-safe mapping maintenance",
+   "text": "Vocabulary updates and data-quality checks run with each product release, not per hospital.",
+   "tools": [
+    "Usagi",
+    "Athena vocabularies",
+    "DataQualityDashboard"
+   ]
+  }
+ ],
+ "value": [
+  {
+   "v": "25",
+   "fn": "10",
+   "k": "OMOP tables refreshed daily",
+   "src": "UTSW: Epic warehouse ETL, built for reuse"
+  },
+  {
+   "v": "<1 hr",
+   "fn": "10",
+   "k": "nightly load of a 200M+ row table",
+   "src": "UTSW OMOP condition table"
+  },
+  {
+   "v": "22,000",
+   "fn": "11",
+   "k": "effect estimates from one study package",
+   "src": "LEGEND-HTN, 9 databases, 4.9M patients"
+  }
+ ],
+ "numbers": [
+  {
+   "v": "14%",
+   "fn": "1",
+   "k": "Dutch hospitals on Epic, 2024 (ChipSoft 71%)"
+  },
+  {
+   "v": "2029",
+   "fn": "6",
+   "k": "Dutch EHDS access body ready (26 Mar)"
+  },
+  {
+   "v": "3 mo",
+   "fn": "5",
+   "k": "maximum time to supply data to the access body"
+  },
+  {
+   "v": "92",
+   "fn": "8",
+   "k": "OHDSI NL members in 2025 (8 data partners)"
+  },
+  {
+   "v": "10",
+   "fn": "9",
+   "k": "Dutch EHDEN data partners"
+  },
+  {
+   "v": "100%",
+   "fn": "12",
+   "k": "open-source OHDSI tools, no license fees"
+  }
+ ],
+ "steps": [
+  "Pick a pilot hospital with OHDSI NL",
+  "Build the OMOP export together",
+  "Validate with DQD & a network study",
+  "Offer the export to all customers"
+ ],
+ "sources": [
+  {
+   "label": "M&I 2024",
+   "url": "https://www.computable.nl/?p=328322"
+  },
+  {
+   "label": "ACM 2021",
+   "url": "https://acm.nl/sites/default/files/documents/zis-epd-systemen-marktproblemen-en-oplossingsrichtingen-een-tussenstand.pdf"
+  },
+  {
+   "label": "KPMG 2021",
+   "url": "https://acm.nl/sites/default/files/documents/market-survey-into-information-systems-and-digital-data-exchange-in-the-hospital-sector.pdf"
+  },
+  {
+   "label": "EC EHR rules",
+   "url": "https://health.ec.europa.eu/ehealth-digital-health-and-care/certification-ehr-systems_en"
+  },
+  {
+   "label": "Bird & Bird",
+   "url": "https://biotalk.twobirds.com/post/102k70n/health-data-holders-obligations-under-the-ehds-what-when-and-how-will-we-know"
+  },
+  {
+   "label": "VWS 2026",
+   "url": "https://www.eerstekamer.nl/brief_in/20260518/stand_van_zaken_implementatie/f=/vmxndtqbuiy3.pdf"
+  },
+  {
+   "label": "Health-RI",
+   "url": "https://www.health-ri.nl/sites/healthri/files/2025-09/Health-RI%20International%20Advisory%20Board%20Report%20June%202025.pdf"
+  },
+  {
+   "label": "OHDSI NL 2025",
+   "url": "https://www.ohdsi-europe.org/assets/shared/OHDSI%20Europe%20NN%20overview%202025.pdf"
+  },
+  {
+   "label": "EHDEN",
+   "url": "https://ehden.eu/datapartners/"
+  },
+  {
+   "label": "UTSW 2023",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2023/10/10-Willett-BriefReport.pdf"
+  },
+  {
+   "label": "Lancet 2019",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6924620"
+  },
+  {
+   "label": "GitHub",
+   "url": "https://github.com/OHDSI"
+  },
+  {
+   "label": "Corewell",
+   "url": "https://forums.ohdsi.org/t/omop-vi-the-undiscovered-caboodle/25210"
+  }
+ ],
+ "sources_as_of": "Dec 2026",
+ "version": "v2",
+ "date": "Dec 2026",
+ "model": "Claude Opus 5.5 (claude-opus-5-5)"
+}

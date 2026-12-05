@@ -1,0 +1,230 @@
+{
+  "_about": "Region settings for the OHDSI NL map. build.py combines these with data.json, intro.html, sections.html, footer.html and logo.svg.",
+  "pageTitle": "OMOP Landscape NL",
+  "eyebrow": "OHDSI NL · OKR 1 2026",
+  "title": "Who is doing what with OMOP in the Netherlands",
+  "byline": "Led by the OHDSI NL OKR 1 team",
+  "mapTitle": "Radial map of Dutch organisations and OMOP initiatives",
+  "searchPlaceholder": "Organisation, initiative or keyword, e.g. Rotterdam, cancer, HiX",
+  "hub": {
+    "label": "OHDSI NL",
+    "logo": "logo.svg",
+    "logoBox": [
+      -37,
+      -37.8,
+      74,
+      74
+    ]
+  },
+  "statusLabels": {
+    "lead": "Leads OHDSI NL",
+    "active": "Known OMOP work",
+    "planned": "Planning OMOP work",
+    "engaged": "Engaged with OHDSI NL",
+    "declined": "Declined OMOP",
+    "none": "No known OMOP activity"
+  },
+  "feedback": {
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001",
+    "initiativesSheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=2001"
+  },
+  "verify": {
+    "nodeLabel": "From OHDSI NL meetings and notes",
+    "nodeShort": "From OHDSI NL",
+    "nodeText": "Reported at OHDSI NL meetings or in OKR notes; nobody involved has checked it in the feedback sheet yet."
+  },
+  "texts": {
+    "overviewEngaged": "{n} more organisations are engaged with OHDSI NL, mostly through the February and April 2026 meetings. Most of the rim has no known OMOP activity yet: that is where awareness work would start.",
+    "noFacts": "Nothing confirmed yet. Does anyone in OHDSI NL know someone here?"
+  },
+  "extraQuestions": [
+    [
+      "Zorginstituut and Health-RI",
+      "named as a use case for OKR 1.2, but no owner yet."
+    ]
+  ],
+  "battleCards": {
+    "cards": {
+      "01": {
+        "label": "01 Data Partner",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p43"
+      },
+      "02": {
+        "label": "02 Pharma & Biotech",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p44"
+      },
+      "03": {
+        "label": "03 University Hospital Leadership",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p45"
+      },
+      "04": {
+        "label": "04 Regulators & National Authorities",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p46"
+      },
+      "05": {
+        "label": "05 Patient Organizations",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p47"
+      },
+      "06": {
+        "label": "06 Academic Research Institutions",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p48"
+      },
+      "07": {
+        "label": "07 Dutch Health Insurers",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.h37b9e8904c9431a_2_75",
+        "local": true
+      },
+      "08": {
+        "label": "08 Dutch University Medical Centers",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.h37b9e8904c9431a_8_0",
+        "local": true
+      },
+      "09": {
+        "label": "09 Dutch Research Funders",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.h5e30787756a94102_7_0",
+        "local": true
+      },
+      "10": {
+        "label": "10 Dutch Health Infrastructure & Standards",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.h5e30787756a94102_10_0",
+        "local": true
+      },
+      "11": {
+        "label": "11 Dutch EHR Vendors",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.h5e30787756a94102_12_0",
+        "local": true
+      },
+      "12": {
+        "label": "12 Dutch Teaching Hospitals",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.h5e30787756a94102_14_0",
+        "local": true
+      },
+      "13": {
+        "label": "13 Dutch OMOP Service Providers",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.h5e30787756a94102_16_0",
+        "local": true
+      },
+      "14": {
+        "label": "14 Dutch Primary Care Data Holders",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.h770ee7a06a40b24d_2_0",
+        "local": true
+      },
+      "15": {
+        "label": "15 Dutch Government & EHDS Bodies",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.h1029e858b483be07_2_0",
+        "local": true
+      },
+      "00": {
+        "label": "Blank card to fill in",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p42"
+      }
+    },
+    "byCategory": {
+      "umc": [
+        "08",
+        "01"
+      ],
+      "hosp": [
+        "12",
+        "03",
+        "01"
+      ],
+      "reg": [
+        "01",
+        "06"
+      ],
+      "gov": [
+        "15",
+        "04"
+      ],
+      "ins": [
+        "07"
+      ],
+      "fund": [
+        "09"
+      ],
+      "infra": [
+        "10"
+      ],
+      "pharma": [
+        "02"
+      ],
+      "ehr": [
+        "11"
+      ],
+      "medtech": [
+        "11"
+      ],
+      "svc": [
+        "13"
+      ]
+    },
+    "byOrg": {
+      "um": [
+        "06",
+        "01"
+      ],
+      "vu": [
+        "06",
+        "01"
+      ],
+      "han": [
+        "06"
+      ],
+      "pfed": [
+        "05"
+      ],
+      "iqvia": [
+        "02",
+        "01"
+      ],
+      "umcnl": [
+        "08"
+      ],
+      "stz": [
+        "12"
+      ],
+      "nvz": [
+        "12"
+      ],
+      "zn": [
+        "07"
+      ],
+      "nivel": [
+        "14",
+        "01"
+      ],
+      "pharmo": [
+        "14",
+        "01"
+      ],
+      "stizon": [
+        "14",
+        "01"
+      ],
+      "cbg": [
+        "04"
+      ],
+      "ema": [
+        "04"
+      ]
+    },
+    "categoryNotes": {
+      "umc": "Card 08 is the Dutch pitch to UMC boards; card 01 for the data team. Card 03 is the European version.",
+      "hosp": "Card 12 is the Dutch pitch to teaching and general hospital boards; card 03 is the European university-hospital version, card 01 for the data team.",
+      "reg": "Card 01 for data holders; card 14 for holders of Dutch GP data (Nivel, PHARMO, STIZON); card 06 for universities and research institutes.",
+      "gov": "Card 15 is the Dutch pitch to VWS, the coming Gezondheidsdata-autoriteit (Dutch HDAB), Zorginstituut, RIVM and NZa: EHDS readiness. Card 04 leads with medicines regulators (CBG-MEB, EMA).",
+      "pharma": "Card 02 fits pharma, CROs and real-world data companies; IQVIA also takes card 01 as a data partner.",
+      "ehr": "Card 11 is written for the EHR vendors serving Dutch care (ChipSoft, Epic, PharmaPartners): a reusable OMOP export built once in the product.",
+      "medtech": "Card 11 fits medtech and health-IT companies (Philips, Siemens Healthineers) in part; there is no card yet for health data and analytics companies such as LOGEX.",
+      "ins": "Card 07 is written for the big four Dutch insurers (value-based purchasing); it fits Vektis only in part.",
+      "umbrella": "Card 05 fits patient organisations (Patiëntenfederatie); UMCNL takes card 08, STZ and NVZ card 12, ZN card 07; the other federations have no card yet.",
+      "fund": "Card 09 is written for ZonMw and NWO: value for money and FAIR reuse.",
+      "infra": "Card 10 pitches OMOP as the analysis layer beside zib, FHIR and SNOMED, with a joint mapping pilot.",
+      "svc": "Card 13 is a partnership pitch: shared Dutch mappings and ETLs with OHDSI NL; it names no company."
+    },
+    "noteLocal": "A one-page pitch of OHDSI and OMOP for this kind of stakeholder, written for the Netherlands; check figures before use.",
+    "noteGeneral": "A one-page pitch of OHDSI and OMOP for this kind of stakeholder. Written for Europe, not yet for the Netherlands; check figures before use.",
+    "noteNone": "No card for this kind of stakeholder yet. Start from the blank card, or tell the OKR 1 team this sector needs one."
+  }
+}

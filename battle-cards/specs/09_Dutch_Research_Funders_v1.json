@@ -1,0 +1,245 @@
+{
+ "number": "09",
+ "title": "Dutch Health Research Funders",
+ "file_slug": "Dutch_Research_Funders",
+ "constraints": "Netherlands; public funders ZonMw and NWO; lead angle value for money and FAIR reuse, aligned with EHDS and Health-RI; first step: an OMOP-ready reuse option in one call, with OHDSI NL as partner",
+ "who": "ZonMw (€434M awarded in 2025) and NWO, the public funders of Dutch health research, and the programs they run for VWS and others.",
+ "role": "Program manager (calls, criteria); program board / director (budget, priorities); open-science / FAIR lead (data policy, DMPs).",
+ "why": "Grants that map their data to OMOP leave data and analyses other teams can reuse, so each euro funds more research and fits EHDS and Health-RI.",
+ "pitch": "Every grant you fund builds a dataset, and most are never analyzed again. When a project maps its data to OMOP, the open model behind EMA's DARWIN EU, the next team can rerun the analysis, and one study package runs across many hospitals while the data stays put. That makes FAIR concrete and stretches each euro as budgets tighten. Which of your programs holds data worth reusing first?",
+ "problem_subhead": "Challenges commonly reported by Dutch health research funders",
+ "rows": [
+  {
+   "problem": "**Each grant builds its own dataset.** Projects collect, clean and harmonize data from scratch; after the project ends, few datasets are analyzed again.",
+   "themes": [
+    "Value for money",
+    "Reuse",
+    "Duplication"
+   ],
+   "solution": "**Fund the mapping once, reuse it many times.** A project that maps to OMOP leaves a standardized, quality-checked dataset that later teams can analyze with the same open tools.",
+   "tools": [
+    "WhiteRabbit",
+    "Usagi",
+    "Athena vocabularies",
+    "DataQualityDashboard"
+   ],
+   "proof_label": "Funding model",
+   "proof": "EHDEN's €15M harmonisation fund paid certified SMEs to map data to OMOP, up to €100K per data partner[^5]; 187 data partners in 29 countries now map to OMOP[^6]."
+  },
+  {
+   "problem": "**FAIR on paper, not in practice.** Data management plans promise reuse, but each project picks its own formats, so another team rarely can run an analysis on the data.",
+   "themes": [
+    "FAIR",
+    "Open science",
+    "Monitoring"
+   ],
+   "solution": "**OMOP makes interoperable and reusable concrete.** One data model and standard vocabularies, with automated quality checks, paid from the data-management budget funders already allow.",
+   "tools": [
+    "Athena vocabularies",
+    "DataQualityDashboard",
+    "Achilles",
+    "EHDEN Portal"
+   ],
+   "proof_label": "Policy fit",
+   "proof": "ZonMw guides ~3% of the research budget to FAIR data management and asks applicants about reusing existing data and standards[^2]; NWO lets data-management costs into the budget[^4]."
+  },
+  {
+   "problem": "**Shrinking budgets, rising expectations.** NWO's budget falls by a quarter to 2031, while funders are asked to show more research and impact per euro.",
+   "themes": [
+    "Budget",
+    "Impact",
+    "Efficiency"
+   ],
+   "solution": "**One study package, many datasets.** Federated network studies run the same open code on every OMOP source, so a single grant yields multi-center evidence.",
+   "tools": [
+    "Strategus",
+    "CohortMethod",
+    "ATLAS",
+    "HADES (CRAN)"
+   ],
+   "proof_label": "Scale",
+   "proof": "NWO: €1.6bn in 2025 to €1.2bn in 2031[^3]. LEGEND-HTN ran one package on 9 databases, 4.9M patients, giving 22,000 estimates[^10]."
+  },
+  {
+   "problem": "**Calls must fit EHDS and Health-RI.** Funders want data that serve national and EU reuse, without picking a standard the field will not follow.",
+   "themes": [
+    "EHDS",
+    "Health-RI",
+    "Policy"
+   ],
+   "solution": "**Build on the standard EU networks already use.** OMOP underpins DARWIN EU and EHDEN; analyses run where the data sit and only aggregate results leave.",
+   "tools": [
+    "OHDSI Europe",
+    "HMA-EMA catalogue",
+    "secure processing environment",
+    "Strategus"
+   ],
+   "proof_label": "Alignment",
+   "proof": "Health-RI's advisory board advised an existing model for oncology, \"preferably OMOP\"[^8]; ZonMw, KWF, Hartstichting and Health~Holland work as FAIR funders and responded on EHDS[^1]."
+  },
+  {
+   "problem": "**Projects lack data skills.** Research teams rarely have data engineers, and each project relearns how to standardize and share its data.",
+   "themes": [
+    "Skills",
+    "Capacity",
+    "Support"
+   ],
+   "solution": "**A Dutch community to lean on.** Open-source tools with no license, free training and certified SMEs; OHDSI NL members share mappings and experience.",
+   "tools": [
+    "github.com/OHDSI",
+    "EHDEN Academy",
+    "Book of OHDSI",
+    "SMEs",
+    "OHDSI workgroups"
+   ],
+   "proof_label": "Community",
+   "proof": "OHDSI NL had 92 members and 8 data partners in 2025 and ran an OMOP Cohort Day for the Netherlands Cohort Consortium[^7]; 10 Dutch organizations are EHDEN data partners[^6]."
+  }
+ ],
+ "use_cases": [
+  {
+   "title": "An OMOP-ready call module",
+   "text": "Mapping and a first federated network study as an eligible cost or option within one program.",
+   "tools": [
+    "WhiteRabbit",
+    "Usagi",
+    "Strategus"
+   ]
+  },
+  {
+   "title": "Reuse of funded cohorts",
+   "text": "Cohorts from earlier grants mapped to OMOP, so new teams can study them next to routine care data.",
+   "tools": [
+    "WhiteRabbit",
+    "Usagi",
+    "Athena vocabularies"
+   ]
+  },
+  {
+   "title": "Research with existing data",
+   "text": "Medicines questions, as in GGG's existing-data rounds, answered across Dutch and EU OMOP sources.",
+   "tools": [
+    "DrugUtilisation",
+    "CohortMethod",
+    "IncidencePrevalence"
+   ]
+  },
+  {
+   "title": "Checking FAIR outcomes",
+   "text": "Quality reports and catalog entries show whether funded datasets are findable and can be analyzed.",
+   "tools": [
+    "DataQualityDashboard",
+    "Achilles",
+    "EHDEN Portal"
+   ]
+  }
+ ],
+ "value": [
+  {
+   "v": "90%+",
+   "fn": "11",
+   "k": "less time to evidence (up to)",
+   "src": "257-day surveyed avg. vs. days–60 days in network studies"
+  },
+  {
+   "v": "22,000",
+   "fn": "10",
+   "k": "effect estimates from one study package",
+   "src": "LEGEND-HTN, 9 databases, 4.9M patients"
+  },
+  {
+   "v": "~250M",
+   "fn": "9",
+   "k": "patients in EMA's OMOP network",
+   "src": "DARWIN EU, ~40 data partners, ~110 studies"
+  }
+ ],
+ "numbers": [
+  {
+   "v": "€434M",
+   "fn": "1",
+   "k": "ZonMw grants awarded in 2025 (1,721 projects)"
+  },
+  {
+   "v": "−25%",
+   "fn": "3",
+   "k": "NWO budget, €1.6bn (2025) to €1.2bn (2031)"
+  },
+  {
+   "v": "~3%",
+   "fn": "2",
+   "k": "of research budget for FAIR data (ZonMw)"
+  },
+  {
+   "v": "€100K",
+   "fn": "5",
+   "k": "max EHDEN grant per partner for OMOP mapping"
+  },
+  {
+   "v": "92",
+   "fn": "7",
+   "k": "OHDSI NL members in 2025 (8 data partners)"
+  },
+  {
+   "v": "10",
+   "fn": "6",
+   "k": "Dutch EHDEN data partners"
+  }
+ ],
+ "steps": [
+  "Meet OHDSI NL: program & FAIR leads",
+  "Pick a program with reusable data",
+  "Budget mapping & a federated study",
+  "Pilot an OMOP-ready call with OHDSI NL"
+ ],
+ "sources": [
+  {
+   "label": "ZonMw 2025",
+   "url": "https://staten-generaal.nl/9370000/1/j9vvkfvj6b325az/vmvvg5fq4imx/f=/vmvvg5fi4wmw.pdf"
+  },
+  {
+   "label": "ZonMw FAIR",
+   "url": "https://www.zonmw.nl/en/instructions-fair-data-management-grant-applicants"
+  },
+  {
+   "label": "NWO budget",
+   "url": "https://www.nwo.nl/en/news/nwo-budget-2026-investing-in-research-with-fewer-resources-until-2031"
+  },
+  {
+   "label": "NWO data",
+   "url": "https://www.nwo.nl/en/research-data-management"
+  },
+  {
+   "label": "EHDEN fund",
+   "url": "https://www.ehden.eu/open-calls/harmonisation-fund/"
+  },
+  {
+   "label": "EHDEN partners",
+   "url": "https://ehden.eu/datapartners/"
+  },
+  {
+   "label": "OHDSI NL 2025",
+   "url": "https://www.ohdsi-europe.org/assets/shared/OHDSI%20Europe%20NN%20overview%202025.pdf"
+  },
+  {
+   "label": "Health-RI IAB",
+   "url": "https://www.health-ri.nl/sites/healthri/files/2025-09/Health-RI%20International%20Advisory%20Board%20Report%20June%202025.pdf"
+  },
+  {
+   "label": "EMA DARWIN EU",
+   "url": "https://www.ema.europa.eu/en/about-us/how-we-work/data-regulation-big-data-other-sources/real-world-evidence/data-analysis-real-world-interrogation-network-darwin-eu"
+  },
+  {
+   "label": "Lancet 2019",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6924620"
+  },
+  {
+   "label": "OHDSI 2018",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2018/10/OHDSI-LightningTalk2018-FeeneyKostka.pdf"
+  }
+ ],
+ "sources_as_of": "Dec 2026",
+ "version": "v1",
+ "date": "Dec 2026",
+ "model": "Claude Opus 5.5 (claude-opus-5-5)"
+}

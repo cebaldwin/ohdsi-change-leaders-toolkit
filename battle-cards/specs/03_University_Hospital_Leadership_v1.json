@@ -1,0 +1,245 @@
+{
+ "number": "03",
+ "title": "University Hospital Leadership",
+ "constraints": "Europe-led — EHDS, DARWIN EU, EHDEN; balanced across research income, care quality and EHDS readiness; works for hospitals with no OMOP yet and for those scaling a research OMOP",
+ "who": "The leadership team of a university hospital / academic medical center deciding whether to make OMOP institutional data infrastructure.",
+ "role": "CEO / board (decision, funding); CMO or director of research (sponsor, evidence owner); CIO / CDO (delivery, security, EHDS compliance).",
+ "why": "EHDS makes secondary-use readiness mandatory from 2029; converting now turns an obligation into research income, better care data and regulatory standing.",
+ "pitch": "From March 2029 every European hospital must be able to serve its data for secondary use. Convert once to the OMOP Common Data Model, on free open-source tools, and that obligation becomes an asset: sponsors and regulators find you, your clinicians get answers from your own data in hours, your data-quality improves as a by-product, and patient-level data never leaves the building. Hospitals in Helsinki, Vienna, Antwerp and London have already done it.",
+ "problem_subhead": "Challenges commonly reported by hospital leadership",
+ "rows": [
+  {
+   "problem": "**Every study and sponsor request is a bespoke project.** Each extract needs IT time, local coding knowledge and a new agreement; results can't be compared or repeated.",
+   "themes": [
+    "Effort & reuse",
+    "Staff time",
+    "Comparability"
+   ],
+   "solution": "**Convert once, answer every future question.** One OMOP copy inside the hospital serves feasibility, studies, quality reports and permits; packaged analyses run locally and return aggregate results.",
+   "tools": [
+    "WhiteRabbit",
+    "Usagi",
+    "Broadsea",
+    "ATLAS",
+    "Strategus"
+   ],
+   "proof_label": "Speed & reuse",
+   "proof": "OHDSI network studies run one package across 10–20+ databases in weeks[^7,8]; EHDEN hospitals mapped once and now take part in DARWIN EU, IHI and OHDSI studies off that mapping[^4]."
+  },
+  {
+   "problem": "**Excluded from the networks that bring funding and standing.** DARWIN EU, IHI and sponsor-led studies shortlist OMOP-mapped partners; hospitals without it are not asked.",
+   "themes": [
+    "Research income",
+    "Visibility",
+    "Partnerships"
+   ],
+   "solution": "**Eligible, listed and findable.** An OMOP source is cataloged where sponsors and regulators look first and can join multi-country studies, publications and consortium bids.",
+   "tools": [
+    "EHDEN Portal",
+    "HMA-EMA catalogue",
+    "OHDSI Europe",
+    "ohdsi-studies"
+   ],
+   "proof_label": "Network",
+   "proof": "187 EHDEN data partners in 29 countries, incl. university hospitals in Antwerp, Zagreb, Parma, Leeds, London, Barcelona and Vienna[^4]; DARWIN EU: ~110 studies for EMA since 2022[^2]."
+  },
+  {
+   "problem": "**EHDS obligations arrive in 2029 with no secondary-use infrastructure.** Permits from Health Data Access Bodies will be met with ad-hoc extraction projects.",
+   "themes": [
+    "Compliance",
+    "EHDS 2029",
+    "Governance"
+   ],
+   "solution": "**Already operating the way EHDS requires.** Data stays in place in a secure environment, analyses run under permit, only aggregate results leave; participation is decided study by study.",
+   "tools": [
+    "Broadsea",
+    "Strategus",
+    "DataQualityDashboard",
+    "secure processing environment"
+   ],
+   "proof_label": "Regulatory",
+   "proof": "EHDS secondary use applies from 26 Mar 2029[^1]; EMA runs DARWIN EU on OMOP (median 5.8 months protocol to results)[^3]; Belgium chose OMOP as its EHDS secondary-use standard[^6]."
+  },
+  {
+   "problem": "**Clinical and quality teams can't get timely answers from their own data.** Pathway, outcome and variation questions wait in the data-warehouse queue; coding gaps go unseen.",
+   "themes": [
+    "Care quality",
+    "Operations",
+    "Data quality"
+   ],
+   "solution": "**Standard, repeatable insight for departments.** Treatment pathways, outcomes and variation characterized with standard tools and refreshed each quarter; ~4,000 automated checks surface coding gaps[^11].",
+   "tools": [
+    "Achilles",
+    "Characterization",
+    "DataQualityDashboard",
+    "Ares",
+    "PatientLevelPrediction"
+   ],
+   "proof_label": "Operations",
+   "proof": "FinOMOP: five Finnish university hospitals run full-population OMOP databases covering 3.2M people (60% of Finland)[^5]; OHDSI treatment-pathway studies published with code."
+  },
+  {
+   "problem": "**Cost and vendor risk.** Proprietary platforms carry license fees and lock-in; skills are scarce and tied to one tool; building alone is slow.",
+   "themes": [
+    "Cost",
+    "Lock-in",
+    "Skills"
+   ],
+   "solution": "**100% open source, with a support ecosystem.** No platform license; the investment is people and a one-time ETL, backed by certified SMEs, free training and a global community.",
+   "tools": [
+    "github.com/OHDSI",
+    "HADES (CRAN)",
+    "EHDEN Academy",
+    "Book of OHDSI",
+    "SMEs"
+   ],
+   "proof_label": "Support",
+   "proof": "64 EHDEN-certified SMEs in 22 countries[^10]; 4,800+ OHDSI collaborators in 88 countries[^7]; free courses, forums and annual European symposium."
+  }
+ ],
+ "use_cases": [
+  {
+   "title": "Trial feasibility & sponsor studies",
+   "text": "Eligible-patient counts in hours, recruitment planning and participation in sponsor, IHI and DARWIN EU studies.",
+   "tools": [
+    "ATLAS",
+    "CohortDiagnostics",
+    "Strategus"
+   ]
+  },
+  {
+   "title": "Care pathways & outcome monitoring",
+   "text": "Actual treatment pathways, protocol adherence, readmission and complication rates by department, refreshed quarterly.",
+   "tools": [
+    "Characterization",
+    "Achilles",
+    "IncidencePrevalence"
+   ]
+  },
+  {
+   "title": "EHDS & regulatory requests",
+   "text": "Answer Health Data Access Body permits and regulator questions from a secure OMOP environment, aggregate results only.",
+   "tools": [
+    "Broadsea",
+    "DataQualityDashboard",
+    "DARWIN EU protocols"
+   ]
+  },
+  {
+   "title": "Prediction & AI readiness",
+   "text": "Deterioration, readmission and length-of-stay models built and validated across sites on a standard schema.",
+   "tools": [
+    "PatientLevelPrediction",
+    "DeepPLP",
+    "FeatureExtraction"
+   ]
+  }
+ ],
+ "value": [
+  {
+   "v": "90%+",
+   "fn": "9",
+   "k": "less time to evidence (up to)",
+   "src": "257-day surveyed avg. vs. days–60 days in network studies"
+  },
+  {
+   "v": "~100×",
+   "fn": "8",
+   "k": "larger cohorts than guideline trials",
+   "src": "LEGEND-HTN: 3.2M vs. 31K in RCTs"
+  },
+  {
+   "v": "22,000",
+   "fn": "8",
+   "k": "effect estimates from one study package",
+   "src": "LEGEND-HTN, 9 databases, 4.9M patients"
+  }
+ ],
+ "numbers": [
+  {
+   "v": "2029",
+   "fn": "1",
+   "k": "EHDS secondary-use duties apply to hospitals"
+  },
+  {
+   "v": "~110",
+   "fn": "2",
+   "k": "DARWIN EU studies for EMA on OMOP since 2022"
+  },
+  {
+   "v": "5.8 mo",
+   "fn": "3",
+   "k": "median protocol to results, DARWIN EU"
+  },
+  {
+   "v": "187",
+   "fn": "4",
+   "k": "EHDEN data partners in 29 countries"
+  },
+  {
+   "v": "60%",
+   "fn": "5",
+   "k": "of Finland on OMOP via 5 university hospitals"
+  },
+  {
+   "v": "100%",
+   "fn": "11",
+   "k": "open source: tools, vocabularies & methods"
+  }
+ ],
+ "steps": [
+  "Name the executive sponsor & delivery lead",
+  "Scope the conversion with WhiteRabbit & an SME",
+  "Join OHDSI Europe / EHDEN Foundation",
+  "Take part in a first network study"
+ ],
+ "sources": [
+  {
+   "label": "EHDS obligations",
+   "url": "https://biotalk.twobirds.com/post/102k70n/health-data-holders-obligations-under-the-ehds-what-when-and-how-will-we-know"
+  },
+  {
+   "label": "EMA DARWIN EU",
+   "url": "https://www.ema.europa.eu/en/about-us/how-we-work/data-regulation-big-data-other-sources/real-world-evidence/data-analysis-real-world-interrogation-network-darwin-eu"
+  },
+  {
+   "label": "EMA RWD report",
+   "url": "https://www.ema.europa.eu/system/files/documents/report/3rd-rwd-study-report-feb-2024-feb-2025-v40_en.pdf"
+  },
+  {
+   "label": "EHDEN partners",
+   "url": "https://www.ehden.eu/?p=4179"
+  },
+  {
+   "label": "FinOMOP",
+   "url": "https://www.ehden.eu/?p=8188"
+  },
+  {
+   "label": "OHDSI EU EHDS",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2026/03/EHDS_OMOP_Rijnbeek_v1.pdf"
+  },
+  {
+   "label": "ohdsi.org 2026",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2026/01/OHDSI-Ryan-2026-Kick-off-13jan2026.pdf"
+  },
+  {
+   "label": "Lancet 2019",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6924620"
+  },
+  {
+   "label": "OHDSI 2018",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2018/10/OHDSI-LightningTalk2018-FeeneyKostka.pdf"
+  },
+  {
+   "label": "EHDEN Y4",
+   "url": "https://www.ehden.eu/wp-content/uploads/2023/05/Year-4-partner-report_final.pdf"
+  },
+  {
+   "label": "OHDSI GitHub",
+   "url": "https://github.com/OHDSI/DataQualityDashboard"
+  }
+ ],
+ "sources_as_of": "Oct 2026",
+ "version": "v1",
+ "date": "Oct 2026"
+}

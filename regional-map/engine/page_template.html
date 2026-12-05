@@ -1,0 +1,787 @@
+<!-- OHDSI Change Leaders Toolkit: regional map engine. Built by build.py; {{...}} are filled from a region folder.
+     Copyright 2026 Chris Baldwin and contributors. Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0 -->
+<title>{{PAGE_TITLE}}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
+<style>
+/* Layout: header band, then a radial map (organisations on the rim, initiatives inside, the node at the hub) beside a detail panel; initiative cards and open questions below. */
+:root {
+  --bg: #F4F7F9; --surface: #FFFFFF; --ink: #142C3B; --muted: #5A6B78; --line: #D6DFE6; --faint: #E9EEF2;
+  --navy: #20425A; --orange: #D9821A;
+  --a-aware: #D9821A; --a-etl: #1B8780; --a-study: #6E54A8; --a-bridge: #2C6FC4;
+  --st-engaged: #8FA7BA; --st-none: #B9C6D1; --st-declined: #C0461B;
+  --halo: #FFFFFF;
+  --v-ok: #2E7D4F; --v-todo: #A86200;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-label: "IBM Plex Sans Condensed", "Arial Narrow", "IBM Plex Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F1B23; --surface: #162630; --ink: #E4ECF1; --muted: #9AABB7; --line: #2C404D; --faint: #1E313C;
+  --navy: #8DB7D4; --orange: #F0A44A;
+  --a-aware: #F0A44A; --a-etl: #3FB8AE; --a-study: #A58BE0; --a-bridge: #6AA4EE;
+  --st-engaged: #6E879A; --st-none: #44596A; --st-declined: #F07A4A;
+  --v-ok: #5FBF85; --v-todo: #E8A64A;
+  --halo: #162630; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0F1B23; --surface: #162630; --ink: #E4ECF1; --muted: #9AABB7; --line: #2C404D; --faint: #1E313C;
+  --navy: #8DB7D4; --orange: #F0A44A;
+  --a-aware: #F0A44A; --a-etl: #3FB8AE; --a-study: #A58BE0; --a-bridge: #6AA4EE;
+  --st-engaged: #6E879A; --st-none: #44596A; --st-declined: #F07A4A;
+  --v-ok: #5FBF85; --v-todo: #E8A64A;
+  --halo: #162630; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 48px; display: grid; gap: 28px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font: 600 12px/1 var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: var(--orange); }
+h1 { font: 700 clamp(26px, 4vw, 36px)/1.15 var(--font-body); margin: 0; text-wrap: balance; color: var(--ink); }
+.byline { margin: -4px 0 0; font-size: 15px; color: var(--muted); }
+.byline b { color: var(--ink); font-weight: 600; }
+.lede { margin: 0; color: var(--muted); }
+.draft { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.draft b { color: var(--ink); font-weight: 600; }
+.howto { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.5; }
+.howto h3 { font: 600 15px/1.3 var(--font-body); margin: 0 0 4px; }
+.howto ol { margin: 0; padding-left: 20px; }
+.howto li + li { margin-top: 2px; }
+.fb { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 8px 14px; border-radius: 999px; background: var(--navy); color: var(--surface); font-weight: 600; font-size: 14px; text-decoration: none; }
+.fb:hover, .fb:focus-visible { filter: brightness(1.1); text-decoration: underline; }
+.fb-inline { color: var(--navy); font-weight: 600; font-size: 14px; }
+.fbgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.fbcard { display: grid; gap: 4px; padding: 12px 16px; border-radius: 10px; background: var(--navy); color: var(--surface); text-decoration: none; }
+.fbcard b { font-size: 15px; font-weight: 600; }
+.fbcard span { font-size: 13px; line-height: 1.4; opacity: .9; }
+.fbcard:hover, .fbcard:focus-visible { filter: brightness(1.12); }
+.fbcard:hover b, .fbcard:focus-visible b { text-decoration: underline; }
+.fbhead h3 { font: 600 17px/1.3 var(--font-body); margin: 4px 0 2px; }
+.fbhead p { margin: 0; font-size: 14px; line-height: 1.5; }
+.fbgrid.fbsingle { grid-template-columns: minmax(240px, 400px); }
+.changelog { margin-top: 8px; }
+.findings ol { margin: 8px 0 12px; padding-left: 22px; display: grid; gap: 8px; line-height: 1.55; }
+.findings p { margin: 0; line-height: 1.55; }
+.findings p.sub { margin-bottom: 4px; }
+.context { margin: 4px 0 6px; }
+.maphead { font: 600 20px/1.25 var(--font-body); margin: 6px 0 0; }
+.context p { margin: 0 0 10px; line-height: 1.55; }
+.tablewrap { overflow-x: auto; margin: 6px 0 8px; }
+.okr { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+.okr caption { text-align: left; font-weight: 600; padding: 0 0 6px; }
+.okr th, .okr td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+.okr thead th { white-space: nowrap; font: 600 12px/1.2 var(--font-label); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.okr tbody th { font-weight: 400; }
+.okr td:nth-child(2), .okr td:nth-child(3) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bctable { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+.bctable th, .bctable td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.bctable thead th { font: 600 12px/1.2 var(--font-label); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.bctable tbody th { font-weight: 600; }
+.bctable td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bclinks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.bclink { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--navy); color: var(--navy); background: var(--surface); font: 600 13px/1.2 var(--font-body); text-decoration: none; }
+.bclink:hover, .bclink:focus-visible { background: var(--navy); color: var(--surface); }
+.bclink.blank { border-style: dashed; color: var(--muted); border-color: var(--muted); font-weight: 500; }
+.bcabout { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.bcabout h3 { font: 600 15px/1.3 var(--font-body); margin: 0 0 6px; }
+.bcabout p { margin: 0 0 8px; line-height: 1.55; }
+.bcnote { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
+.changelog details.cl { border-top: 1px solid var(--line); }
+.changelog details.cl:last-of-type { border-bottom: 1px solid var(--line); }
+.changelog summary { cursor: pointer; padding: 10px 2px; font: 600 15px/1.3 var(--font-body); list-style: none; display: flex; align-items: center; gap: 8px; }
+.changelog summary::-webkit-details-marker { display: none; }
+.changelog summary::before { content: "\25B8"; color: var(--muted); transition: transform .15s; }
+.changelog details[open] > summary::before { transform: rotate(90deg); }
+.changelog summary .cln { font-weight: 400; font-size: 13px; color: var(--muted); }
+.changelog details.cl > ul { padding-bottom: 8px; }
+.changelog ul { margin: 0; padding-left: 20px; }
+.changelog li { margin: 0 0 6px; line-height: 1.5; }
+.changelog .src { color: var(--muted, inherit); font-size: 13px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.controls .label { font: 600 12px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: 500 13px/1.2 var(--font-body); cursor: pointer; }
+.chip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.chip[aria-pressed="true"] { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.chip[aria-pressed="false"] { opacity: .7; border-style: dashed; text-decoration: line-through; text-decoration-color: var(--muted); }
+.chip .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip svg { flex: none; }
+.filterbar { display: grid; gap: 8px; }
+.filterbar .controls > .label { min-width: 104px; }
+@media (max-width: 600px) { .filterbar .controls > .label { min-width: 0; width: 100%; } }
+.filterhint { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px; color: var(--muted); }
+.chip[aria-pressed="false"] .dot { background: transparent; box-shadow: inset 0 0 0 2px var(--c); }
+.toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); cursor: pointer; }
+.toggle input { accent-color: var(--navy); width: 16px; height: 16px; }
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.search { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.search label { font: 600 12px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.search input { flex: 1 1 280px; min-width: 0; max-width: 560px; font: 16px/1.3 var(--font-body); padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.search input::placeholder { color: var(--muted); }
+.search .count { font-size: 13px; color: var(--muted); }
+.panel .res { display: grid; gap: 2px; }
+.panel .res small { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+@media (max-width: 920px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.mapbox { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+.mapbox svg { display: block; width: 100%; min-width: 700px; height: auto; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 20px; display: grid; gap: 14px; min-width: 0; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+@media (max-width: 920px) { .panel { position: static; } }
+.panel h2 { font: 600 19px/1.25 var(--font-body); margin: 0; text-wrap: balance; }
+.panel h3 { font: 600 12px/1 var(--font-label); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 4px 0 0; }
+.panel p, .panel ul { margin: 0; }
+.panel ul { padding-left: 18px; display: grid; gap: 4px; }
+.sub { color: var(--muted); font-size: 13px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--font-body); padding: 5px 9px; border-radius: 999px; background: var(--faint); color: var(--ink); }
+.pill i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.vpill { font-weight: 600; }
+.vpill i { flex: none; }
+.verify { margin: 10px 0 4px; padding: 10px 12px; border-radius: 8px; background: var(--faint); font-size: 13px; }
+.verify p { margin: 6px 0 0; }
+.verify a { color: var(--navy); font-weight: 600; }
+.vprogress { margin: 10px 0 0; font-size: 14px; color: var(--muted); max-width: 760px; }
+.vprogress b { color: var(--ink); }
+.vbar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--faint); margin: 6px 0 4px; }
+.vbar span { display: block; height: 100%; }
+.vkey { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; }
+.vkey span { display: inline-flex; align-items: center; gap: 5px; }
+.vkey i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--navy); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }
+.idea { display: grid; gap: 2px; padding: 8px 10px; border-radius: 6px; background: var(--faint); font-size: 13.5px; }
+.idea span { font: 600 11px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.legend { display: grid; gap: 6px; font-size: 13px; }
+.legend div { display: flex; gap: 8px; align-items: center; }
+.legend svg { flex: none; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stat { background: var(--faint); border-radius: 8px; padding: 10px; }
+.stat b { display: block; font: 700 22px/1.1 var(--font-body); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--muted); }
+.clear { justify-self: start; }
+
+section h2 { font: 600 20px/1.25 var(--font-body); margin: 0 0 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.card:hover { border-color: var(--navy); }
+.card h3 { margin: 0; font: 600 16px/1.3 var(--font-body); }
+.card .who { font: 500 13px/1.4 var(--font-label); color: var(--muted); }
+.card p { margin: 0; font-size: 14px; }
+.card .q { font-size: 13px; color: var(--muted); }
+.card .q b { color: var(--ink); font-weight: 600; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.howfig { overflow-x: auto; margin: 6px 0 0; }
+.howsvg { display: block; width: 100%; max-width: 760px; min-width: 520px; height: auto; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+.box ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+footer { font-size: 13px; color: var(--muted); }
+footer ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* map */
+.org-label { font: 500 11.5px var(--font-label); fill: var(--ink); }
+.org-label.none { fill: var(--muted); font-weight: 400; }
+.cat-label { font: 600 10.5px var(--font-label); letter-spacing: .08em; text-transform: uppercase; fill: var(--muted); }
+.cat-arc { stroke: var(--line); stroke-width: 2; fill: none; }
+.init-label { font: 600 11px var(--font-body); fill: var(--ink); paint-order: stroke; stroke: var(--halo); stroke-width: 4px; stroke-linejoin: round; }
+.hub-text { font: 700 14px var(--font-body); fill: #FFFFFF; }
+.hub-mill { fill: #FFFFFF; opacity: 0.2; pointer-events: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hub-mill { opacity: 0.16; } }
+:root[data-theme="dark"] .hub-mill { opacity: 0.16; }
+.node { cursor: pointer; }
+.node:focus { outline: none; }
+.node:focus-visible .ring { stroke: var(--orange); stroke-width: 3; }
+.link { fill: none; stroke-width: 1.8; opacity: .75; }
+.spoke { fill: none; stroke-width: 1.2; stroke-dasharray: 3 4; opacity: .55; }
+svg.dimming .dimmable { opacity: .14; }
+svg.dimming .dimmable.lit { opacity: 1; }
+svg.dimming .link.lit { opacity: .95; stroke-width: 2.6; }
+svg .node.hit > :not(text) { filter: drop-shadow(0 0 3px var(--orange)) drop-shadow(0 0 2px var(--orange)); }
+svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underline; text-decoration-color: var(--orange); }
+@media (prefers-reduced-motion: no-preference) { .dimmable { transition: opacity .15s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">{{EYEBROW}}</div>
+    <h1>{{TITLE}}</h1>
+    {{BYLINE}}
+    <div class="vprogress" id="vprogress" aria-live="polite"></div>
+{{INTRO}}
+  </header>
+
+
+  <div style="display: grid; gap: 10px;">
+  <div class="search" role="search">
+    <label for="q">Search</label>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="{{SEARCH_PLACEHOLDER}}" aria-describedby="qCount">
+    <span class="count" id="qCount" aria-live="polite"></span>
+  </div>
+  <div class="filterbar">
+  <div class="controls" role="group" aria-label="Show initiatives by proposed support area">
+    <span class="label">Proposed support area</span>
+    <span id="areaChips" class="controls"></span>
+  </div>
+  <div class="controls" role="group" aria-label="Show initiatives by phase">
+    <span class="label">Initiative phase</span>
+    <span id="phaseChips" class="controls"></span>
+  </div>
+  <div class="controls" role="group" aria-label="Show organisations by OMOP status">
+    <span class="label">OMOP status</span>
+    <span id="statusChips" class="controls"></span>
+  </div>
+  <div class="controls" role="group" aria-label="Show organisations and initiatives by how they were checked">
+    <span class="label">Checked</span>
+    <span id="verifyChips" class="controls"></span>
+  </div>
+  <div class="controls" role="group" aria-label="Show organisations by initiative">
+    <span class="label">Initiatives</span>
+    <span id="linkChips" class="controls"></span>
+  </div>
+  <div class="filterhint"><span>Click an option to show only that one; click more to add them back. Crossed-out options are hidden. Click {{HUB_LABEL}} in the centre of the map to show everything again.</span><span id="showing" aria-live="polite"></span><button type="button" class="linkish" id="showAll" hidden>Show all</button></div>
+  </div>
+  </div>
+
+  <div class="main">
+    <div class="mapbox"><svg id="map" viewBox="0 0 1120 1120" role="img" aria-labelledby="mapTitle"><title id="mapTitle">{{MAP_TITLE}}</title></svg></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+
+{{SECTIONS}}
+  <footer>
+{{FOOTER}}
+  </footer>
+</div>
+<script type="application/json" id="config">__CONFIG__</script>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const CFG = JSON.parse(document.getElementById('config').textContent);
+  const TX = CFG.texts || {};
+  const $id = id => document.getElementById(id) || document.createElement('div'); // optional page parts
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('map');
+  const panel = document.getElementById('panel');
+  const C = 560, R = 410, RI = 105, RO = 205;
+  const STATUS = {
+    lead: { label: CFG.statusLabels.lead, r: 9 },
+    active: { label: CFG.statusLabels.active, r: 7 },
+    planned: { label: CFG.statusLabels.planned, r: 7 },
+    engaged: { label: CFG.statusLabels.engaged, r: 6 },
+    declined: { label: CFG.statusLabels.declined, r: 6 },
+    none: { label: CFG.statusLabels.none, r: 4 }
+  };
+  const SHORT = Object.fromEntries(D.categories.map(c => [c.id, c.short || c.label]));
+  // ---- OHDSI Battle Cards (region config): one link per card
+  const BC = CFG.battleCards || { cards: {}, byCategory: {}, byOrg: {}, categoryNotes: {} };
+  const CARDS = BC.cards, CARDS_BY_CAT = BC.byCategory || {}, CARDS_BY_ORG = BC.byOrg || {}, CAT_NOTE = BC.categoryNotes || {};
+  const orgCards = o => (CARDS_BY_ORG[o.id] || CARDS_BY_CAT[o.cat] || []).filter(k => CARDS[k]);
+  function cardLink(k) {
+    const a = document.createElement('a'); a.className = 'bclink' + (k === '00' ? ' blank' : ''); a.href = CARDS[k].url;
+    a.target = '_blank'; a.rel = 'noopener'; a.textContent = CARDS[k].label + ' \u2197'; return a;
+  }
+  const areaVar = id => `var(--a-${id})`;
+  const areaLabel = id => D.areas.find(a => a.id === id).label;
+  const orgById = Object.fromEntries(D.orgs.map(o => [o.id, o]));
+  const initById = Object.fromEntries(D.initiatives.map(i => [i.id, i]));
+  const catLabel = id => D.categories.find(c => c.id === id).label;
+  // Proposed support per organisation, by one rule: organisations in an initiative take that
+  // initiative's areas; everyone else starts with awareness & education.
+  const orgAreas = {};
+  D.orgs.forEach(o => {
+    const s = new Set(); D.initiatives.filter(it => it.members.includes(o.id)).forEach(it => it.areas.forEach(a => s.add(a)));
+    if (!s.size) s.add('aware');
+    orgAreas[o.id] = D.areas.map(a => a.id).filter(a => s.has(a));
+  });
+  const state = { areas: new Set(D.areas.map(a => a.id)), orgStatus: new Set(D.orgs.map(o => o.status)), orgLink: new Set(['in', 'out']), verify: new Set(['confirmed', 'node', 'public', 'toconfirm']), phase: new Set(['running', 'planned', 'ended']), sel: null, q: '', hits: null };
+
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  // ---- layout: slots around the rim, with gaps between categories
+  const GAP = 1.6, MIN = 3;
+  let slots = 0; const catSpan = {};
+  D.categories.forEach(c => {
+    const n = D.orgs.filter(o => o.cat === c.id).length;
+    catSpan[c.id] = { start: slots, n, w: Math.max(n, MIN) };
+    slots += Math.max(n, MIN) + GAP;
+  });
+  const step = 2 * Math.PI / slots, rot = -Math.PI / 2;
+  const pos = {};
+  D.categories.forEach(c => {
+    const s = catSpan[c.id];
+    const orgs = D.orgs.filter(o => o.cat === c.id);
+    const pad = (s.w - s.n) / 2;
+    orgs.forEach((o, i) => { const a = rot + (s.start + pad + i + 0.5) * step; pos[o.id] = { a, x: C + R * Math.cos(a), y: C + R * Math.sin(a) }; });
+  });
+  // initiatives: start at the circular mean of members, then push apart the boxes that hold
+  // each node and its label, so no two labels overlap and none covers the hub.
+  const wrap = label => {
+    const lines = []; let cur = '';
+    label.split(' ').forEach(w => { if ((cur + ' ' + w).trim().length > 16) { lines.push(cur.trim()); cur = w; } else cur += ' ' + w; });
+    lines.push(cur.trim()); return lines;
+  };
+  const LH = 13, CW = 6.6, RMAX = R - 36;
+  // a node plus its label; side is where the label sits: below, above, right or left
+  const SIDES = ['below', 'above', 'right', 'left'];
+  const box = (it, p, side) => {
+    const n = it.lines.length, tw = Math.max(...it.lines.map(l => l.length)) * CW, w = Math.max(34, tw + 8), th = n * LH;
+    if (side === 'below') return { x0: p.x - w / 2, x1: p.x + w / 2, y0: p.y - 17, y1: p.y + 22 + th };
+    if (side === 'above') return { x0: p.x - w / 2, x1: p.x + w / 2, y0: p.y - 26 - th, y1: p.y + 17 };
+    const h2 = Math.max(17, th / 2 + 4);
+    return side === 'right'
+      ? { x0: p.x - 17, x1: p.x + 22 + tw, y0: p.y - h2, y1: p.y + h2 }
+      : { x0: p.x - 22 - tw, x1: p.x + 17, y0: p.y - h2, y1: p.y + h2 };
+  };
+  D.initiatives.forEach(it => {
+    it.lines = wrap(it.label);
+    let sx = 0, sy = 0; it.members.forEach(m => { sx += Math.cos(pos[m].a); sy += Math.sin(pos[m].a); });
+    const a = Math.atan2(sy, sx); const r = it.members.length === 1 ? 230 : 170;
+    it.home = { x: C + r * Math.cos(a), y: C + r * Math.sin(a) };
+    pos['i:' + it.id] = { ...it.home };
+  });
+  // Greedy placement: initiatives with the most members choose first, each taking the free
+  // spot nearest its members where its node and label overlap nothing already placed.
+  const HUB = { x0: C - 50, x1: C + 50, y0: C - 50, y1: C + 50 }, M = 4;
+  const hit = (A, B) => Math.min(A.x1, B.x1) + M > Math.max(A.x0, B.x0) && Math.min(A.y1, B.y1) + M > Math.max(A.y0, B.y0);
+  let rlim = RMAX;
+  const inside = bx => [[bx.x0, bx.y0], [bx.x1, bx.y0], [bx.x0, bx.y1], [bx.x1, bx.y1]].every(([x, y]) => Math.hypot(x - C, y - C) <= rlim);
+  const cands = [];
+  for (let y = C - RMAX; y <= C + RMAX; y += 2) for (let x = C - RMAX; x <= C + RMAX; x += 2) cands.push({ x, y });
+  const placed = [HUB];
+  // the category names along the inner rim are obstacles too
+  D.categories.forEach(c => {
+    const sp = catSpan[c.id], mid = rot + (sp.start + sp.w / 2) * step, r = R - 38;
+    const x = C + r * Math.cos(mid), y = C + r * Math.sin(mid), hw = c.label.length * 3.6 + 6;
+    const ex = Math.abs(Math.sin(mid)) * hw + 8, ey = Math.abs(Math.cos(mid)) * hw + 8; // text runs along the tangent
+    placed.push({ x0: x - ex, x1: x + ex, y0: y - ey, y1: y + ey });
+  });
+  [...D.initiatives].sort((a, b) => b.members.length - a.members.length || b.lines.length - a.lines.length).forEach(it => {
+    let best = null, bd = Infinity;
+    // if nothing fits inside the inner ring, allow labels a little closer to the organisation names
+    for (rlim = RMAX; !best && rlim <= RMAX + 24; rlim += 12) cands.forEach(c => {
+      const d = Math.hypot(c.x - it.home.x, c.y - it.home.y); if (d >= bd) return;
+      for (const side of SIDES) {
+        const bx = box(it, c, side); if (!inside(bx) || placed.some(q => hit(q, bx))) continue;
+        best = { ...c, side }; bd = d; break;
+      }
+    });
+    if (!best) console.warn("no free spot for", it.label); const p = best || { ...it.home, side: 'below' }; pos['i:' + it.id] = p; placed.push(box(it, p, p.side));
+  });
+
+  // ---- draw
+  const gCats = el('g', {}, svg), gLinks = el('g', {}, svg), gSpokes = el('g', {}, svg), gOrgs = el('g', {}, svg), gInits = el('g', {}, svg);
+  const arcPath = (r, a0, a1) => {
+    const p0 = [C + r * Math.cos(a0), C + r * Math.sin(a0)], p1 = [C + r * Math.cos(a1), C + r * Math.sin(a1)];
+    return `M${p0[0].toFixed(1)},${p0[1].toFixed(1)} A${r},${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p1[0].toFixed(1)},${p1[1].toFixed(1)}`;
+  };
+  D.categories.forEach(c => {
+    const s = catSpan[c.id];
+    const a0 = rot + (s.start + 0.15) * step, a1 = rot + (s.start + s.w - 0.15) * step;
+    el('path', { d: arcPath(R - 18, a0, a1), class: 'cat-arc' }, gCats);
+    const mid = (a0 + a1) / 2; const bottom = Math.sin(mid) > 0.15;
+    const id = 'cp-' + c.id;
+    // text runs along an arc; flip on the lower half so it stays upright
+    el('path', { id, d: bottom ? arcPath(R - 30, a1, a0).replace(' 0 1 ', ' 0 0 ') : arcPath(R - 38, a0, a1), fill: 'none' }, gCats);
+    const t = el('text', { class: 'cat-label' }, gCats);
+    const tp = el('textPath', { href: '#' + id, startOffset: '50%', 'text-anchor': 'middle' }, t);
+    tp.textContent = SHORT[c.id];
+  });
+
+  const nodeEls = {}, linkEls = [];
+  function nodeA11y(g, label) { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', label); }
+
+  D.initiatives.forEach(it => {
+    const p = pos['i:' + it.id];
+    it.members.forEach(m => {
+      const q = pos[m];
+      const cx = (p.x + q.x) / 2 + (C - (p.x + q.x) / 2) * 0.18, cy = (p.y + q.y) / 2 + (C - (p.y + q.y) / 2) * 0.18;
+      const l = el('path', { d: `M${p.x.toFixed(1)},${p.y.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${q.x.toFixed(1)},${q.y.toFixed(1)}`, class: 'link dimmable', stroke: areaVar(it.areas[0]) }, gLinks);
+      linkEls.push({ el: l, init: it.id, org: m });
+    });
+    const s = el('path', { d: `M${C},${C} L${p.x.toFixed(1)},${p.y.toFixed(1)}`, class: 'spoke dimmable', stroke: areaVar(it.areas[0]) }, gSpokes);
+    linkEls.push({ el: s, init: it.id, org: null });
+  });
+
+  // hub
+  const hub = el('g', { class: 'node', transform: `translate(${C},${C})` }, svg);
+  el('circle', { r: 46, fill: 'var(--navy)' }, hub);
+  el('circle', { r: 46, fill: 'none', stroke: 'var(--orange)', 'stroke-width': 3 }, hub);
+  // the node's logo (region config, optional), faint behind the name
+  if (CFG.hub.logo) { const mill = el('g', { class: 'hub-mill', 'aria-hidden': 'true' }, hub); mill.innerHTML = CFG.hub.logo; }
+  const ht = el('text', { class: 'hub-text', 'text-anchor': 'middle', y: 5 }, hub); ht.textContent = CFG.hub.label;
+  ht.setAttribute('fill', 'var(--surface)');
+  nodeA11y(hub, CFG.hub.label + ': show the overview and reset all filters');
+  // the centre resets everything: overview in the panel and every filter option shown (same as Show all)
+  const hubReset = () => { select(null); document.getElementById('showAll').click(); };
+  hub.addEventListener('click', hubReset);
+  hub.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hubReset(); } });
+
+  D.orgs.forEach(o => {
+    const p = pos[o.id], st = STATUS[o.status];
+    const g = el('g', { class: 'node dimmable', transform: `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})` }, gOrgs);
+    supportRing(g, orgAreas[o.id], st.r);
+    drawStatus(g, o.status, st.r);
+    const deg = p.a * 180 / Math.PI; const left = Math.cos(p.a) < 0;
+    const t = el('text', { class: 'org-label ' + o.status, transform: `rotate(${left ? deg + 180 : deg})`, x: left ? -(st.r + 9) : st.r + 9, y: 4, 'text-anchor': left ? 'end' : 'start' }, g);
+    t.textContent = o.label;
+    nodeA11y(g, `${o.name}, ${STATUS[o.status].label}`);
+    hookup(g, { kind: 'org', id: o.id });
+    nodeEls['o:' + o.id] = g;
+  });
+
+  function supportRing(g, areas, r) {
+    const rr = r + 3.5;
+    if (areas.length === 1) { el('circle', { r: rr, fill: 'none', stroke: areaVar(areas[0]), 'stroke-width': 2.5, class: 'sr-' + areas[0] }, g); return; }
+    const n = areas.length;
+    areas.forEach((a, i) => {
+      const a0 = -Math.PI / 2 + i * 2 * Math.PI / n + 0.18, a1 = a0 + 2 * Math.PI / n - 0.36;
+      el('path', { d: `M${(rr * Math.cos(a0)).toFixed(2)},${(rr * Math.sin(a0)).toFixed(2)} A${rr},${rr} 0 0 1 ${(rr * Math.cos(a1)).toFixed(2)},${(rr * Math.sin(a1)).toFixed(2)}`, fill: 'none', stroke: areaVar(a), 'stroke-width': 2.5, class: 'sr-' + a }, g);
+    });
+  }
+  function drawStatus(g, status, r) {
+    if (status === 'lead' || status === 'active') { el('circle', { r, fill: 'var(--navy)', class: 'ring', stroke: status === 'lead' ? 'var(--orange)' : 'var(--surface)', 'stroke-width': status === 'lead' ? 3 : 1.5 }, g); }
+    else if (status === 'planned') { el('circle', { r, fill: 'var(--surface)', class: 'ring', stroke: 'var(--navy)', 'stroke-width': 2, 'stroke-dasharray': '3 2' }, g); }
+    else if (status === 'engaged') { el('circle', { r, fill: 'var(--st-engaged)', class: 'ring', stroke: 'var(--surface)', 'stroke-width': 1.5 }, g); }
+    else if (status === 'declined') { el('circle', { r, fill: 'var(--surface)', class: 'ring', stroke: 'var(--st-declined)', 'stroke-width': 2 }, g); el('path', { d: `M${-r * .55},${-r * .55} L${r * .55},${r * .55}`, stroke: 'var(--st-declined)', 'stroke-width': 2 }, g); }
+    else { el('circle', { r, fill: 'var(--surface)', class: 'ring', stroke: 'var(--st-none)', 'stroke-width': 1.5 }, g); }
+  }
+
+  function pie(g, areas, r) {
+    if (areas.length === 1) { el('circle', { r, fill: areaVar(areas[0]) }, g); return; }
+    const n = areas.length;
+    areas.forEach((a, i) => {
+      const a0 = -Math.PI / 2 + i * 2 * Math.PI / n, a1 = a0 + 2 * Math.PI / n;
+      el('path', { d: `M0,0 L${r * Math.cos(a0)},${r * Math.sin(a0)} A${r},${r} 0 0 1 ${r * Math.cos(a1)},${r * Math.sin(a1)} Z`, fill: areaVar(a) }, g);
+    });
+  }
+
+  D.initiatives.forEach(it => {
+    const p = pos['i:' + it.id];
+    const g = el('g', { class: 'node dimmable', transform: `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})` }, gInits);
+    pie(g, it.areas, 15);
+    el('circle', { r: 15, fill: 'none', stroke: 'var(--surface)', 'stroke-width': 2, class: 'ring' }, g);
+    const lines = it.lines, side = p.side, n = lines.length;
+    const t = el('text', { class: 'init-label', 'text-anchor': 'middle' }, g);
+    if (side === 'right' || side === 'left') { t.setAttribute('text-anchor', side === 'right' ? 'start' : 'end'); }
+    lines.forEach((ln, i) => {
+      const at = side === 'below' ? { x: 0, y: 30 + i * 13 } : side === 'above' ? { x: 0, y: -22 - (n - 1 - i) * 13 }
+        : { x: side === 'right' ? 21 : -21, y: 4 + (i - (n - 1) / 2) * 13 };
+      const ts = el('tspan', at, t); ts.textContent = ln;
+    });
+    nodeA11y(g, `${it.label}: ${it.status}`);
+    hookup(g, { kind: 'init', id: it.id });
+    nodeEls['i:' + it.id] = g;
+  });
+
+  // ---- interaction
+  function hookup(g, ref) {
+    g.addEventListener('mouseenter', () => { if (!state.sel) highlight(ref); });
+    g.addEventListener('mouseleave', () => { if (!state.sel) restore(); });
+    g.addEventListener('click', () => select(ref));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(ref); } });
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') select(null); });
+
+  const initVisible = it => it.areas.some(a => state.areas.has(a)) && state.verify.has(it.verify.level) && state.phase.has(it.phase);
+  const linked = o => D.initiatives.some(it => it.members.includes(o.id));
+  const orgVisible = o => state.orgStatus.has(o.status) && state.orgLink.has(linked(o) ? 'in' : 'out') && state.verify.has(o.verify.level);
+  const orgInits = id => D.initiatives.filter(it => it.members.includes(id));
+
+  function highlight(ref) {
+    svg.classList.toggle('dimming', !!ref);
+    document.querySelectorAll('#map .lit').forEach(e => e.classList.remove('lit'));
+    if (!ref) return;
+    const lit = new Set();
+    if (ref.kind === 'org') { lit.add('o:' + ref.id); orgInits(ref.id).forEach(it => { lit.add('i:' + it.id); it.members.forEach(m => lit.add('o:' + m)); }); }
+    else { const it = initById[ref.id]; lit.add('i:' + it.id); it.members.forEach(m => lit.add('o:' + m)); }
+    lit.forEach(k => nodeEls[k] && nodeEls[k].classList.add('lit'));
+    linkEls.forEach(l => { if (lit.has('i:' + l.init) && (l.org === null ? ref.kind === 'init' : (ref.kind === 'init' ? l.init === ref.id : l.org === ref.id || (lit.has('o:' + l.org) && l.init && orgInits(ref.id).some(x => x.id === l.init))))) l.el.classList.add('lit'); });
+  }
+
+  function select(ref) { state.sel = ref; restore(); renderPanel(); }
+
+  // ---- search: matching items glow; their links and partners light up
+  const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const orgText = Object.fromEntries(D.orgs.map(o => [o.id, norm([o.label, o.name, catLabel(o.cat), STATUS[o.status].label, ...o.facts].join(' '))]));
+  const initText = Object.fromEntries(D.initiatives.map(it => [it.id, norm([it.label, it.status, it.desc, it.open, ...it.areas.map(areaLabel)].join(' '))]));
+  const anyHits = () => state.hits && (state.hits.orgs.length || state.hits.inits.length);
+  function restore() { if (state.sel) highlight(state.sel); else if (anyHits()) searchHighlight(); else highlight(null); }
+  function searchHighlight() {
+    highlight(null);
+    svg.classList.add('dimming');
+    const lit = new Set(), links = new Set();
+    state.hits.inits.forEach(it => { lit.add('i:' + it.id); links.add(it.id + '|'); it.members.forEach(m => { lit.add('o:' + m); links.add(it.id + '|' + m); }); });
+    state.hits.orgs.forEach(o => { lit.add('o:' + o.id); orgInits(o.id).forEach(it => { lit.add('i:' + it.id); links.add(it.id + '|'); links.add(it.id + '|' + o.id); }); });
+    lit.forEach(k => nodeEls[k] && nodeEls[k].classList.add('lit'));
+    linkEls.forEach(l => { if (links.has(l.init + '|' + (l.org || ''))) l.el.classList.add('lit'); });
+  }
+  function runSearch(v) {
+    const toks = norm(v).split(/\s+/).filter(Boolean);
+    document.querySelectorAll('#map .hit').forEach(e => e.classList.remove('hit'));
+    const count = document.getElementById('qCount');
+    if (!toks.length) { state.q = ''; state.hits = null; count.textContent = ''; }
+    else {
+      const match = s => toks.every(t => s.includes(t));
+      const rank = (a, b) => a - b;
+      const orgs = D.orgs.filter(o => match(orgText[o.id]))
+        .map(o => [match(norm(o.label + ' ' + o.name)) ? 0 : 1, o]).sort((a, b) => rank(a[0], b[0]) || a[1].name.localeCompare(b[1].name)).map(x => x[1]);
+      const inits = D.initiatives.filter(it => match(initText[it.id]))
+        .map(it => [match(norm(it.label)) ? 0 : 1, it]).sort((a, b) => rank(a[0], b[0]) || a[1].label.localeCompare(b[1].label)).map(x => x[1]);
+      state.q = v.trim(); state.hits = { orgs, inits };
+      orgs.forEach(o => nodeEls['o:' + o.id].classList.add('hit'));
+      inits.forEach(it => nodeEls['i:' + it.id].classList.add('hit'));
+      const n = (k, one, many) => k + ' ' + (k === 1 ? one : many);
+      count.textContent = anyHits() ? n(inits.length, 'initiative', 'initiatives') + ', ' + n(orgs.length, 'organisation', 'organisations') : 'No matches';
+    }
+    state.sel = null; restore(); renderPanel();
+  }
+  const qIn = document.getElementById('q');
+  qIn.addEventListener('input', () => runSearch(qIn.value));
+  qIn.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); qIn.value = ''; runSearch(''); } });
+  function clearSearchBtn() { const b = h('button', 'linkish clear', 'Clear search'); b.type = 'button'; b.addEventListener('click', () => { qIn.value = ''; runSearch(''); qIn.focus(); }); return b; }
+
+  function applyFilters() {
+    D.initiatives.forEach(it => { const v = initVisible(it); nodeEls['i:' + it.id].style.display = v ? '' : 'none'; });
+    linkEls.forEach(l => { l.el.style.display = (initVisible(initById[l.init]) && (l.org === null || orgVisible(orgById[l.org]))) ? '' : 'none'; });
+    D.orgs.forEach(o => {
+      const n = nodeEls['o:' + o.id];
+      n.style.display = orgVisible(o) ? '' : 'none';
+      n.style.opacity = orgAreas[o.id].some(a => state.areas.has(a)) ? '' : '0.3';
+    });
+    D.areas.forEach(a => document.querySelectorAll('#map .sr-' + a.id).forEach(e => { e.style.display = state.areas.has(a.id) ? '' : 'none'; }));
+    document.querySelectorAll('.card').forEach(c => { c.hidden = !initVisible(initById[c.dataset.id]); });
+    const no = D.orgs.filter(orgVisible).length, ni = D.initiatives.filter(initVisible).length;
+    const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3;
+    document.getElementById('showing').textContent = all ? `Showing everything: ${no} organisations, ${ni} initiatives.` : `Showing ${no} of ${D.orgs.length} organisations and ${ni} of ${D.initiatives.length} initiatives.`;
+    document.getElementById('showAll').hidden = all;
+    if (!state.sel && anyHits()) renderPanel();
+  }
+
+  // ---- verification (how each item was checked)
+  const VERIFY = {
+    confirmed: { label: 'Confirmed by people involved', short: 'Confirmed', c: 'var(--v-ok)', fill: true },
+    node: { label: CFG.verify.nodeLabel, short: CFG.verify.nodeShort, c: 'var(--navy)', fill: true },
+    public: { label: 'From public sources', short: 'Public sources', c: 'var(--st-none)', fill: true },
+    toconfirm: { label: 'To confirm', short: 'To confirm', c: 'var(--v-todo)', fill: false },
+  };
+  const VORDER = ['confirmed', 'node', 'public', 'toconfirm'];
+  function vDot(level) { const i = document.createElement('i'); const v = VERIFY[level]; if (v.fill) i.style.background = v.c; else i.style.boxShadow = 'inset 0 0 0 2px ' + v.c; return i; }
+  function verifyPill(level) { const p = h('span', 'pill vpill'); p.append(vDot(level), VERIFY[level].label); return p; }
+  function verifyBox(v, name) {
+    const d = h('div', 'verify'); d.append(verifyPill(v.level));
+    const txt = {
+      confirmed: 'Checked by ' + v.note + '.',
+      node: CFG.verify.nodeText,
+      public: 'Taken from public sources (named below); nobody involved has checked it yet.',
+      toconfirm: 'Still to confirm: ' + v.note.charAt(0).toLowerCase() + v.note.slice(1),
+    }[v.level];
+    d.append(h('p', null, txt));
+    if (v.sheet) { const p = h('p'); const a = h('a', null, (v.level === 'confirmed' ? 'Something changed? Update ' : 'Know ' ) + name + (v.level === 'confirmed' ? '' : '? Confirm or correct it') + ' in its row of the feedback sheet \u2197'); a.href = v.sheet; a.target = '_blank'; a.rel = 'noopener'; p.append(a); d.append(p); }
+    return d;
+  }
+  function renderProgress() {
+    const all = [...D.orgs, ...D.initiatives], n = all.length;
+    const cnt = Object.fromEntries(VORDER.map(k => [k, all.filter(x => x.verify.level === k).length]));
+    const box = $id('vprogress'); box.replaceChildren();
+    const p = h('div'); p.append(h('b', null, cnt.confirmed + ' of ' + n), ' organisations and initiatives confirmed by people involved; ', h('b', null, String(cnt.toconfirm)), ' have a key point still to confirm.');
+    const bar = h('div', 'vbar'); bar.setAttribute('aria-hidden', 'true');
+    VORDER.forEach(k => { const sp = document.createElement('span'); sp.style.width = (100 * cnt[k] / n) + '%'; sp.style.background = VERIFY[k].c; if (!VERIFY[k].fill) sp.style.background = 'repeating-linear-gradient(45deg,' + VERIFY[k].c + ' 0 3px,transparent 3px 6px)'; bar.append(sp); });
+    const key = h('div', 'vkey'); VORDER.forEach(k => { const sp = h('span'); sp.append(vDot(k), VERIFY[k].short + ' ' + cnt[k]); key.append(sp); });
+    box.append(p, bar, key);
+  }
+
+  // ---- panel
+  function statusPill(s) {
+    const p = h('span', 'pill'); const i = document.createElement('i');
+    i.style.background = { lead: 'var(--navy)', active: 'var(--navy)', planned: 'transparent', engaged: 'var(--st-engaged)', declined: 'var(--st-declined)', none: 'var(--st-none)' }[s];
+    if (s === 'planned') i.style.boxShadow = 'inset 0 0 0 2px var(--navy)';
+    p.append(i, STATUS[s].label); return p;
+  }
+  function areaPill(a) { const p = h('span', 'pill'); const i = document.createElement('i'); i.style.background = areaVar(a); p.append(i, areaLabel(a)); return p; }
+  const FB = CFG.feedback || {}, SHEET = FB.sheet, SHEET_INITS = FB.initiativesSheet || FB.sheet;
+  function fbLink(name, isInit) { if (!SHEET) return document.createTextNode(''); const p = h('p', 'sub'); const a = h('a', 'fb-inline', isInit ? 'Something wrong or missing about ' + name + '? Fix its stakeholders and colours in the feedback sheet ↗' : 'Something wrong about ' + name + '? Correct it in the feedback sheet, where every item has its own row ↗'); a.href = isInit ? SHEET_INITS : SHEET; a.target = '_blank'; a.rel = 'noopener'; p.append(a); return p; }
+  function clearBtn() { const b = h('button', 'linkish clear', state.hits ? 'Back to search results' : 'Back to overview'); b.type = 'button'; b.addEventListener('click', () => select(null)); return b; }
+
+  function legendSvg(status) { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 22); s.setAttribute('height', 22); s.setAttribute('viewBox', '-11 -11 22 22'); const g = el('g', {}, s); drawStatus(g, status, STATUS[status].r); return s; }
+
+  function renderPanel() {
+    panel.replaceChildren();
+    const ref = state.sel;
+    if (!ref && state.hits) {
+      const H = state.hits;
+      panel.append(h('h2', null, 'Search: \u201C' + state.q + '\u201D'));
+      if (!anyHits()) {
+        panel.append(h('p', 'sub', 'No organisation or initiative matches. Try a shorter word, a city, a topic (cancer, ICU, PROMs) or a system (HiX, Epic).'));
+        panel.append(clearSearchBtn());
+        return;
+      }
+      panel.append(h('p', 'sub', 'Matches glow on the map; lines show how they connect, and their partners stay lit. Click a result for details.'));
+      const hidden = k => nodeEls[k].style.display === 'none' ? ' (hidden by the filters above)' : '';
+      const item = (label, sub, ref, k) => {
+        const li = h('li', 'res'); const b = h('button', 'linkish', label); b.type = 'button';
+        b.addEventListener('click', () => select(ref));
+        b.addEventListener('mouseenter', () => { if (!state.sel) highlight(ref); });
+        b.addEventListener('mouseleave', () => { if (!state.sel) restore(); });
+        li.append(b, h('small', null, sub + hidden(k))); return li;
+      };
+      if (H.inits.length) {
+        panel.append(h('h3', null, 'Initiatives (' + H.inits.length + ')'));
+        const ul = h('ul'); H.inits.forEach(it => ul.append(item(it.label, 'With ' + it.members.map(m => orgById[m].label).join(', '), { kind: 'init', id: it.id }, 'i:' + it.id))); panel.append(ul);
+      }
+      if (H.orgs.length) {
+        panel.append(h('h3', null, 'Organisations (' + H.orgs.length + ')'));
+        const ul = h('ul'); H.orgs.forEach(o => { const its = orgInits(o.id); ul.append(item(o.name, its.length ? 'In ' + its.map(i => i.label).join(', ') : 'Not linked to an initiative yet', { kind: 'org', id: o.id }, 'o:' + o.id)); }); panel.append(ul);
+      }
+      panel.append(clearSearchBtn());
+      return;
+    }
+    if (!ref) {
+      panel.append(h('h2', null, 'Overview'));
+      const known = D.orgs.filter(o => ['lead', 'active', 'planned'].includes(o.status)).length;
+      const eng = D.orgs.filter(o => o.status === 'engaged').length;
+      const stats = h('div', 'stats');
+      [[D.orgs.length, 'organisations'], [D.initiatives.length, 'initiatives'], [known, 'organisations with known or planned OMOP work']].forEach(([n, l]) => { const s = h('div', 'stat'); s.append(h('b', null, n), h('span', null, l)); stats.append(s); });
+      panel.append(stats);
+      panel.append(h('p', 'sub', (TX.overviewEngaged || '').replace('{n}', eng)));
+      panel.append(h('h3', null, 'Organisation status'));
+      const lg = h('div', 'legend');
+      Object.keys(STATUS).filter(s => D.orgs.some(o => o.status === s)).forEach(s => { const d = h('div'); d.append(legendSvg(s), STATUS[s].label); lg.append(d); });
+      panel.append(lg);
+      panel.append(h('h3', null, 'How the node could support'));
+      const tg = h('div', 'tags'); D.areas.forEach(a => tg.append(areaPill(a.id))); panel.append(tg);
+      panel.append(h('p', 'sub', 'Colour on an initiative, and the ring around an organisation, is the proposed support area. Rule: organisations in an initiative take its areas; all others start with awareness & education. A first proposal for discussion.'));
+      return;
+    }
+    if (ref.kind === 'org') {
+      const o = orgById[ref.id];
+      panel.append(h('h2', null, o.name));
+      const tg = h('div', 'tags'); const c = h('span', 'pill', catLabel(o.cat)); tg.append(statusPill(o.status), c); panel.append(tg);
+      panel.append(verifyBox(o.verify, o.label));
+      panel.append(h('h3', null, 'What we know'));
+      if (o.facts.length) { const ul = h('ul'); o.facts.forEach(f => ul.append(h('li', null, f))); panel.append(ul); }
+      else panel.append(h('p', 'sub', TX.noFacts || 'Nothing confirmed yet.'));
+      panel.append(h('h3', null, 'How the node could support (proposal)'));
+      const sp = h('div', 'tags'); orgAreas[o.id].forEach(a => sp.append(areaPill(a))); panel.append(sp);
+      panel.append(h('p', 'sub', orgInits(o.id).length ? 'Taken from the initiatives this organisation is part of.' : 'No known initiative yet, so the starting point is awareness & education.'));
+      const its = orgInits(o.id);
+      if (its.length) {
+        panel.append(h('h3', null, 'Initiatives'));
+        const ul = h('ul'); its.forEach(it => { const li = h('li'); const b = h('button', 'linkish', it.label); b.type = 'button'; b.addEventListener('click', () => select({ kind: 'init', id: it.id })); li.append(b); ul.append(li); }); panel.append(ul);
+      }
+      panel.append(h('h3', null, 'OHDSI Battle Card'));
+      const bc = h('div', 'bclinks'); const ks = orgCards(o);
+      (ks.length ? ks : ['00']).filter(k => CARDS[k]).forEach(k => bc.append(cardLink(k))); panel.append(bc);
+      panel.append(h('p', 'bcnote', ks.length ? (ks.some(k => CARDS[k].local) ? BC.noteLocal : BC.noteGeneral) : BC.noteNone));
+      if (o.ideas.length) {
+        panel.append(h('h3', null, 'Ideas from map v1 (not verified)'));
+        o.ideas.forEach(i => { const d = h('div', 'idea'); d.append(h('span', null, i.type), h('div', null, i.text)); panel.append(d); });
+      }
+      panel.append(fbLink(o.label));
+      panel.append(clearBtn());
+      return;
+    }
+    const it = initById[ref.id];
+    panel.append(h('h2', null, it.label));
+    const tg = h('div', 'tags'); tg.append(h('span', 'pill', it.status)); it.areas.forEach(a => tg.append(areaPill(a))); panel.append(tg);
+    panel.append(verifyBox(it.verify, it.label));
+    panel.append(h('p', null, it.desc));
+    panel.append(h('h3', null, 'Organisations'));
+    const ul = h('ul'); it.members.forEach(m => { const li = h('li'); const b = h('button', 'linkish', orgById[m].name); b.type = 'button'; b.addEventListener('click', () => select({ kind: 'org', id: m })); li.append(b); ul.append(li); }); panel.append(ul);
+    if (it.open) { panel.append(h('h3', null, 'Open question')); panel.append(h('p', null, it.open)); }
+    panel.append(h('p', 'sub', 'Source: ' + it.source));
+    panel.append(fbLink(it.label, true));
+    panel.append(clearBtn());
+  }
+
+  // ---- controls, cards, questions
+  // Filter rows: while a whole row is on, a click shows only that option; after that, clicks add or hide
+  // options; hiding the last one shown brings the whole row back.
+  function rowClick(parent, set, key) {
+    const keys = [...parent.querySelectorAll('.chip')].map(b => b.dataset.key);
+    if (keys.every(k => set.has(k))) { keys.forEach(k => { if (k !== key) set.delete(k); }); }
+    else if (set.has(key)) { if (keys.filter(k => set.has(k)).length === 1) keys.forEach(k => set.add(k)); else set.delete(key); }
+    else set.add(key);
+    parent.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', set.has(b.dataset.key)));
+    applyFilters();
+  }
+  const chips = document.getElementById('areaChips');
+  D.areas.forEach(a => {
+    const b = h('button', 'chip'); b.type = 'button'; b.id = 'chip-' + a.id; b.dataset.key = a.id; b.style.setProperty('--c', areaVar(a.id)); b.setAttribute('aria-pressed', 'true');
+    const d = h('span', 'dot'); b.append(d, a.label + ' ', h('span', 'n', '(' + D.initiatives.filter(it => it.areas.includes(a.id)).length + ')'));
+    b.addEventListener('click', () => rowClick(chips, state.areas, a.id));
+    chips.append(b);
+  });
+  function toggleChip(parent, set, key, icon, label, n) {
+    const b = h('button', 'chip'); b.type = 'button'; b.dataset.key = key; b.setAttribute('aria-pressed', 'true');
+    b.append(icon, label + ' ', h('span', 'n', '(' + n + ')'));
+    b.addEventListener('click', () => rowClick(parent, set, key));
+    parent.append(b); return b;
+  }
+  const statusChips = document.getElementById('statusChips');
+  Object.keys(STATUS).filter(s => D.orgs.some(o => o.status === s)).forEach(s => {
+    const ic = legendSvg(s); ic.setAttribute('width', 16); ic.setAttribute('height', 16);
+    toggleChip(statusChips, state.orgStatus, s, ic, STATUS[s].label, D.orgs.filter(o => o.status === s).length);
+  });
+  const PHASE = { running: { label: 'Running', dash: '' }, planned: { label: 'Planned or starting', dash: '3 2' }, ended: { label: 'Completed or ended', dash: '1 2' } };
+  const phaseChips = document.getElementById('phaseChips');
+  Object.keys(PHASE).forEach(k => {
+    const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 14); s.setAttribute('height', 14); s.setAttribute('viewBox', '-7 -7 14 14');
+    el('circle', { r: 5, fill: k === 'running' ? 'var(--muted)' : 'none', stroke: 'var(--muted)', 'stroke-width': 1.6, 'stroke-dasharray': PHASE[k].dash }, s);
+    toggleChip(phaseChips, state.phase, k, s, PHASE[k].label, D.initiatives.filter(it => it.phase === k).length);
+  });
+  const verifyChips = document.getElementById('verifyChips');
+  VORDER.forEach(k => { const ic = vDot(k); ic.style.cssText += ';width:10px;height:10px;border-radius:50%;display:inline-block'; toggleChip(verifyChips, state.verify, k, ic, VERIFY[k].short, D.orgs.filter(o => o.verify.level === k).length + D.initiatives.filter(it => it.verify.level === k).length); });
+  const linkChips = document.getElementById('linkChips');
+  const linkIcon = solid => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 22); s.setAttribute('height', 12); s.setAttribute('viewBox', '0 0 22 12'); el('line', { x1: 1, y1: 6, x2: 21, y2: 6, stroke: 'var(--muted)', 'stroke-width': 2, 'stroke-dasharray': solid ? '' : '2 3' }, s); return s; };
+  toggleChip(linkChips, state.orgLink, 'in', linkIcon(true), 'In an initiative', D.orgs.filter(o => linked(o)).length);
+  toggleChip(linkChips, state.orgLink, 'out', linkIcon(false), 'Not in an initiative yet', D.orgs.filter(o => !linked(o)).length);
+  document.getElementById('showAll').addEventListener('click', () => {
+    D.areas.forEach(a => state.areas.add(a.id)); D.orgs.forEach(o => state.orgStatus.add(o.status)); state.orgLink.add('in'); state.orgLink.add('out'); VORDER.forEach(k => state.verify.add(k)); Object.keys(PHASE).forEach(k => state.phase.add(k));
+    document.querySelectorAll('.filterbar .chip').forEach(b => b.setAttribute('aria-pressed', 'true'));
+    applyFilters();
+  });
+
+  const cards = $id('cards');
+  D.initiatives.forEach(it => {
+    const c = h('button', 'card'); c.type = 'button'; c.dataset.id = it.id;
+    const tg = h('div', 'tags'); tg.append(h('span', 'pill', it.status)); it.areas.forEach(a => tg.append(areaPill(a))); tg.append(verifyPill(it.verify.level));
+    c.append(h('h3', null, it.label), h('div', 'who', it.members.map(m => orgById[m].label).join(' · ')), tg, h('p', null, it.desc));
+    if (it.open) { const q = h('p', 'q'); const b = h('b', null, 'Open: '); q.append(b, it.open); c.append(q); }
+    c.addEventListener('click', () => { select({ kind: 'init', id: it.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    cards.append(c);
+  });
+  const qs = $id('questions');
+  D.initiatives.filter(it => it.open).forEach(it => { const li = h('li'); const b = h('b', null, it.label + ': '); li.append(b, it.open); qs.append(li); });
+  (CFG.extraQuestions || []).forEach(([k, t]) => { const li = h('li'); li.append(h('b', null, k + ': '), t); qs.append(li); });
+
+  const bcRows = $id('bcRows');
+  D.categories.forEach(c => {
+    const os = D.orgs.filter(o => o.cat === c.id); if (!os.length) return;
+    const ks = [...new Set(os.flatMap(orgCards))]; // keep priority order: the main card first
+    const tr = document.createElement('tr');
+    const th = document.createElement('th'); th.scope = 'row'; th.textContent = c.label;
+    const tdN = h('td', 'n', String(os.length));
+    const td = document.createElement('td'); const links = h('div', 'bclinks');
+    if (ks.length) ks.forEach(k => links.append(cardLink(k))); else { links.append(h('span', null, 'No card yet')); if (CARDS['00']) links.append(cardLink('00')); }
+    td.append(links); if (CAT_NOTE[c.id]) td.append(h('p', 'bcnote', CAT_NOTE[c.id]));
+    tr.append(th, tdN, td); bcRows.append(tr);
+  });
+
+  document.querySelectorAll('#changelog details.cl').forEach(d => {
+    const n = d.querySelectorAll(':scope > ul > li').length;
+    d.querySelector('.cln').textContent = n + (n === 1 ? ' change' : ' changes');
+  });
+  const clLink = document.querySelector('.draft a[href="#changelog"]');
+  if (clLink) clLink.addEventListener('click', () => { const d = document.querySelector('#changelog details.cl'); if (d) d.open = true; });
+
+  renderProgress();
+  applyFilters();
+  renderPanel();
+})();
+</script>
+

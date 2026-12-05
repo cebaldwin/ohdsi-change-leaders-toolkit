@@ -1,0 +1,240 @@
+{
+ "number": "13",
+ "title": "Dutch OMOP Service Providers",
+ "file_slug": "Dutch_OMOP_Service_Providers",
+ "constraints": "Netherlands; companies delivering OMOP services; partnership, not adoption; vendor-neutral; lead angle: grow the Dutch market together; first step: join OHDSI NL, open-source one component",
+ "who": "Companies that deliver OMOP services in the Netherlands: ETL and vocabulary mapping, hosting, training and consulting for data holders.",
+ "role": "Managing director / practice lead (strategy, partnerships); lead OMOP/ETL engineer (mappings, ETL code); business development lead (customers, bids).",
+ "why": "Shared Dutch building blocks make every OMOP conversion cheaper and faster, so more Dutch data holders say yes, and every provider sells more.",
+ "pitch": "You already know OMOP; the question is how fast the Dutch market grows. Today each project re-maps Dutch drug codes and rebuilds a HiX or Epic ETL from scratch, and customers pay for it each time. Build those pieces once, in the open, with OHDSI NL, and every provider starts further ahead: conversions get cheaper and faster, and more data holders say yes before EHDS arrives in 2029. Which component would you open-source first?",
+ "problem_subhead": "Challenges commonly reported by OMOP service providers in the Netherlands",
+ "rows": [
+  {
+   "problem": "**Dutch drug codes are mapped again in every project.** There is no shared, open mapping of Dutch G-Standaard codes, so each provider and customer pays for the same work.",
+   "themes": [
+    "Duplication",
+    "Cost",
+    "Vocabularies"
+   ],
+   "solution": "**One open Dutch drug mapping, maintained together.** Map G-Standaard to RxNorm / RxNorm Extension once, review it in the community and publish it for all to reuse.",
+   "tools": [
+    "Usagi",
+    "Athena vocabularies",
+    "vocabulary workgroup",
+    "OHDSI GitHub"
+   ],
+   "proof_label": "Gap",
+   "proof": "OHDSI's vocabulary build has national drug vocabularies for Belgium, France, Germany and the UK, none for the Netherlands[^4]; OHDSI NL made \"Support mapping in NL\" a 2026 OKR[^3]."
+  },
+  {
+   "problem": "**Every hospital ETL starts from zero.** Most Dutch hospitals run the same few EHRs, yet ETL logic for them is rebuilt per customer and rarely shared.",
+   "themes": [
+    "Reuse",
+    "Speed",
+    "Margins"
+   ],
+   "solution": "**Reusable open ETL components per EHR.** Shared HiX and Epic modules and DHD-to-SNOMED logic; providers compete on delivery and support, not on rebuilding basics.",
+   "tools": [
+    "WhiteRabbit",
+    "Rabbit-in-a-Hat",
+    "DataQualityDashboard",
+    "OHDSI GitHub"
+   ],
+   "proof_label": "Reuse",
+   "proof": "54 Dutch hospitals work with ChipSoft (HiX); the market has three EHR vendors[^6]. Nearly all hospitals use the DHD diagnosis thesaurus, already mapped to SNOMED CT[^5]."
+  },
+  {
+   "problem": "**Customers stall before the business case.** Boards ask why OMOP, why now and who else uses it; without neutral answers, deals wait.",
+   "themes": [
+    "Sales cycle",
+    "Trust",
+    "EHDS"
+   ],
+   "solution": "**Neutral community material to make the case.** OHDSI Battle Cards per stakeholder and Dutch and EU evidence that customers can check themselves.",
+   "tools": [
+    "Book of OHDSI",
+    "EHDEN Academy",
+    "OHDSI Europe",
+    "HMA-EMA catalogue"
+   ],
+   "proof_label": "Policy",
+   "proof": "EHDS secondary-use duties for data holders apply from 26 Mar 2029[^8]; Health-RI's advisory board advised \"preferably OMOP\" for oncology (June 2025), not yet adopted[^7]."
+  },
+  {
+   "problem": "**Customers ask for proof of OMOP competence.** Data holders and funders want independent evidence that a provider can deliver a quality conversion.",
+   "themes": [
+    "Credibility",
+    "Quality",
+    "Bids"
+   ],
+   "solution": "**EHDEN certification and open quality checks.** Certified-SME status and published data-quality results show the work meets the community standard.",
+   "tools": [
+    "certified SMEs",
+    "DataQualityDashboard",
+    "Achilles",
+    "EHDEN Portal"
+   ],
+   "proof_label": "Certification",
+   "proof": "EHDEN's catalog lists 66 certified SMEs in 22 countries, 3 of them Dutch[^1]; EHDEN has 187 data partners in 29 countries, 10 in the Netherlands[^2]."
+  },
+  {
+   "problem": "**Few Dutch sources in network studies.** Customers see little return after conversion when their data are not used in studies.",
+   "themes": [
+    "Demand",
+    "Visibility",
+    "Return"
+   ],
+   "solution": "**Joint network studies through OHDSI NL.** Providers help their customers join Dutch and EU studies, which shows the value of the conversion.",
+   "tools": [
+    "Strategus",
+    "CohortDiagnostics",
+    "ATLAS",
+    "Network studies"
+   ],
+   "proof_label": "Network",
+   "proof": "OHDSI NL had 92 members and 8 data partners in 2025[^3]; DARWIN EU runs on OMOP: ~40 data partners, ~250M patients, ~110 studies[^9]."
+  }
+ ],
+ "use_cases": [
+  {
+   "title": "Open Dutch drug mapping",
+   "text": "G-Standaard codes mapped to RxNorm / RxNorm Extension once, reviewed openly and reused by every project.",
+   "tools": [
+    "Usagi",
+    "Athena vocabularies",
+    "vocabulary workgroup"
+   ]
+  },
+  {
+   "title": "Reusable HiX & Epic ETL modules",
+   "text": "Shared, tested ETL components per EHR, so each conversion starts from a working base.",
+   "tools": [
+    "WhiteRabbit",
+    "Rabbit-in-a-Hat",
+    "DataQualityDashboard"
+   ]
+  },
+  {
+   "title": "Joint network studies",
+   "text": "Customers' new OMOP sources join Dutch and EU studies run with OHDSI NL.",
+   "tools": [
+    "Strategus",
+    "CohortDiagnostics",
+    "ATLAS"
+   ]
+  },
+  {
+   "title": "Customer business cases",
+   "text": "OHDSI Battle Cards and data-quality reports help a customer's board decide on OMOP.",
+   "tools": [
+    "Achilles",
+    "Ares",
+    "DataQualityDashboard"
+   ]
+  }
+ ],
+ "value": [
+  {
+   "v": "~250M",
+   "fn": "9",
+   "k": "patients in DARWIN EU, which runs on OMOP",
+   "src": "EMA 2026: ~40 data partners, ~110 studies"
+  },
+  {
+   "v": "4.9M",
+   "fn": "10",
+   "k": "patients in one OMOP network study",
+   "src": "LEGEND-HTN: 9 databases, one study package"
+  },
+  {
+   "v": "22,000",
+   "fn": "10",
+   "k": "effect estimates from one study package",
+   "src": "LEGEND-HTN: calibrated hazard ratios"
+  }
+ ],
+ "numbers": [
+  {
+   "v": "66",
+   "fn": "1",
+   "k": "EHDEN-certified SMEs, 3 in the Netherlands"
+  },
+  {
+   "v": "0",
+   "fn": "4",
+   "k": "Dutch drug vocabularies in OHDSI's build"
+  },
+  {
+   "v": "54",
+   "fn": "6",
+   "k": "Dutch hospitals working with ChipSoft (HiX)"
+  },
+  {
+   "v": "92",
+   "fn": "3",
+   "k": "OHDSI NL members in 2025 (8 data partners)"
+  },
+  {
+   "v": "10",
+   "fn": "2",
+   "k": "Dutch EHDEN data partners"
+  },
+  {
+   "v": "2029",
+   "fn": "8",
+   "k": "EHDS secondary use applies (26 Mar 2029)"
+  }
+ ],
+ "steps": [
+  "Join OHDSI NL and a working group",
+  "Pick one Dutch mapping or ETL component",
+  "Publish it as open source",
+  "Bring a customer into a network study"
+ ],
+ "sources": [
+  {
+   "label": "EHDEN SMEs",
+   "url": "https://www.ehden.eu/business-directory/"
+  },
+  {
+   "label": "EHDEN partners",
+   "url": "https://ehden.eu/datapartners/"
+  },
+  {
+   "label": "OHDSI NL 2025",
+   "url": "https://www.ohdsi-europe.org/assets/shared/OHDSI%20Europe%20NN%20overview%202025.pdf"
+  },
+  {
+   "label": "OHDSI vocabularies",
+   "url": "https://github.com/OHDSI/Vocabulary-v5.0"
+  },
+  {
+   "label": "SNOMED: DHD",
+   "url": "https://www.snomed.org/snomed-in-action/dhd"
+  },
+  {
+   "label": "M&I/Partners 2024",
+   "url": "https://www.dutchitchannel.nl/news/419338/epd-marktinventarisatie-ziekenhuizen-2024-consolidatie-epd-markt-zet-door"
+  },
+  {
+   "label": "Health-RI IAB 2025",
+   "url": "https://www.health-ri.nl/sites/healthri/files/2025-09/Health-RI%20International%20Advisory%20Board%20Report%20June%202025.pdf"
+  },
+  {
+   "label": "EHDS duties",
+   "url": "https://biotalk.twobirds.com/post/102k70n/health-data-holders-obligations-under-the-ehds-what-when-and-how-will-we-know"
+  },
+  {
+   "label": "EMA DARWIN EU",
+   "url": "https://www.ema.europa.eu/en/about-us/how-we-work/data-regulation-big-data-other-sources/real-world-evidence/data-analysis-real-world-interrogation-network-darwin-eu"
+  },
+  {
+   "label": "Lancet 2019",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6924620"
+  }
+ ],
+ "sources_as_of": "Dec 2026",
+ "version": "v1",
+ "date": "Dec 2026",
+ "model": "Claude Opus 5.5 (claude-opus-5-5)"
+}

@@ -1,0 +1,3342 @@
+{
+ "categories": [
+  {
+   "id": "umc",
+   "label": "University medical centres",
+   "short": "UMCs"
+  },
+  {
+   "id": "hosp",
+   "label": "Hospitals & care",
+   "short": "Hospitals"
+  },
+  {
+   "id": "umbrella",
+   "label": "Sector associations & federations",
+   "short": "Associations"
+  },
+  {
+   "id": "reg",
+   "label": "Registries & research data",
+   "short": "Registries"
+  },
+  {
+   "id": "gov",
+   "label": "Government & regulators",
+   "short": "Government"
+  },
+  {
+   "id": "fund",
+   "label": "Funders",
+   "short": "Funders"
+  },
+  {
+   "id": "infra",
+   "label": "Infrastructure & standards",
+   "short": "Infrastructure"
+  },
+  {
+   "id": "ins",
+   "label": "Insurers",
+   "short": "Insurers"
+  },
+  {
+   "id": "pharma",
+   "label": "Pharma, CROs & real-world data",
+   "short": "Pharma & CROs"
+  },
+  {
+   "id": "ehr",
+   "label": "EHR vendors",
+   "short": "EHR"
+  },
+  {
+   "id": "medtech",
+   "label": "Medtech & health data companies",
+   "short": "Medtech"
+  },
+  {
+   "id": "svc",
+   "label": "OMOP service providers",
+   "short": "Services"
+  }
+ ],
+ "areas": [
+  {
+   "id": "aware",
+   "label": "Awareness & education"
+  },
+  {
+   "id": "etl",
+   "label": "Mapping & ETL"
+  },
+  {
+   "id": "study",
+   "label": "Studies & study-a-thons"
+  },
+  {
+   "id": "bridge",
+   "label": "Primary–secondary data use"
+  }
+ ],
+ "orgs": [
+  {
+   "id": "erasmus",
+   "label": "Erasmus MC",
+   "name": "Erasmus MC, Rotterdam",
+   "cat": "umc",
+   "status": "lead",
+   "facts": [
+    "Hosts and leads OHDSI NL.",
+    "Has a Vantage6 node and OMOP data.",
+    "Runs MC Square with Amsterdam UMC and helps hospitals in HRDS, the Health Research Data Space Zuidwest-Nederland, into OMOP; provides the HRDS project coordinator (hrds.nl).",
+    "Coordination centre of DARWIN EU.",
+    "Partner in the EU projects INDICATE, PHEMS and PREPARE, which use OMOP (an OKR 1 co-lead, 30 Nov 2026).",
+    "Coordinates INDICATE, the EU federated ICU data project on OMOP CDM v5.4; leads the sepsis use case and gives the OMOP training (indicate-europe.eu).",
+    "In PHEMS, one of four hospitals with OMOP data in the federated network; leads the data-processing work and the haemophilia use case (CORDIS, phems.eu).",
+    "In PREPARE-REHAB, presents the OMOP mapping of nine rehabilitation datasets; Peter Rijnbeek sits on its advisory board (prepare-rehab.eu, OHDSI community calls).",
+    "Hosted the OHDSI NL meeting of 19 Apr 2026.",
+    "Works on LLM-based vocabulary mapping (OKR notes, Jul 2026).",
+    "Plans a reusable pipeline for 2027: shared source-to-concept maps plus extraction and mapping from HiX and Epic (OHDSI NL meeting, 1 Dec 2026).",
+    "Partner in the EU projects H2O and OPTIMA (project websites).",
+    "Co-founded H2O Nederland; its Medical Informatics staff mapped the H2O PROMs to OMOP (PROMOP report).",
+    "Coordinates GREG (2025 to 2030), an IHI real-world evidence project, and leads its OMOP data work; clinical site in UMBRELLA (stroke, OMOP) (CORDIS)."
+   ],
+   "ideas": [
+    {
+     "text": "Lead node of OHDSI-NL — joint governance, coordination, and OMOP CDM tooling development",
+     "type": "Anchor"
+    },
+    {
+     "text": "Co-develop RWE studies on cardiovascular, cancer, and pharmacoepidemiology using IPCI data",
+     "type": "Research"
+    },
+    {
+     "text": "Host OMOP training workshops and symposia for the Dutch community",
+     "type": "Capacity"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H21"
+   }
+  },
+  {
+   "id": "amc",
+   "label": "Amsterdam UMC",
+   "name": "Amsterdam UMC",
+   "cat": "umc",
+   "status": "active",
+   "facts": [
+    "Partner in MC Square (federated analysis with Erasmus MC).",
+    "AMYPAD PNHS (preclinical Alzheimer's, 3,500 participants) is being mapped to OMOP (data holders list).",
+    "Already working with Erasmus MC on reusable extraction and mapping (OHDSI NL meeting, 1 Dec 2026).",
+    "Has received the shared Z-Index mapping (OHDSI NL meeting, 1 Dec 2026).",
+    "Partner in CAPABLE, an EU project on home coaching for cancer patients, as AMC (project website).",
+    "EHDEN data partner (ehden.eu), also listed as Stichting VUmc.",
+    "In INDICATE, provides ICU data for the OMOP network and leads the mechanical ventilation digital twin use case (indicate-europe.eu).",
+    "Clinical site in UMBRELLA, an EU stroke project that harmonises hospital data to OMOP (CORDIS, ClinicalTrials.gov).",
+    "AmsterdamUMCdb, its open ICU database, has an open ETL to OMOP CDM v5.4 (AMSTEL, built with EHDEN; amsterdamumc.github.io/AMSTEL, read 4 Dec 2026).",
+    "On Epic since 2015 (AMC) and 2016 (VUmc); Ziekenhuis Amstelland runs on the same install (Computable; M&I/Partners)."
+   ],
+   "ideas": [
+    {
+     "text": "Map ICU and oncology EHR data to OMOP CDM; extend Dutch Data Warehouse collaboration",
+     "type": "Data"
+    },
+    {
+     "text": "Joint federated network studies on COVID-19 sequelae, drug safety, and rare diseases",
+     "type": "Research"
+    },
+    {
+     "text": "AI-ready OMOP datasets for clinical NLP and machine learning research",
+     "type": "Innovation"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H22"
+   }
+  },
+  {
+   "id": "umcg",
+   "label": "UMCG",
+   "name": "University Medical Center Groningen",
+   "cat": "umc",
+   "status": "active",
+   "facts": [
+    "IBD federated pilot with MUMC+ (Vantage6 + OMOP).",
+    "Uses Epic; has received the shared Z-Index mapping (OHDSI NL meeting, 1 Dec 2026).",
+    "On Epic since a 2015 tender; Ommelander Ziekenhuis and Treant are joining its Epic system, allowed by the appeal court in Apr 2026 (Dutch IT Channel)."
+   ],
+   "ideas": [
+    {
+     "text": "Connect AHON GP registry (350+ practices) to OHDSI-NL federated network via OMOP ETL",
+     "type": "Data"
+    },
+    {
+     "text": "Population genomics linkage studies using LifeLines cohort harmonised to OMOP",
+     "type": "Research"
+    },
+    {
+     "text": "Northern Netherlands hub for OHDSI training and onboarding",
+     "type": "Capacity"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H23"
+   }
+  },
+  {
+   "id": "mumc",
+   "label": "MUMC+",
+   "name": "Maastricht UMC+",
+   "cat": "umc",
+   "status": "active",
+   "facts": [
+    "IBD federated pilot with UMCG (Vantage6 + OMOP).",
+    "Wants an openEHR to OMOP mapping (OKR notes, Jul 2026).",
+    "Went live on Epic at the end of November 2024, replacing SAP/Cerner (Security.NL, ICT&health).",
+    "Partner in a nearly final grant to make PROMs data FAIR (OHDSI NL meeting, 1 Dec 2026).",
+    "Maastricht University is a partner in OPTIMA, an EU real-world data and AI project in oncology (project website).",
+    "Leads the Nederlands Cohorten Consortium (NCC), funded by the NWO national roadmap in Nov 2025 (NWO, NCC catalogue).",
+    "Maastro (radiation oncology at MUMC+) converts its oncology data to OMOP for DigiONE, a federated European cancer network (OHDSI Europe and Global posters, 2024)."
+   ],
+   "ideas": [
+    {
+     "text": "OMOP ETL for Maastricht Cohort Study and metabolomics data",
+     "type": "Data"
+    },
+    {
+     "text": "Cross-border Euregion studies with Belgian/German OHDSI nodes using standardised data",
+     "type": "Research"
+    },
+    {
+     "text": "Precision medicine pilots linking biobank samples to OMOP clinical records",
+     "type": "Innovation"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H24"
+   }
+  },
+  {
+   "id": "umcu",
+   "label": "UMC Utrecht",
+   "name": "UMC Utrecht",
+   "cat": "umc",
+   "status": "active",
+   "facts": [
+    "Working on mappings with Erasmus MC; co-leads OKR 3.",
+    "Implementing ICPC-1 to SNOMED and Z-Index to RxNorm mappings from a shared Dutch vocabulary (OKR notes, Jul 2026).",
+    "Open: are the mappings used in its research data platform?",
+    "Attended the OHDSI NL meeting of 5 Feb 2026.",
+    "Has received the shared Z-Index mapping (OHDSI NL meeting, 1 Dec 2026).",
+    "EHDEN data partner together with Ecraid (ehden.eu).",
+    "Provides ICU data to INDICATE, the EU federated ICU data project on OMOP (indicate-europe.eu)."
+   ],
+   "ideas": [
+    {
+     "text": "Julius Center data (Utrecht Health Project) mapped to OMOP CDM",
+     "type": "Data"
+    },
+    {
+     "text": "Predictive modelling studies using PatientLevelPrediction on multimorbidity cohorts",
+     "type": "Research"
+    },
+    {
+     "text": "Implement OMOP in childhood cohort studies for long-term paediatric research",
+     "type": "Innovation"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H25"
+   }
+  },
+  {
+   "id": "lumc",
+   "label": "LUMC",
+   "name": "Leiden University Medical Center",
+   "cat": "umc",
+   "status": "active",
+   "facts": [
+    "Converting the Leiden Longevity Study to OMOP for the Nederlands Cohorten Consortium (NCC), and adding more modalities to OMOP; support for OMOP inside LUMC is growing (OHDSI NL meeting, 1 Dec 2026).",
+    "Partner in a nearly final grant to make PROMs data FAIR (OHDSI NL meeting, 1 Dec 2026)."
+   ],
+   "ideas": [
+    {
+     "text": "Oncology and transplantation EHR data mapping to OMOP CDM",
+     "type": "Data"
+    },
+    {
+     "text": "Pharmacogenomics studies linking Dutch biobank genetic data to OMOP drug exposure",
+     "type": "Research"
+    },
+    {
+     "text": "Joint methodology development for longitudinal survival analyses in HADES toolset",
+     "type": "Capacity"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H26"
+   }
+  },
+  {
+   "id": "radboud",
+   "label": "Radboudumc",
+   "name": "Radboud university medical center",
+   "cat": "umc",
+   "status": "active",
+   "facts": [
+    "Partner in PREPARE-REHAB, an EU rehabilitation project that maps nine datasets to OMOP; its role is to confirm (CORDIS).",
+    "Coaches the OHDSI rehabilitation working group; a new member joined the node (OHDSI NL meeting, 1 Dec 2026).",
+    "Won a ZonMw grant for appropriate-care methodology that brings real-world data closer to evaluating guidelines (OHDSI NL meeting, 1 Dec 2026; to confirm which organisation holds it).",
+    "Partner in a nearly final grant to make PROMs data FAIR, including PROMs in OMOP (OHDSI NL meeting, 1 Dec 2026).",
+    "Partner in PIONEER, the EU prostate cancer big data project with an OMOP/OHDSI platform (CORDIS 777492).",
+    "On Epic since Oct 2013 (Computable; EU tender notice)."
+   ],
+   "ideas": [
+    {
+     "text": "Rare disease registry harmonisation to OMOP CDM (neurology, metabolic disorders)",
+     "type": "Data"
+    },
+    {
+     "text": "Patient-centred outcome studies using PROMs mapped to OMOP observation domain",
+     "type": "Research"
+    },
+    {
+     "text": "Digital pathology data extension to OMOP imaging module",
+     "type": "Innovation"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H27"
+   }
+  },
+  {
+   "id": "asz",
+   "label": "Albert Schweitzer",
+   "name": "Albert Schweitzer Ziekenhuis, Dordrecht",
+   "cat": "hosp",
+   "status": "active",
+   "facts": [
+    "Builds HRDS, the Health Research Data Space Zuidwest-Nederland, with Erasmus MC and two other hospitals (hrds.nl); Erasmus MC helps the hospitals into OMOP (an OKR 1 co-lead, feedback sheet, 30 Nov 2026).",
+    "Uses ChipSoft HiX, like the other HRDS hospitals (to confirm per hospital)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "confirmed",
+    "note": "an OKR 1 co-lead (Erasmus MC), feedback sheet, 30 Nov 2026",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H28"
+   }
+  },
+  {
+   "id": "maasstad",
+   "label": "Maasstad",
+   "name": "Maasstad Ziekenhuis, Rotterdam",
+   "cat": "hosp",
+   "status": "active",
+   "facts": [
+    "Builds HRDS, the Health Research Data Space Zuidwest-Nederland, with Erasmus MC and two other hospitals (hrds.nl); Erasmus MC helps the hospitals into OMOP (an OKR 1 co-lead, feedback sheet, 30 Nov 2026).",
+    "Uses ChipSoft HiX, like the other HRDS hospitals (to confirm per hospital)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "confirmed",
+    "note": "an OKR 1 co-lead (Erasmus MC), feedback sheet, 30 Nov 2026",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H29"
+   }
+  },
+  {
+   "id": "sfg",
+   "label": "Franciscus",
+   "name": "Franciscus Gasthuis & Vlietland, Rotterdam",
+   "cat": "hosp",
+   "status": "active",
+   "facts": [
+    "Builds HRDS, the Health Research Data Space Zuidwest-Nederland, with Erasmus MC and two other hospitals (hrds.nl); Erasmus MC helps the hospitals into OMOP (an OKR 1 co-lead, feedback sheet, 30 Nov 2026).",
+    "Uses ChipSoft HiX, like the other HRDS hospitals (to confirm per hospital)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "confirmed",
+    "note": "an OKR 1 co-lead (Erasmus MC), feedback sheet, 30 Nov 2026",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H97"
+   }
+  },
+  {
+   "id": "rijnstate",
+   "label": "Rijnstate",
+   "name": "Rijnstate, Arnhem",
+   "cat": "hosp",
+   "status": "active",
+   "facts": [
+    "Hospital partner in ONCOVALUE, harmonising its cancer data to OMOP (CORDIS 101095245)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H141"
+   }
+  },
+  {
+   "id": "ikazia",
+   "label": "Ikazia",
+   "name": "Ikazia Ziekenhuis, Rotterdam",
+   "cat": "hosp",
+   "status": "planned",
+   "facts": [
+    "BeterKeten hospital that is to join HRDS, the Health Research Data Space Zuidwest-Nederland (hrds.nl).",
+    "Shares one HiX system with Maasstad, Spijkenisse MC and Van Weel-Bethesda (Computable, 2017)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H122"
+   }
+  },
+  {
+   "id": "ijsselland",
+   "label": "IJsselland",
+   "name": "IJsselland Ziekenhuis, Capelle aan den IJssel",
+   "cat": "hosp",
+   "status": "planned",
+   "facts": [
+    "BeterKeten hospital that is to join HRDS, the Health Research Data Space Zuidwest-Nederland (hrds.nl)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H123"
+   }
+  },
+  {
+   "id": "nki",
+   "label": "NKI",
+   "name": "Netherlands Cancer Institute",
+   "cat": "hosp",
+   "status": "active",
+   "facts": [
+    "Attended the OHDSI NL meeting of 5 Feb 2026.",
+    "Partner in CAPABLE, an EU project on home coaching for cancer patients (project website).",
+    "Partner in ONCOVALUE, an EU project that harmonises cancer hospital data to OMOP for HTA; presented its data architectures at OHDSI Europe 2024 (CORDIS 101095245)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H30"
+   }
+  },
+  {
+   "id": "sein",
+   "label": "SEIN",
+   "name": "Stichting Epilepsie Instellingen Nederland",
+   "cat": "hosp",
+   "status": "active",
+   "facts": [
+    "Z-Index mapping with an external partner, on the agenda of the Sept 2026 meeting (OKR notes, Jul 2026).",
+    "Attended the OHDSI NL meeting of 5 Feb 2026.",
+    "Plans to share its end-to-end HiX 6.3 to OMOP pipeline (OHDSI NL meeting, 1 Dec 2026).",
+    "Went live in Nov 2026: with the shared Z-Index mapping it reconstructed a 12-year medication history of epilepsy patients (OHDSI NL meeting, 1 Dec 2026)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H31"
+   }
+  },
+  {
+   "id": "santeon",
+   "label": "Santeon",
+   "name": "Santeon hospital group",
+   "cat": "hosp",
+   "status": "engaged",
+   "facts": [
+    "Declined OMOP during EHDEN: capacity was tied up implementing zibs, and maintenance was a concern.",
+    "Interested again in 2026: wants to compare mapping source data to OMOP with mapping from the Santeon information model (OKR notes, Jul 2026).",
+    "Contacts: An OKR 1 co-lead has shared two former Santeon colleagues (details with the OKR 1 team, 1 Dec 2026)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H32"
+   }
+  },
+  {
+   "id": "kempenhaeghe",
+   "label": "Kempenhaeghe",
+   "name": "Kempenhaeghe, Heeze (epilepsy and sleep centre)",
+   "cat": "hosp",
+   "status": "active",
+   "facts": [
+    "Its Clinical Data Hub makes care data available for secondary use, using OMOP for tabular data; it has its first source-to-concept map (OHDSI NL meeting, 1 Dec 2026)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H107"
+   }
+  },
+  {
+   "id": "viecuri",
+   "label": "VieCuri",
+   "name": "VieCuri Medical Center, Venlo",
+   "cat": "hosp",
+   "status": "active",
+   "facts": [
+    "Mapping its HiX hospital EHR to OMOP: 4,000 of about 1M patients so far (data holders list).",
+    "EHDEN data partner (ehden.eu)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H33"
+   }
+  },
+  {
+   "id": "equipe",
+   "label": "Equipe (Xpert Clinics)",
+   "name": "Equipe Zorgbedrijven (Xpert Clinics), Eindhoven",
+   "cat": "hosp",
+   "status": "active",
+   "facts": [
+    "Parent company of Xpert Clinics, Xpert Handtherapie, Velthuis Kliniek and other clinics; holds the Pulse outcome data.",
+    "Runs Pulse, its outcome registration system, with Erasmus MC; hand and wrist outcome data since 2011 (Pulse, PREPARE overview paper).",
+    "Pulse outcomes data (600,000 patients, hand and wrist care) partly mapped to OMOP: ICHOM data 2021–23 (data holders list; public sources give 150,000 patients in 2026).",
+    "EHDEN data partner since open call 5, Dec 2021 (ehden.eu); its ICHOM Hand and Wrist set was mapped to OMOP (OHDSI Global Symposium 2025)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H34"
+   }
+  },
+  {
+   "id": "isala",
+   "label": "Isala",
+   "name": "Isala, Zwolle",
+   "cat": "hosp",
+   "status": "active",
+   "facts": [
+    "Trying out OMOP mappings (an OKR 1 co-lead, 30 Nov 2026; to confirm)."
+   ],
+   "ideas": [
+    {
+     "text": "Pioneer OMOP CDM implementation among large general hospitals; serve as reference site",
+     "type": "Data"
+    },
+    {
+     "text": "Multi-centre RWE studies on cardiac care and surgery outcomes across hospital network",
+     "type": "Research"
+    },
+    {
+     "text": "Demonstrate RWE value to insurers by linking OMOP clinical data to claims data",
+     "type": "Policy"
+    }
+   ],
+   "verify": {
+    "level": "toconfirm",
+    "note": "Whether Isala is trying out OMOP mappings.",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H35"
+   }
+  },
+  {
+   "id": "antonius",
+   "label": "St. Antonius",
+   "name": "St. Antonius Ziekenhuis",
+   "cat": "hosp",
+   "status": "none",
+   "facts": [
+    "Uses the Epic EHR, since Oct 2017 (Computable)."
+   ],
+   "ideas": [
+    {
+     "text": "Heart failure and arrhythmia registry conversion to OMOP; link with cardiac device data",
+     "type": "Data"
+    },
+    {
+     "text": "OMOP-based post-market surveillance studies for cardiac devices and drugs",
+     "type": "Research"
+    },
+    {
+     "text": "TopCare cardiology domain as bridge between academic and general hospital research",
+     "type": "Policy"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H36"
+   }
+  },
+  {
+   "id": "catharina",
+   "label": "Catharina",
+   "name": "Catharina Ziekenhuis, Eindhoven",
+   "cat": "hosp",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Cardiac surgery and ICU data mapped to OMOP; builds on DDW COVID data sharing",
+     "type": "Data"
+    },
+    {
+     "text": "Perioperative outcomes federated study across Dutch surgical centres in OMOP network",
+     "type": "Research"
+    },
+    {
+     "text": "Industry collaboration portal: run manufacturer-sponsored OMOP studies locally",
+     "type": "Innovation"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H37"
+   }
+  },
+  {
+   "id": "hmc",
+   "label": "Haaglanden MC",
+   "name": "Haaglanden Medisch Centrum",
+   "cat": "hosp",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "OMOP ETL for general hospital EHR (diverse urban/suburban patient population)",
+     "type": "Data"
+    },
+    {
+     "text": "Health equity studies on access and outcomes in multicultural populations",
+     "type": "Research"
+    },
+    {
+     "text": "Test FHIR-to-OMOP pipeline for national data exchange standard alignment",
+     "type": "Innovation"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H38"
+   }
+  },
+  {
+   "id": "amphia",
+   "label": "Amphia",
+   "name": "Amphia Ziekenhuis, Breda",
+   "cat": "hosp",
+   "status": "none",
+   "facts": [
+    "Uses the Epic EHR (Epic UGM NL 2025; M&I/Partners)."
+   ],
+   "ideas": [
+    {
+     "text": "Gastroenterology and surgery EHR data mapped to OMOP CDM",
+     "type": "Data"
+    },
+    {
+     "text": "South-west Netherlands regional federated network node",
+     "type": "Data"
+    },
+    {
+     "text": "Benchmark quality indicators against OMOP network-level reference ranges",
+     "type": "Policy"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H39"
+   }
+  },
+  {
+   "id": "etz",
+   "label": "ETZ",
+   "name": "Elisabeth-TweeSteden Ziekenhuis",
+   "cat": "hosp",
+   "status": "none",
+   "facts": [
+    "Uses the Epic EHR, since Mar 2018 (Computable)."
+   ],
+   "ideas": [
+    {
+     "text": "DDW COVID-19 data contributor — extend to broader OMOP CDM implementation",
+     "type": "Data"
+    },
+    {
+     "text": "Pilot OMOP-based clinical decision support tools in oncology care pathways",
+     "type": "Innovation"
+    },
+    {
+     "text": "Joint study on chemotherapy safety signals across OHDSI-NL hospital network",
+     "type": "Research"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H40"
+   }
+  },
+  {
+   "id": "jbz",
+   "label": "JBZ",
+   "name": "Jeroen Bosch Ziekenhuis",
+   "cat": "hosp",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Primary care linkage pilot: connect hospital OMOP data to GP records via ZorgTTP",
+     "type": "Data"
+    },
+    {
+     "text": "Readmission prediction using OMOP PatientLevelPrediction models",
+     "type": "Innovation"
+    },
+    {
+     "text": "Regional health network data standardisation initiative",
+     "type": "Capacity"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H41"
+   }
+  },
+  {
+   "id": "olvg",
+   "label": "OLVG",
+   "name": "OLVG, Amsterdam",
+   "cat": "hosp",
+   "status": "none",
+   "facts": [
+    "Uses the Epic EHR (Epic UGM NL 2025; M&I/Partners)."
+   ],
+   "ideas": [
+    {
+     "text": "Urban primary + secondary care OMOP data linkage in Amsterdam",
+     "type": "Data"
+    },
+    {
+     "text": "OMOP-based antibiotic stewardship and antimicrobial resistance tracking studies",
+     "type": "Research"
+    },
+    {
+     "text": "Integrate pharmacy dispensing data into OMOP drug exposure domain",
+     "type": "Innovation"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H42"
+   }
+  },
+  {
+   "id": "umcnl",
+   "label": "UMCNL",
+   "name": "Nederlandse Federatie van UMC's",
+   "cat": "umbrella",
+   "status": "none",
+   "facts": [],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H43"
+   }
+  },
+  {
+   "id": "nvz",
+   "label": "NVZ",
+   "name": "Nederlandse Vereniging van Ziekenhuizen",
+   "cat": "umbrella",
+   "status": "none",
+   "facts": [],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H44"
+   }
+  },
+  {
+   "id": "stz",
+   "label": "STZ",
+   "name": "Samenwerkende Topklinische Ziekenhuizen",
+   "cat": "umbrella",
+   "status": "none",
+   "facts": [
+    "Pilot partner of HRDS, with Health-RI, for a shared regional data steward; no OMOP work known (Health-RI news, 24 Jul 2025)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H45"
+   }
+  },
+  {
+   "id": "lhv",
+   "label": "LHV",
+   "name": "Landelijke Huisartsen Vereniging",
+   "cat": "umbrella",
+   "status": "none",
+   "facts": [],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H46"
+   }
+  },
+  {
+   "id": "zn",
+   "label": "ZN",
+   "name": "Zorgverzekeraars Nederland",
+   "cat": "umbrella",
+   "status": "none",
+   "facts": [],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H47"
+   }
+  },
+  {
+   "id": "esprm",
+   "label": "ESPRM",
+   "name": "European Society of Physical and Rehabilitation Medicine (Stichting ESPRM), Rotterdam",
+   "cat": "umbrella",
+   "status": "none",
+   "facts": [
+    "European professional society for rehabilitation medicine with a Dutch legal seat. Non-funded partner in PREPARE-REHAB, which maps European rehabilitation datasets to OMOP; not a data partner itself (CORDIS 101080288)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H144"
+   }
+  },
+  {
+   "id": "eau",
+   "label": "EAU",
+   "name": "European Association of Urology, Arnhem",
+   "cat": "umbrella",
+   "status": "active",
+   "facts": [
+    "Its Arnhem offices co-run UroEvidenceHub, the OMOP-based urology network (OHDSI Global Symposium 2026).",
+    "Led the EU project PIONEER, with an OMOP/OHDSI platform (OHDSI Europe 2023, CORDIS 777492)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H136"
+   }
+  },
+  {
+   "id": "fcic",
+   "label": "FCIC",
+   "name": "Stichting Family and Patient Centered Intensive Care (FCIC)",
+   "cat": "umbrella",
+   "status": "active",
+   "facts": [
+    "Partner in INDICATE, the EU federated ICU data project on OMOP; its role is to confirm (indicate-europe.eu)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H119"
+   }
+  },
+  {
+   "id": "beterketen",
+   "label": "BeterKeten",
+   "name": "Stichting BeterKeten (Rotterdam hospital partnership)",
+   "cat": "umbrella",
+   "status": "active",
+   "facts": [
+    "Partnership of six hospitals around Rotterdam, set up in 2011, that coordinates HRDS, the Health Research Data Space Zuidwest-Nederland (beterketen.nl)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H124"
+   }
+  },
+  {
+   "id": "pfed",
+   "label": "Patiëntenfederatie",
+   "name": "Patiëntenfederatie Nederland",
+   "cat": "umbrella",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Patient advisory role in OHDSI-NL study design and data use consent frameworks",
+     "type": "Policy"
+    },
+    {
+     "text": "Co-design OMOP-based patient-reported outcomes (PROMs) standard for Dutch registries",
+     "type": "Innovation"
+    },
+    {
+     "text": "Promote patient data access and transparency using OHDSI open-science principles",
+     "type": "Capacity"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H48"
+   }
+  },
+  {
+   "id": "skr",
+   "label": "SKR",
+   "name": "Samenwerkende Kwaliteitsregistraties",
+   "cat": "umbrella",
+   "status": "none",
+   "facts": [],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H49"
+   }
+  },
+  {
+   "id": "iknl",
+   "label": "IKNL",
+   "name": "Netherlands Comprehensive Cancer Organisation",
+   "cat": "reg",
+   "status": "active",
+   "facts": [
+    "Co-leads OKR 2 (PROMs analytics in OMOP).",
+    "Netherlands Cancer Registry in OMOP: 2.5M patients, updated 2–4 times a year (data holders list).",
+    "DARWIN EU data partner since 2022 with the Netherlands Cancer Registry (about 2.76M persons, OMOP CDM 5.4), used in oncology studies such as multiple myeloma, AML and lung cancer immunotherapy (darwin-eu.org, IKNL news Dec 2022).",
+    "Attended the OHDSI NL meeting of 5 Feb 2026.",
+    "Attended the OHDSI NL meeting of 19 Apr 2026, where OKR 1 was discussed.",
+    "Its OMOP team is growing (OHDSI NL meeting, 1 Dec 2026).",
+    "Partner in H2O (Health Outcomes Observatory), an EU project on patient outcomes data (project website).",
+    "Partner in a nearly final grant to make PROMs data FAIR (OHDSI NL meeting, 1 Dec 2026).",
+    "EHDEN data partner (ehden.eu)."
+   ],
+   "ideas": [
+    {
+     "text": "NCR already in OMOP CDM — deepen OHDSI-NL network study participation",
+     "type": "Data"
+    },
+    {
+     "text": "Oncology-specific OMOP vocabulary and concept development (staging, histology)",
+     "type": "Capacity"
+    },
+    {
+     "text": "Pan-European cancer burden studies via EHDEN OMOP network",
+     "type": "Research"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H50"
+   }
+  },
+  {
+   "id": "h2onl",
+   "label": "H2O-NL",
+   "name": "Health Outcomes Observatory Nederland (H2O-NL), Rotterdam",
+   "cat": "reg",
+   "status": "active",
+   "facts": [
+    "The Dutch national observatory from the EU project H2O: a non-profit association founded in July 2022 by Erasmus MC and Takeda Nederland, collecting patient-reported outcomes with clinical data (health-outcomes-observatory.eu).",
+    "The H2O observatories use the OMOP CDM; whether H2O-NL holds its own data in OMOP, and how it is funded since March 2026, are to confirm."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "toconfirm",
+    "note": "Whether H2O Nederland holds its own data in OMOP.",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H118"
+   }
+  },
+  {
+   "id": "han",
+   "label": "HAN",
+   "name": "HAN University of Applied Sciences, Arnhem and Nijmegen",
+   "cat": "reg",
+   "status": "active",
+   "facts": [
+    "Partner in PREPARE-REHAB, an EU rehabilitation project that maps nine datasets to OMOP; its role is to confirm (CORDIS)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H116"
+   }
+  },
+  {
+   "id": "hartwig",
+   "label": "Hartwig",
+   "name": "Hartwig Medical Foundation, Amsterdam",
+   "cat": "reg",
+   "status": "planned",
+   "facts": [
+    "Runs the Hartwig Medical Database: whole-genome sequencing of tumours from Dutch patients with metastatic cancer, linked to clinical data and shared for research (hartwigmedicalfoundation.org).",
+    "Working on OMOP according to the OKR 1 team (Chris Baldwin, 3 Dec 2026); not yet confirmed by a public source.",
+    "Links clinical and genomic data in HealthReWireD (with IKNL and Oncomid) and DataNexus (with NKI-AVL)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "toconfirm",
+    "note": "Its OMOP work has no public source yet.",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H113"
+   }
+  },
+  {
+   "id": "ipci",
+   "label": "IPCI",
+   "name": "Integrated Primary Care Information (Erasmus MC)",
+   "cat": "reg",
+   "status": "active",
+   "facts": [
+    "Erasmus MC's GP database in OMOP: 2.8M patients, updated 2–4 times a year (data holders list); about 3.1M persons on darwin-eu.org.",
+    "DARWIN EU data partner since 2022, in OMOP CDM 5.4; used in about 50 DARWIN EU studies (darwin-eu.org, HMA-EMA catalogue).",
+    "Source vocabularies include ICPC-1, Z-Index/G-Standaard, ATC and NHG (data holders list)."
+   ],
+   "ideas": [
+    {
+     "text": "Core founding OHDSI-NL data holder — OMOP CDM conversion complete; 2.36M patients",
+     "type": "Data"
+    },
+    {
+     "text": "Pharmacoepidemiology and drug safety federated studies (PASS, PAES)",
+     "type": "Research"
+    },
+    {
+     "text": "Reference ETL and data quality benchmark for incoming Dutch GP data holders",
+     "type": "Capacity"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H51"
+   }
+  },
+  {
+   "id": "nivel",
+   "label": "Nivel",
+   "name": "Netherlands Institute for Health Services Research",
+   "cat": "reg",
+   "status": "active",
+   "facts": [
+    "OHDSI NL gave a training workshop at Nivel (GP data).",
+    "Setting up a primary care data node: kickoff and budget in place, aimed at 6 Nov 2026 (OKR notes, Jul 2026).",
+    "Organising stakeholder workshops on FA and IR, with DHD, in Sept 2026.",
+    "Hosted a FAIR data workshop in Q3 2026 where OHDSI NL introduced OHDSI (OHDSI NL meeting, 1 Dec 2026).",
+    "Not a DARWIN EU data partner (EMA list, Jun 2026).",
+    "The Nivel Primary Care Database is not converted to a common data model yet (HMA-EMA catalogue, updated 22 Jun 2026, read 4 Dec 2026).",
+    "Nivel Zorgregistraties Eerste Lijn: 394 GP practices and 1.76M registered persons in 2025, not in OMOP (Nivel Jaarcijfers huisartsenzorg 2025, read 4 Dec 2026)."
+   ],
+   "ideas": [
+    {
+     "text": "Primary care surveillance network (Zorgregistraties Eerste Lijn) OMOP conversion",
+     "type": "Data"
+    },
+    {
+     "text": "Population-level epidemiology on chronic disease incidence and GP care patterns",
+     "type": "Research"
+    },
+    {
+     "text": "Policy evidence generation: GP data in OMOP for VWS and NZa monitoring",
+     "type": "Policy"
+    },
+    {
+     "text": "Annual influenza, COVID-19 and respiratory surveillance data mapped to OMOP CDM",
+     "type": "Data"
+    },
+    {
+     "text": "Sentinel surveillance network integration into OHDSI-NL for pandemic preparedness",
+     "type": "Research"
+    },
+    {
+     "text": "GP morbidity trend analyses across years using OMOP standardised analytics",
+     "type": "Research"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H52"
+   }
+  },
+  {
+   "id": "nice",
+   "label": "NICE",
+   "name": "Stichting NICE (National Intensive Care Evaluation)",
+   "cat": "reg",
+   "status": "active",
+   "facts": [
+    "NICE ICU registry mapped to OMOP: more than 1.7M patients (data holders list).",
+    "EHDEN data partner (ehden.eu)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H53"
+   }
+  },
+  {
+   "id": "icudata",
+   "label": "ICU data",
+   "name": "Stichting ICU data (Dutch ICU Data Warehouse)",
+   "cat": "reg",
+   "status": "active",
+   "facts": [
+    "Dutch ICU Data Warehouse being mapped to OMOP (data holders list)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H54"
+   }
+  },
+  {
+   "id": "dica",
+   "label": "DICA",
+   "name": "Dutch Institute for Clinical Auditing",
+   "cat": "reg",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Convert DICA surgical quality registries (DSCA, DHBA, etc.) to OMOP CDM",
+     "type": "Data"
+    },
+    {
+     "text": "Benchmark surgical outcomes across hospitals using standardised OMOP analytics",
+     "type": "Research"
+    },
+    {
+     "text": "Provide registry data for post-market device surveillance studies",
+     "type": "Policy"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H55"
+   }
+  },
+  {
+   "id": "dhd",
+   "label": "DHD",
+   "name": "Dutch Hospital Data",
+   "cat": "reg",
+   "status": "active",
+   "facts": [
+    "Taking part in Nivel's stakeholder workshops, Sept 2026 (OKR notes, Jul 2026).",
+    "Through the DHD plug-in programme, plans OMOP pipelines with FHIR as an intermediate (OHDSI NL meeting, 1 Dec 2026).",
+    "Affiliated entity in CancerWatch, an EU joint action on cancer registry data with OMOP pilots (cancerwatch.eu)."
+   ],
+   "ideas": [
+    {
+     "text": "DHD DBC/ZPM coding mapped to OMOP visit and condition domains",
+     "type": "Data"
+    },
+    {
+     "text": "Hospital quality transparency reports using OMOP-standardised metrics",
+     "type": "Policy"
+    },
+    {
+     "text": "Bridge between administrative claims and clinical EHR in federated studies",
+     "type": "Research"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H56"
+   }
+  },
+  {
+   "id": "palga",
+   "label": "PALGA",
+   "name": "Dutch pathology registry",
+   "cat": "reg",
+   "status": "none",
+   "facts": [
+    "Affiliated entity in CancerWatch, an EU joint action whose data work includes OMOP pilots; its own OMOP use is not known (cancerwatch.eu)."
+   ],
+   "ideas": [
+    {
+     "text": "Pathology reports (structured + NLP-derived) mapped to OMOP measurement domain",
+     "type": "Data"
+    },
+    {
+     "text": "Cancer staging validation studies cross-referencing PALGA and NCR in OMOP",
+     "type": "Research"
+    },
+    {
+     "text": "NLP pipeline for Dutch pathology text → OMOP standard concepts",
+     "type": "Innovation"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H57"
+   }
+  },
+  {
+   "id": "ueh",
+   "label": "UroEvidenceHub",
+   "name": "UroEvidenceHub, Arnhem",
+   "cat": "reg",
+   "status": "active",
+   "facts": [
+    "Federated urology research infrastructure on OMOP and OHDSI tools; continues PIONEER as PIONEER+ and runs the ProReg prostate cancer registry, being harmonised to OMOP (OHDSI Global Symposium 2026)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H135"
+   }
+  },
+  {
+   "id": "vu",
+   "label": "VU Amsterdam",
+   "name": "Vrije Universiteit Amsterdam",
+   "cat": "reg",
+   "status": "planned",
+   "facts": [
+    "Hosts the Netherlands Twin Register (about 270,000 participants including relatives) and is a named partner in the Nederlands Cohorten Consortium (NCC) (NWO); no OMOP work found yet."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H125"
+   }
+  },
+  {
+   "id": "um",
+   "label": "Maastricht University",
+   "name": "Maastricht University",
+   "cat": "reg",
+   "status": "active",
+   "facts": [
+    "With Maastro (MUMC+), built the tool that mapped nine Dutch dementia cohorts to OMOP for the NCDC, with federated analysis on the Personal Health Train (J Biomed Inform, 2024).",
+    "Hosts the Maastricht Study with MUMC+, which leads the Nederlands Cohorten Consortium (NCC).",
+    "Partner in SOPHIA, which put the Maastricht Study into OMOP in a federated obesity database (Life, 2024; CORDIS 875534)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H126"
+   }
+  },
+  {
+   "id": "pharmo",
+   "label": "PHARMO",
+   "name": "PHARMO Institute",
+   "cat": "reg",
+   "status": "planned",
+   "facts": [
+    "Not a DARWIN EU data partner.",
+    "Its PHARMO Data Network is converted to the ConcepTION CDM; an OMOP CDM v5.4 conversion is in progress (HMA-EMA catalogue, updated 19 Dec 2025, read 4 Dec 2026).",
+    "Its GP database covers 3.2M residents (about 20% of NL), linked at patient level to its other sources (HMA-EMA catalogue, updated 19 Dec 2025, read 4 Dec 2026)."
+   ],
+   "ideas": [
+    {
+     "text": "Convert PHARMO multi-source linkage database (GP, hospital, pharmacy, labs) to OMOP",
+     "type": "Data"
+    },
+    {
+     "text": "Comparative effectiveness and safety studies via OHDSI-NL federated network",
+     "type": "Research"
+    },
+    {
+     "text": "OMOP-based RWE dossiers for CBG-MEB and EMA regulatory submissions",
+     "type": "Policy"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H58"
+   }
+  },
+  {
+   "id": "ebmt",
+   "label": "EBMT",
+   "name": "EBMT (European Society for Blood and Marrow Transplantation), Utrecht office",
+   "cat": "reg",
+   "status": "active",
+   "facts": [
+    "EHDEN data partner (ehden.eu)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H108"
+   }
+  },
+  {
+   "id": "stizon",
+   "label": "STIZON",
+   "name": "STIZON",
+   "cat": "reg",
+   "status": "active",
+   "facts": [
+    "EHDEN data partner (ehden.eu).",
+    "Collects GP, pharmacy, lab and hospital data from more than 30 software systems in its own common data model; supplies GP data for ELAN (Leiden) (stizon.nl and elan-dcc.github.io, read 4 Dec 2026)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H109"
+   }
+  },
+  {
+   "id": "lagelanden",
+   "label": "Lage Landen",
+   "name": "Lage Landen Foundation",
+   "cat": "reg",
+   "status": "active",
+   "facts": [
+    "EHDEN data partner (ehden.eu)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H110"
+   }
+  },
+  {
+   "id": "ecraid",
+   "label": "Ecraid",
+   "name": "Ecraid (European clinical research alliance on infectious diseases), Utrecht",
+   "cat": "reg",
+   "status": "active",
+   "facts": [
+    "EHDEN data partner together with UMC Utrecht (ehden.eu)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H111"
+   }
+  },
+  {
+   "id": "lifelines",
+   "label": "Lifelines",
+   "name": "Lifelines cohort",
+   "cat": "reg",
+   "status": "planned",
+   "facts": [
+    "Largest cohort in the Nederlands Cohorten Consortium (NCC) (167,729 participants), which is about 90% set on OMOP.",
+    "Not yet converted to any common data model (HMA-EMA catalogue, May 2025)."
+   ],
+   "ideas": [
+    {
+     "text": "Prospective cohort data OMOP mapping (demographics, lifestyle, labs, imaging) over 30 yrs",
+     "type": "Data"
+    },
+    {
+     "text": "Population health prediction models using OMOP PatientLevelPrediction",
+     "type": "Research"
+    },
+    {
+     "text": "Link LifeLines OMOP data to UMCG clinical records for hospital outcomes validation",
+     "type": "Data"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H59"
+   }
+  },
+  {
+   "id": "mprove",
+   "label": "mProve",
+   "name": "mProve hospital network",
+   "cat": "reg",
+   "status": "none",
+   "facts": [],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H60"
+   }
+  },
+  {
+   "id": "ggdams",
+   "label": "GGD Amsterdam",
+   "name": "GGD Amsterdam (public health service)",
+   "cat": "gov",
+   "status": "planned",
+   "facts": [
+    "Co-hosts the HELIUS cohort with Amsterdam UMC, part of the Nederlands Cohorten Consortium (NCC); no OMOP work found yet."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H127"
+   }
+  },
+  {
+   "id": "vws",
+   "label": "VWS",
+   "name": "Ministry of Health, Welfare and Sport",
+   "cat": "gov",
+   "status": "none",
+   "facts": [],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H61"
+   }
+  },
+  {
+   "id": "zin",
+   "label": "Zorginstituut",
+   "name": "Zorginstituut Nederland",
+   "cat": "gov",
+   "status": "none",
+   "facts": [
+    "Named as a use case for OKR 1.2 (with Health-RI); no owner yet.",
+    "Its 2023 maturity model for data availability (Regie op Registers voor Dure Geneesmiddelen) names automatic data exchange based on zibs and OMOP as a level-4 goal (zorginstituutnederland.nl, read 4 Dec 2026)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H62"
+   }
+  },
+  {
+   "id": "rivm",
+   "label": "RIVM",
+   "name": "National Institute for Public Health and the Environment",
+   "cat": "gov",
+   "status": "active",
+   "facts": [
+    "Attended the OHDSI NL meeting of 5 Feb 2026.",
+    "Runs HAI NL, a federated surveillance of hospital infections that maps hospital data to SNOMED CT and OMOP (rivm.nl).",
+    "Runs the Doetinchem Cohort Study and co-hosts EPIC-NL, both in the Nederlands Cohorten Consortium (NCC); Doetinchem was mapped to OMOP in the earlier dementia cohorts project (NCDC)."
+   ],
+   "ideas": [
+    {
+     "text": "Public health surveillance: infectious disease, vaccination, screening data in OMOP",
+     "type": "Data"
+    },
+    {
+     "text": "Joint population-level pharmacovigilance studies using GP + hospital OMOP data",
+     "type": "Research"
+    },
+    {
+     "text": "Policy briefings using OHDSI tools to model pandemic preparedness scenarios",
+     "type": "Policy"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H63"
+   }
+  },
+  {
+   "id": "cbg",
+   "label": "CBG-MEB",
+   "name": "Medicines Evaluation Board",
+   "cat": "gov",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Post-authorisation safety studies (PASS) using OHDSI federated network as EU RWE source",
+     "type": "Research"
+    },
+    {
+     "text": "Signal detection and benefit-risk monitoring using OMOP ATLAS cohort tools",
+     "type": "Policy"
+    },
+    {
+     "text": "Collaboration on EMA regulatory science initiatives requiring OMOP CDM data",
+     "type": "Policy"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H64"
+   }
+  },
+  {
+   "id": "ema",
+   "label": "EMA",
+   "name": "European Medicines Agency (Amsterdam)",
+   "cat": "gov",
+   "status": "active",
+   "facts": [
+    "Commissions DARWIN EU, its network of data holders with data in OMOP."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H65"
+   }
+  },
+  {
+   "id": "igj",
+   "label": "IGJ",
+   "name": "Health and Youth Care Inspectorate",
+   "cat": "gov",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Use OMOP-standardised quality indicators for supervisory benchmarking across providers",
+     "type": "Policy"
+    },
+    {
+     "text": "Real-world safety signal detection: OMOP drug-event studies informing IGJ alerts",
+     "type": "Research"
+    },
+    {
+     "text": "Pilot regulatory use of federated OMOP network for inspectorate evidence base",
+     "type": "Innovation"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H66"
+   }
+  },
+  {
+   "id": "nza",
+   "label": "NZa",
+   "name": "Dutch Healthcare Authority",
+   "cat": "gov",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Link DBC claims data to clinical OMOP records for value-based care analyses",
+     "type": "Data"
+    },
+    {
+     "text": "OMOP-based reference datasets for tariff setting and appropriate use monitoring",
+     "type": "Policy"
+    },
+    {
+     "text": "Real-world cost-effectiveness studies informing healthcare market regulation",
+     "type": "Research"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H67"
+   }
+  },
+  {
+   "id": "ap",
+   "label": "AP",
+   "name": "Autoriteit Persoonsgegevens",
+   "cat": "gov",
+   "status": "none",
+   "facts": [],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H68"
+   }
+  },
+  {
+   "id": "hdab",
+   "label": "HDAB",
+   "name": "Health Data Access Body (EHDS)",
+   "cat": "gov",
+   "status": "none",
+   "facts": [],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H69"
+   }
+  },
+  {
+   "id": "zonmw",
+   "label": "ZonMw",
+   "name": "ZonMw",
+   "cat": "fund",
+   "status": "engaged",
+   "facts": [
+    "Funds a Radboudumc project on appropriate-care methodology with real-world data (OHDSI NL meeting, 1 Dec 2026; to confirm).",
+    "Funded the dementia cohorts consortium (NCDC) through Deltaplan Dementie / Memorabel; its cohorts were put into OMOP (J Biomed Inform, 2024)."
+   ],
+   "ideas": [
+    {
+     "text": "Fund OMOP ETL projects for new data holders entering OHDSI-NL network",
+     "type": "Policy"
+    },
+    {
+     "text": "Integrate OHDSI-NL as preferred infrastructure in ZonMw research grant conditions",
+     "type": "Policy"
+    },
+    {
+     "text": "Joint calls for proposals on RWE methodology and implementation science",
+     "type": "Research"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H70"
+   }
+  },
+  {
+   "id": "nwo",
+   "label": "NWO",
+   "name": "Dutch Research Council",
+   "cat": "fund",
+   "status": "none",
+   "facts": [],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H71"
+   }
+  },
+  {
+   "id": "healthri",
+   "label": "Health-RI",
+   "name": "Health-RI",
+   "cat": "infra",
+   "status": "active",
+   "facts": [
+    "Part of the IBD federated pilot context.",
+    "Pilot partner of HRDS, with STZ, for a shared regional data steward (Health-RI news, 24 Jul 2025).",
+    "Named as a use case for OKR 1.2 (with Zorginstituut).",
+    "Its data station specification names openEHR, OMOP and FHIR as the leading information models, without choosing one (health-ri.github.io/data-station-specification, read 4 Dec 2026).",
+    "Attended the OHDSI NL meeting of 19 Apr 2026, where OKR 1 was discussed."
+   ],
+   "ideas": [
+    {
+     "text": "Embed OMOP CDM as preferred interoperability standard across Health-RI data catalogue",
+     "type": "Policy"
+    },
+    {
+     "text": "Co-develop FAIR data principles implementation within OMOP datasets",
+     "type": "Innovation"
+    },
+    {
+     "text": "Unified ELSI framework for ethical and legal aspects of OHDSI-NL federated studies",
+     "type": "Capacity"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H72"
+   }
+  },
+  {
+   "id": "cumuluz",
+   "label": "CumuluZ",
+   "name": "CumuluZ",
+   "cat": "infra",
+   "status": "active",
+   "facts": [
+    "Links primary and secondary care data in the IBD pilot."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H73"
+   }
+  },
+  {
+   "id": "nictiz",
+   "label": "Nictiz",
+   "name": "Nictiz",
+   "cat": "infra",
+   "status": "planned",
+   "facts": [
+    "Plug-a-thon planned for Wednesday 10 March 2027 (an OKR 1 co-lead, feedback sheet, 1 Dec 2026): generic building blocks for secondary use, including FHIR to OMOP.",
+    "Its EHDS day (17 June 2026) concluded that secondary use needs mapping to standards such as OMOP or HL7 FHIR (nictiz.nl, read 4 Dec 2026)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H74"
+   }
+  },
+  {
+   "id": "cbs",
+   "label": "CBS",
+   "name": "Statistics Netherlands",
+   "cat": "infra",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Link CBS population registers (demographics, socioeconomic data) to OMOP cohorts",
+     "type": "Data"
+    },
+    {
+     "text": "Social determinants of health studies using OMOP clinical + CBS statistical data",
+     "type": "Research"
+    },
+    {
+     "text": "National health statistics enhanced by OMOP-standardised clinical outcomes",
+     "type": "Policy"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H75"
+   }
+  },
+  {
+   "id": "zorgttp",
+   "label": "ZorgTTP",
+   "name": "ZorgTTP pseudonymisation service",
+   "cat": "infra",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Deploy ZorgTTP pseudonymisation as standard patient linkage layer in OHDSI-NL network",
+     "type": "Innovation"
+    },
+    {
+     "text": "Enable multi-source OMOP studies (GP + hospital + pharmacy + insurer) via secure TTP linkage",
+     "type": "Data"
+    },
+    {
+     "text": "Demonstrate GDPR-compliant federated analytics as reference implementation for Europe",
+     "type": "Policy"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H76"
+   }
+  },
+  {
+   "id": "bbmri",
+   "label": "BBMRI-NL",
+   "name": "BBMRI-NL biobank infrastructure",
+   "cat": "infra",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Link biobank samples (DNA, biomarkers) to OMOP clinical records for translational studies",
+     "type": "Data"
+    },
+    {
+     "text": "OMOP-biobank bridge: MIABIS metadata standard harmonisation with OMOP CDM",
+     "type": "Innovation"
+    },
+    {
+     "text": "Pharmacogenomics and precision medicine studies using OMOP + BBMRI-NL data",
+     "type": "Research"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H77"
+   }
+  },
+  {
+   "id": "dtl",
+   "label": "DTL",
+   "name": "Dutch Techcentre for Life Sciences",
+   "cat": "infra",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "FAIR data services for OMOP datasets: RDF/OWL ontology alignment with OMOP vocabularies",
+     "type": "Innovation"
+    },
+    {
+     "text": "Training and certification of Dutch data stewards in OMOP CDM principles",
+     "type": "Capacity"
+    },
+    {
+     "text": "Cross-infrastructure collaboration with ELIXIR-NL on multi-omics + OMOP integration",
+     "type": "Innovation"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H78"
+   }
+  },
+  {
+   "id": "cibg",
+   "label": "CIBG",
+   "name": "CIBG",
+   "cat": "infra",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "BIG register (healthcare professional registry) linkage to OMOP for provider-level research",
+     "type": "Data"
+    },
+    {
+     "text": "Prescriber variation analyses using OMOP drug exposure linked to BIG provider data",
+     "type": "Research"
+    },
+    {
+     "text": "Digital health infrastructure alignment between CIBG identity systems and OMOP",
+     "type": "Innovation"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H79"
+   }
+  },
+  {
+   "id": "vektis",
+   "label": "Vektis",
+   "name": "Vektis",
+   "cat": "ins",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Map Vektis national claims database to OMOP CDM for full primary+secondary care linkage",
+     "type": "Data"
+    },
+    {
+     "text": "Prescription drug utilisation and adherence studies in OMOP population cohorts",
+     "type": "Research"
+    },
+    {
+     "text": "Insurer benchmark reports on treatment variation using OMOP-standardised analytics",
+     "type": "Policy"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H80"
+   }
+  },
+  {
+   "id": "zk",
+   "label": "Zilveren Kruis",
+   "name": "Zilveren Kruis (Achmea)",
+   "cat": "ins",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Pilot internal OMOP CDM conversion of claims + pharmacy data for population health management",
+     "type": "Data"
+    },
+    {
+     "text": "Value-based contracting studies: OMOP outcomes linked to insurer payment models",
+     "type": "Research"
+    },
+    {
+     "text": "Fund and co-design network studies on high-cost disease management programmes",
+     "type": "Policy"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H81"
+   }
+  },
+  {
+   "id": "vgz",
+   "label": "VGZ",
+   "name": "VGZ",
+   "cat": "ins",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "OMOP-based population stratification for preventive care programmes",
+     "type": "Data"
+    },
+    {
+     "text": "Joint RWE studies on managed care interventions and readmission reduction",
+     "type": "Research"
+    },
+    {
+     "text": "Preferred provider network evaluation using OMOP quality metrics",
+     "type": "Policy"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H82"
+   }
+  },
+  {
+   "id": "cz",
+   "label": "CZ",
+   "name": "CZ Groep",
+   "cat": "ins",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Claims data OMOP pilot focusing on chronic disease (diabetes, COPD) care pathways",
+     "type": "Data"
+    },
+    {
+     "text": "OMOP-based comparative effectiveness of bundled care contracts",
+     "type": "Research"
+    },
+    {
+     "text": "Insurer-sponsored RWE generation for reimbursement decisions",
+     "type": "Policy"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H83"
+   }
+  },
+  {
+   "id": "menzis",
+   "label": "Menzis",
+   "name": "Menzis",
+   "cat": "ins",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Regional OMOP data partnership with UMCG and AHON for northern NL federated node",
+     "type": "Data"
+    },
+    {
+     "text": "Integrated primary-secondary care studies using linked insurer + GP OMOP data",
+     "type": "Research"
+    },
+    {
+     "text": "Health equity analysis on regional variation using OMOP population tools",
+     "type": "Policy"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H84"
+   }
+  },
+  {
+   "id": "astellas",
+   "label": "Astellas",
+   "name": "Astellas",
+   "cat": "pharma",
+   "status": "engaged",
+   "facts": [
+    "Hosted the OHDSI NL meeting of 5 Feb 2026.",
+    "Attended the OHDSI NL meeting of 19 Apr 2026, where OKR 1 was discussed.",
+    "Astellas Pharma Europe (Leiden) was an industry partner in PIONEER, the EU prostate cancer project with an OMOP/OHDSI platform (CORDIS 777492)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H85"
+   }
+  },
+  {
+   "id": "iqvia",
+   "label": "IQVIA",
+   "name": "IQVIA",
+   "cat": "pharma",
+   "status": "active",
+   "facts": [
+    "Key partner in DigiONE, the federated cancer OMOP network run under the DIGICORE public–private partnership: its UK OMOP team co-leads the hospitals’ OMOP conversion and studies, and IQVIA hosted the DigiONE webinar (OHDSI Global 2024 poster 86; iqvia.com, 2024).",
+    "IQVIA Solutions B.V. (Amsterdam) is a partner in ONCOVALUE, which harmonises cancer hospital data to OMOP (CORDIS 101095245).",
+    "Listed as a data holder with many sources (hospital, GP, claims) (data holders list, older sheet)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H86"
+   }
+  },
+  {
+   "id": "janssen",
+   "label": "Janssen",
+   "name": "Janssen (Johnson & Johnson) NL",
+   "cat": "pharma",
+   "status": "engaged",
+   "facts": [
+    "Attended the OHDSI NL meeting of 19 Apr 2026, where OKR 1 was discussed.",
+    "Janssen Vaccines & Prevention (Leiden) is a partner in IDERHA, an EU lung cancer health data project that uses OMOP (CORDIS, read 4 Dec 2026)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H87"
+   }
+  },
+  {
+   "id": "boehringer",
+   "label": "Boehringer Ingelheim",
+   "name": "Boehringer Ingelheim NL",
+   "cat": "pharma",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Real-world comparative effectiveness of SGLT2i and GLP-1 agonists in Dutch OMOP data",
+     "type": "Research"
+    },
+    {
+     "text": "OMOP-based patient identification for pragmatic trial recruitment",
+     "type": "Innovation"
+    },
+    {
+     "text": "Co-fund OMOP ETL at general hospitals to expand the Dutch RWE network",
+     "type": "Data"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H88"
+   }
+  },
+  {
+   "id": "parexel",
+   "label": "Parexel",
+   "name": "Parexel Netherlands",
+   "cat": "pharma",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Use OHDSI-NL OMOP data for study protocol feasibility and cohort characterisation",
+     "type": "Research"
+    },
+    {
+     "text": "Integrate OMOP-derived RWE into hybrid clinical trial designs for Dutch sites",
+     "type": "Innovation"
+    },
+    {
+     "text": "Regulatory-grade RWE dossier preparation for EU product submissions",
+     "type": "Policy"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H89"
+   }
+  },
+  {
+   "id": "logex",
+   "label": "LOGEX",
+   "name": "LOGEX",
+   "cat": "medtech",
+   "status": "active",
+   "facts": [
+    "Its real-world evidence team processes all its data to OMOP as the basis for its studies, mostly on medication use.",
+    "Released its official OMOP 1.0.0 in Nov 2026, with full cloud orchestration (OHDSI NL meeting, 1 Dec 2026)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H112"
+   }
+  },
+  {
+   "id": "naala",
+   "label": "NAALA",
+   "name": "NAALA BV",
+   "cat": "medtech",
+   "status": "active",
+   "facts": [
+    "Partner in PREPARE-REHAB, an EU rehabilitation project that maps nine datasets to OMOP; what the company does and its role are to confirm (CORDIS)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "toconfirm",
+    "note": "What the company does in PREPARE-REHAB.",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H117"
+   }
+  },
+  {
+   "id": "philips",
+   "label": "Philips",
+   "name": "Philips Health Systems",
+   "cat": "medtech",
+   "status": "engaged",
+   "facts": [
+    "Philips Medical Systems Nederland is a partner in IDERHA, an EU lung cancer health data project (project website).",
+    "Partner in UMBRELLA, an EU stroke project on OMOP; also in INDICATE as Philips France (CORDIS, indicate-europe.eu)."
+   ],
+   "ideas": [
+    {
+     "text": "Integrate Philips clinical informatics (IntelliSpace, ICCA) as OMOP data source for ICU research",
+     "type": "Data"
+    },
+    {
+     "text": "OMOP imaging extension: link DICOM metadata to OMOP observation and measurement domains",
+     "type": "Innovation"
+    },
+    {
+     "text": "AI model validation studies across OHDSI-NL OMOP sites for regulatory clearance",
+     "type": "Research"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H90"
+   }
+  },
+  {
+   "id": "siemens",
+   "label": "Siemens Healthineers",
+   "name": "Siemens Healthineers NL",
+   "cat": "medtech",
+   "status": "none",
+   "facts": [],
+   "ideas": [
+    {
+     "text": "Lab analyser output (LIS data) automated OMOP measurement domain ETL across hospitals",
+     "type": "Data"
+    },
+    {
+     "text": "Standardise laboratory reference ranges in OMOP vocabulary across Dutch labs",
+     "type": "Innovation"
+    },
+    {
+     "text": "Diagnostics performance studies using OMOP measurement + condition linkage",
+     "type": "Research"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H91"
+   }
+  },
+  {
+   "id": "chipsoft",
+   "label": "ChipSoft",
+   "name": "ChipSoft (HiX EHR)",
+   "cat": "ehr",
+   "status": "none",
+   "facts": [
+    "VieCuri is mapping HiX data to OMOP (data holders list)."
+   ],
+   "ideas": [
+    {
+     "text": "Build native OMOP CDM export module into HiX EHR — covering ~60% of Dutch hospitals",
+     "type": "Innovation"
+    },
+    {
+     "text": "Reference ETL pipeline: HiX FHIR → OMOP CDM for the full Dutch hospital sector",
+     "type": "Data"
+    },
+    {
+     "text": "OMOP data quality dashboard integration directly inside HiX for hospital data teams",
+     "type": "Capacity"
+    }
+   ],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H92"
+   }
+  },
+  {
+   "id": "epic",
+   "label": "Epic",
+   "name": "Epic Systems (Epic Europe B.V.)",
+   "cat": "ehr",
+   "status": "none",
+   "facts": [
+    "Second EHR vendor in Dutch hospitals: about 14% of the market on 1 Jan 2024, after ChipSoft at 71% (M&I/Partners via Computable, 24 Jan 2024).",
+    "Dutch UMCs on Epic: Radboudumc (2013), Amsterdam UMC (AMC 2015, VUmc 2016), UMCG (contract 2015) and Maastricht UMC+ (live end Nov 2024) (Computable, ICT&health, Dutch IT Channel).",
+    "Other Epic hospitals include St. Antonius, ETZ, OLVG, Spaarne Gasthuis, Amphia, St Jansdal, Ziekenhuis Amstelland and Frisius MC; Ommelander Ziekenhuis and Treant are joining UMCG's Epic (Radboudumc news, Jun 2025; Epic UGM NL 2025; Dutch IT Channel, Apr 2026).",
+    "No turnkey OMOP export from Epic was found; US sites share Clarity and Caboodle to OMOP code (CDM v5.4) through Epic's customer forum UserWeb (OHDSI forums, Corewell Health, Apr 2026; UT Southwestern, OHDSI 2023).",
+    "No public link found to OHDSI, Health-RI or EHDS secondary use (research, 4 Dec 2026)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H158"
+   }
+  },
+  {
+   "id": "pharmapartners",
+   "label": "PharmaPartners",
+   "name": "PharmaPartners (Medicom GP EHR)",
+   "cat": "ehr",
+   "status": "none",
+   "facts": [
+    "Medicom is the main GP system in the ELAN region; no OMOP link found (elan-dcc.github.io, read 4 Dec 2026)."
+   ],
+   "ideas": [
+    {
+     "text": "Integrate OMOP export capability in Medicom GP EHR system",
+     "type": "Innovation"
+    },
+    {
+     "text": "Automated GP data OMOP ETL pipeline reducing onboarding cost for new primary care partners",
+     "type": "Data"
+    },
+    {
+     "text": "Terminology alignment: Dutch GP coding (ICPC-2) → OMOP standard concepts",
+     "type": "Capacity"
+    }
+   ],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H93"
+   }
+  },
+  {
+   "id": "hyve",
+   "label": "The Hyve",
+   "name": "The Hyve",
+   "cat": "svc",
+   "status": "engaged",
+   "facts": [
+    "Attended the OHDSI NL meeting of 5 Feb 2026.",
+    "Partner in H2O (Health Outcomes Observatory) (project website).",
+    "In PHEMS, helps the children's hospitals build their OMOP databases and wrote the data mapping report (phems.eu).",
+    "Co-wrote the H2O PROMOP report, which mapped the H2O PROMs to OMOP.",
+    "Subcontractor to the DARWIN EU Coordination Centre run by Erasmus MC (EMA).",
+    "Partner in GREG, the IHI real-world evidence project on OMOP coordinated by Erasmus MC; built the OMOP platform of PIONEER (CORDIS)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H94"
+   }
+  },
+  {
+   "id": "ehdenf",
+   "label": "EHDEN Foundation",
+   "name": "EHDEN Foundation, Rotterdam",
+   "cat": "infra",
+   "status": "active",
+   "facts": [
+    "Legal home of the EHDEN network of OMOP data partners, in Rotterdam.",
+    "Partner in GREG, bringing federated real-world data and OMOP experience (CORDIS, ehden.eu)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H134"
+   }
+  },
+  {
+   "id": "kpmg",
+   "label": "KPMG",
+   "name": "KPMG Advisory",
+   "cat": "svc",
+   "status": "active",
+   "facts": [
+    "In INDICATE, the EU federated ICU data project on OMOP, works on governance, the business model and the technical infrastructure (indicate-europe.eu deliverables)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H120"
+   }
+  },
+  {
+   "id": "cradeq",
+   "label": "Cradeq",
+   "name": "Cradeq B.V.",
+   "cat": "svc",
+   "status": "active",
+   "facts": [
+    "In INDICATE, leads the knowledge transfer platform and co-wrote the technical infrastructure deliverable (indicate-europe.eu deliverables)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H121"
+   }
+  },
+  {
+   "id": "odysseus",
+   "label": "Odysseus / EPAM",
+   "name": "Odysseus Data Services / EPAM",
+   "cat": "svc",
+   "status": "engaged",
+   "facts": [
+    "Attended the OHDSI NL meeting of 5 Feb 2026."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H95"
+   }
+  },
+  {
+   "id": "hldr",
+   "label": "HLDR",
+   "name": "HLDR",
+   "cat": "svc",
+   "status": "engaged",
+   "facts": [
+    "Attended the OHDSI NL meeting of 5 Feb 2026."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H96"
+   }
+  }
+ ],
+ "initiatives": [
+  {
+   "id": "ibd",
+   "label": "IBD federated pilot",
+   "members": [
+    "umcg",
+    "mumc",
+    "healthri",
+    "cumuluz"
+   ],
+   "areas": [
+    "bridge",
+    "etl"
+   ],
+   "status": "Running (test)",
+   "desc": "Federated test with Vantage6 and OMOP between Groningen and Maastricht. CumuluZ links primary and secondary care data.",
+   "open": "Why is Erasmus MC (Vantage6 node and OMOP data) not part of it? The OKR 1 team will ask a researcher in the pilot.",
+   "source": "OKR 1 call, 26 Nov 2026",
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H2"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "mcsquare",
+   "label": "MC Square",
+   "members": [
+    "erasmus",
+    "amc"
+   ],
+   "areas": [
+    "study"
+   ],
+   "status": "Running",
+   "desc": "Federated analysis between two UMCs, partly on OMOP.",
+   "open": null,
+   "source": "OKR 1 call, 26 Nov 2026",
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H3"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "regional",
+   "label": "HRDS Zuidwest-NL",
+   "members": [
+    "erasmus",
+    "asz",
+    "maasstad",
+    "sfg",
+    "beterketen",
+    "healthri",
+    "ikazia",
+    "ijsselland"
+   ],
+   "areas": [
+    "etl",
+    "aware"
+   ],
+   "status": "Building (pilot phase)",
+   "desc": "HRDS, the Health Research Data Space Zuidwest-Nederland, is a federated research data space of the BeterKeten hospitals around Rotterdam: data stays in each hospital and researchers work in secure research environments. Erasmus MC, Albert Schweitzer, Maasstad and Franciscus are building it; Ikazia and IJsselland are to join later. Letter of intent signed May 2024; with Health-RI and STZ a shared regional data steward started in January 2026. Next goals (Sept 2026): a joint contract on data reuse and an HRDS access portal. Erasmus MC helps the hospitals get their data into OMOP (an OKR 1 co-lead, feedback sheet, 30 Nov 2026); publicly, OMOP appears only in the data steward vacancy. All its hospitals appear to use HiX, so one HiX to OMOP ETL could serve the region.",
+   "open": "Is OMOP the agreed HRDS data model, who builds the ETL, and how far along is each hospital? Which research environment is used? The HRDS programme lead or data steward could answer.",
+   "source": "hrds.nl, beterketen.nl, Health-RI news (24 Jul 2025) and STZ news (11 Sep 2026), read 3 Dec 2026 (research note regional-map/regions/netherlands/research/HRDS.md); an OKR 1 co-lead, 30 Nov 2026",
+   "verify": {
+    "level": "confirmed",
+    "note": "an OKR 1 co-lead (Erasmus MC), feedback sheet, 30 Nov 2026",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H4"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "darwin",
+   "label": "DARWIN EU",
+   "members": [
+    "erasmus",
+    "iknl",
+    "ema",
+    "ipci",
+    "hyve"
+   ],
+   "areas": [
+    "study"
+   ],
+   "status": "Running; onboarding closed until 2027",
+   "desc": "EMA's network for real-world evidence: about 40 data partners in 19 countries (about 250M patients), all with data in OMOP, and about 110 studies by 2026. Erasmus MC (Medical Informatics) runs the Coordination Centre, with The Hyve among its subcontractors; EMA tendered the next Coordination Centre contract in 2026 (up to 5 years). The only two Dutch data partners, both since 2022 and in OMOP CDM 5.4, are IPCI (Erasmus MC's GP data) and the Netherlands Cancer Registry (IKNL); PHARMO, Nivel and Dutch hospitals are not partners. Onboarding is closed; new openings are expected in 2027, with priority for sources already in OMOP and updated at least yearly.",
+   "open": "Which Dutch data holders (Nivel, PHARMO, a hospital) could join in 2027, and can OHDSI NL help them into OMOP and the HMA-EMA catalogue? Who runs the Coordination Centre after the 2026 tender?",
+   "source": "darwin-eu.org, EMA data partner list (16 Jun 2026) and HMA-EMA catalogue, read 3 Dec 2026 (research note regional-map/regions/netherlands/research/DARWIN-EU.md); an OKR 1 co-lead, 30 Nov 2026",
+   "verify": {
+    "level": "confirmed",
+    "note": "an OKR 1 co-lead (Erasmus MC), feedback sheet, 30 Nov 2026",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H6"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "indicate",
+   "label": "INDICATE",
+   "members": [
+    "erasmus",
+    "amc",
+    "umcu",
+    "kpmg",
+    "cradeq",
+    "fcic"
+   ],
+   "areas": [
+    "etl",
+    "study",
+    "aware"
+   ],
+   "status": "Running; ends May 2028",
+   "desc": "EU Digital Europe project (Dec 2024 to May 2028, about EUR 10M), coordinated by Erasmus MC, building a federated European infrastructure for intensive care data. Each hospital converts its ICU data to OMOP CDM v5.4 locally, following the EHDEN ETL approach; only aggregated results or model updates (federated learning with Flower) leave the hospital. Six clinical use cases test it, two led from the Netherlands: sepsis (Erasmus MC) and a mechanical ventilation digital twin (Amsterdam UMC). Erasmus MC, Amsterdam UMC and UMC Utrecht provide ICU data; Erasmus MC also gives the OMOP training. KPMG Advisory works on governance and the business model, Cradeq on the knowledge platform, and Philogirl on communication. Philips takes part, but as Philips France.",
+   "open": "How far are the three Dutch UMCs with their OMOP conversion, and which OHDSI tools run at the nodes? Does Amsterdam UMC's OMOP version of AmsterdamUMCdb feed it, and how does it relate to the Dutch ICU data in OMOP? What is the role of Stichting FCIC?",
+   "source": "indicate-europe.eu and deliverable D2.1 (grant 101167778), read 3 Dec 2026 (research note regional-map/regions/netherlands/research/INDICATE.md); an OKR 1 co-lead, 30 Nov 2026",
+   "verify": {
+    "level": "confirmed",
+    "note": "an OKR 1 co-lead (Erasmus MC), feedback sheet, 30 Nov 2026",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H7"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "phems",
+   "label": "PHEMS",
+   "members": [
+    "erasmus",
+    "hyve"
+   ],
+   "areas": [
+    "study",
+    "etl",
+    "bridge"
+   ],
+   "status": "Ending Dec 2026; continues as PHDS",
+   "desc": "Horizon Europe project (Oct 2023 to Dec 2026, coordinated by HUS Helsinki) in which European children's hospitals build a federated network on OMOP-mapped hospital data, with anonymised and synthetic data services. Use cases: cardiology benchmarking, sepsis prediction in paediatric intensive care, and haemophilia. Erasmus MC is one of the four hospitals whose data is in the network, leads the data-processing work and the haemophilia use case; The Hyve helps the hospitals build their OMOP databases. It continues as the Paediatric Health Data Space (PHDS), expected late 2026 or early 2027.",
+   "open": "Will Erasmus MC join the Paediatric Health Data Space, and does its PHEMS OMOP data reuse the existing Erasmus MC OMOP work? Which CDM version and OHDSI tools are used?",
+   "source": "CORDIS 101094195 and phems.eu, read 3 Dec 2026 (research note regional-map/regions/netherlands/research/PHEMS.md); an OKR 1 co-lead, 30 Nov 2026",
+   "verify": {
+    "level": "confirmed",
+    "note": "an OKR 1 co-lead (Erasmus MC), feedback sheet, 30 Nov 2026",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H8"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "prepare",
+   "label": "PREPARE",
+   "members": [
+    "erasmus",
+    "radboud",
+    "han",
+    "naala",
+    "esprm"
+   ],
+   "areas": [
+    "study",
+    "etl"
+   ],
+   "status": "Running; ends May 2027",
+   "desc": "PREPARE-REHAB, a Horizon Europe project (June 2023 to May 2027, coordinated by Aristotle University of Thessaloniki), maps nine European rehabilitation datasets to OMOP with one shared ETL strategy and uses a federated set-up on OHDSI tools to build AI models that predict rehabilitation outcomes, feeding a decision support tool. Pilots include hand and wrist disorders, hip and knee replacement, Parkinson's disease and scoliosis. Erasmus MC presents its OMOP work, brings the Pulse hand and wrist database (with Xpert Clinics) and drives the OHDSI Rehabilitation Workgroup; Radboudumc, HAN University of Applied Sciences and NAALA BV are the other Dutch partners, and the European Society of Physical and Rehabilitation Medicine (ESPRM, a foundation registered in Rotterdam) is a non-funded partner.",
+   "open": "The Dutch hand and wrist dataset is the Pulse database (Erasmus MC with Xpert Clinics): does PREPARE reuse its EHDEN OMOP mapping? What do Radboudumc, HAN and NAALA do in the project? Does the federated network continue after 2027?",
+   "source": "CORDIS 101080288, prepare-rehab.eu and OHDSI community call slides, read 3 Dec 2026 (research note regional-map/regions/netherlands/research/PREPARE.md); an OKR 1 co-lead, 30 Nov 2026",
+   "verify": {
+    "level": "confirmed",
+    "note": "an OKR 1 co-lead (Erasmus MC), feedback sheet, 30 Nov 2026",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H9"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "plugathon",
+   "label": "Nictiz plug-a-thon",
+   "members": [
+    "nictiz",
+    "umcg",
+    "mumc"
+   ],
+   "areas": [
+    "bridge"
+   ],
+   "status": "Planned, 10 Mar 2027",
+   "desc": "Reusing generic building blocks for secondary use, with IBD as a use case. Includes translating building-block FHIR profiles to OMOP. OHDSI NL members also plan to check the FHIR to OMOP mapping (OKR notes, Jul 2026).",
+   "open": "Partners still to confirm with Maastricht and Groningen.",
+   "source": "OKR 1 call, 26 Nov 2026; an OKR 1 co-lead, 1 Dec 2026 (date)",
+   "verify": {
+    "level": "confirmed",
+    "note": "an OKR 1 co-lead, feedback sheet, 1 Dec 2026",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H5"
+   },
+   "phase": "planned"
+  },
+  {
+   "id": "mappings",
+   "label": "Sharing Dutch mappings (OKR 3)",
+   "members": [
+    "umcu",
+    "erasmus",
+    "sein",
+    "amc",
+    "umcg"
+   ],
+   "areas": [
+    "etl"
+   ],
+   "status": "Running",
+   "desc": "Two mappings shared on GitHub; ICPC-1 and Z-Index pilot at 100% in Q2. UMC Utrecht is implementing ICPC-1 to SNOMED and Z-Index to RxNorm from a shared Dutch vocabulary. Z-Index is also mapped by SEIN with an external partner, and Erasmus MC works on LLM-based vocabulary mapping. By Dec 2026 the Z-Index mapping was shared with 6 to 8 parties, including SEIN, Amsterdam, Utrecht and Groningen; SEIN used it to reconstruct a 12-year epilepsy medication history. ICPC is not in the OHDSI standard vocabularies, so every Dutch GP conversion needs this ICPC-1 to SNOMED mapping.",
+   "open": "Is UMC Utrecht using the mappings in its research data platform? The OKR 1 team will check. And how do we make sure NL uses the same mappings, and offer them?",
+   "source": "OKR Tracker 2026; OKR notes, Jul 2026; OKR 1 call",
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H10"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "proms",
+   "label": "PROMs analytics (OKR 2)",
+   "members": [
+    "erasmus",
+    "iknl"
+   ],
+   "areas": [
+    "study"
+   ],
+   "status": "Running (47% in Q2)",
+   "desc": "Standard analytics for patient-reported outcomes in OMOP. Use-case document drafted and presented at the OHDSI symposia. A synthetic EQ-5D proof of concept is underway, with a demo and workshop planned at OHDSI Europe, Helsinki, April 2027 (OHDSI NL meeting, 1 Dec 2026).",
+   "open": null,
+   "source": "OKR Tracker 2026; F2F notes, 5 Feb 2026",
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H11"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "lumc",
+   "label": "LUMC in OMOP",
+   "members": [
+    "lumc"
+   ],
+   "areas": [
+    "etl"
+   ],
+   "status": "Running",
+   "desc": "LUMC is converting the Leiden Longevity Study to OMOP and adding more modalities; there is more work than one person can do.",
+   "open": "What support does LUMC want from the node?",
+   "source": "OKR 1 call, 26 Nov 2026; OHDSI NL meeting, 1 Dec 2026",
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H12"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "nivel",
+   "label": "Workshop at Nivel",
+   "members": [
+    "nivel"
+   ],
+   "areas": [
+    "aware"
+   ],
+   "status": "Done",
+   "desc": "OHDSI NL gave a training workshop at Nivel, which holds Dutch GP data.",
+   "open": null,
+   "source": "OKR 1 call, 26 Nov 2026",
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H13"
+   },
+   "phase": "ended"
+  },
+  {
+   "id": "pcnode",
+   "label": "Nivel primary care data node",
+   "members": [
+    "nivel"
+   ],
+   "areas": [
+    "etl"
+   ],
+   "status": "Kickoff; target 6 Nov 2026",
+   "desc": "Nivel is setting up a primary care data node. Kickoff done and budget available.",
+   "open": "Is the node built on OMOP, and did it start on 6 Nov?",
+   "source": "OKR notes, 9 Jul 2026",
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H14"
+   },
+   "phase": "planned"
+  },
+  {
+   "id": "nivelws",
+   "label": "Nivel stakeholder workshops",
+   "members": [
+    "nivel",
+    "dhd"
+   ],
+   "areas": [
+    "aware"
+   ],
+   "status": "Done, Q3 2026",
+   "desc": "Nivel organised workshops on FA and IR for stakeholders in the field, including DHD. At its FAIR data workshop, OHDSI NL explained how OHDSI helps make data FAIR (OHDSI NL meeting, 1 Dec 2026).",
+   "open": "Can OHDSI NL contribute next time?",
+   "source": "OKR notes, 9 Jul 2026",
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H15"
+   },
+   "phase": "ended"
+  },
+  {
+   "id": "openehr",
+   "label": "openEHR to OMOP (Maastricht)",
+   "members": [
+    "mumc"
+   ],
+   "areas": [
+    "bridge"
+   ],
+   "status": "Wanted; mapping tooling now exists",
+   "desc": "Maastricht wants an openEHR to OMOP mapping. Maastricht DataHub co-authors new openEHR to OMOP mappings (Eos/OMOCL, 196 archetypes; arXiv, Sep 2026), and Health-RI's data station specification names this as the route from openEHR, as used in South Limburg, to OMOP.",
+   "open": "Is Maastricht building on the Eos/OMOCL mappings, and who else in NL works on openEHR to OMOP? Link it to the Nictiz plug-a-thon?",
+   "source": "OKR notes, 9 Jul 2026; arXiv 2607.27208 and health-ri.github.io, read 4 Dec 2026 (research note regional-map/regions/netherlands/research/OPEN-Q-HOSPITALS.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H16"
+   },
+   "phase": "planned"
+  },
+  {
+   "id": "santeonim",
+   "label": "Santeon information model in OMOP",
+   "members": [
+    "santeon"
+   ],
+   "areas": [
+    "bridge",
+    "etl"
+   ],
+   "status": "Interest",
+   "desc": "Santeon wants to compare mapping source data to OMOP with mapping from its own information model.",
+   "open": "Can the node help with the comparison? An OKR 1 co-lead has shared two Santeon contacts (details with the OKR 1 team).",
+   "source": "OKR notes, 9 Jul 2026; an OKR 1 co-lead, 1 Dec 2026 (contacts)",
+   "verify": {
+    "level": "confirmed",
+    "note": "an OKR 1 co-lead, feedback sheet, 1 Dec 2026",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H17"
+   },
+   "phase": "planned"
+  },
+  {
+   "id": "icu",
+   "label": "ICU data in OMOP",
+   "members": [
+    "nice",
+    "icudata",
+    "amc"
+   ],
+   "areas": [
+    "etl",
+    "study"
+   ],
+   "status": "Mapped (NICE, ICU DWH COVID-19, AmsterdamUMCdb)",
+   "desc": "Three Dutch ICU sources have OMOP versions, each with its own ETL. The NICE registry minimal dataset (all 80 Dutch ICUs) and the Dutch ICU Data Warehouse for COVID-19 (1,800 patients, 25 ICUs) were both on the EHDEN portal by 2023, and NICE's OMOP data was used in a federated ICU benchmarking study in 2025. AmsterdamUMCdb has an open ETL to OMOP CDM v5.4 (AMSTEL).",
+   "open": "The sources overlap in content: could they share one ETL, and is the ICU Data Warehouse kept up to date?",
+   "source": "Data holders list (Teams), undated; Int J Med Inform 2023, JAMIA Open 2025 and amsterdamumc.github.io/AMSTEL, read 4 Dec 2026 (research note regional-map/regions/netherlands/research/OPEN-Q-HOSPITALS.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H18"
+   },
+   "phase": "ended"
+  },
+  {
+   "id": "hix",
+   "label": "HiX to OMOP (VieCuri)",
+   "members": [
+    "viecuri"
+   ],
+   "areas": [
+    "etl"
+   ],
+   "status": "In progress",
+   "desc": "VieCuri is mapping its HiX hospital EHR to OMOP. HiX (ChipSoft) is used by many Dutch hospitals, so the ETL could be reused.",
+   "open": "Can VieCuri share the HiX ETL with other HiX hospitals, and would ChipSoft take part?",
+   "source": "Data holders list (Teams), undated",
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H19"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "ncc",
+   "label": "Nederlands Cohorten Consortium (NCC)",
+   "members": [
+    "mumc",
+    "lumc",
+    "amc",
+    "umcu",
+    "umcg",
+    "erasmus",
+    "rivm",
+    "vu",
+    "um",
+    "lifelines",
+    "ggdams"
+   ],
+   "areas": [
+    "etl",
+    "study"
+   ],
+   "status": "Funded (NWO, Nov 2025); deciding on data model",
+   "desc": "Eleven Dutch population cohorts (about 440,000 to 500,000 participants) build a shared cohort data infrastructure, funded with more than EUR 17M from the NWO national roadmap for large-scale research infrastructure (Nov 2025, about ten years) and led by Maastricht UMC+. Cohorts: Lifelines, Rotterdam Study, Maastricht Study, HELIUS (Amsterdam UMC with GGD Amsterdam), LASA, EPIC-NL (UMC Utrecht with RIVM), NEO and Leiden Longevity Study (LUMC), Netherlands Twin Register (VU Amsterdam), Utrecht Health Project and Doetinchem Cohort Study (RIVM). They are about 90% set on OMOP as the base model and LUMC is converting the Leiden Longevity Study (OHDSI NL meeting, 1 Dec 2026; no public source yet). Precedent: the dementia cohorts consortium (NCDC) mapped nine Dutch cohorts to OMOP with a Maastricht University tool, five of them now in the NCC. Lifelines has no common data model yet. Shared questionnaires so far are on lifestyle (diet, physical activity), not clinical PROMs.",
+   "open": "Will the NCDC OMOP tool and mappings be reused, and will analysis be federated or central? Who maps Lifelines, HELIUS, the Twin Register, NEO, EPIC-NL and the Utrecht Health Project? How can the node help with harmonisation, and which PROMs do the cohorts share (OKR 2)?",
+   "source": "NWO roadmap award (Nov 2025), NCC catalogue and partner news, read 3 Dec 2026 (research note regional-map/regions/netherlands/research/NCC.md); OHDSI NL meeting, 1 Dec 2026",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H98"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "pipeline",
+   "label": "Reusable HiX and Epic pipelines",
+   "members": [
+    "erasmus",
+    "amc",
+    "sein",
+    "epic"
+   ],
+   "areas": [
+    "etl"
+   ],
+   "status": "Planned, 2027",
+   "desc": "Erasmus MC plans to share source-to-concept maps plus extraction and mapping components for HiX and Epic as reusable building blocks, with an external partner. Amsterdam is already involved, and SEIN plans to share its end-to-end HiX 6.3 to OMOP pipeline. Epic hospitals can also draw on Clarity and Caboodle to OMOP code (CDM v5.4) shared by US sites on Epic's UserWeb.",
+   "open": "Can VieCuri's HiX work join, and which Epic hospitals (Groningen, Maastricht) take part?",
+   "source": "OHDSI NL meeting, 1 Dec 2026",
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H99"
+   },
+   "phase": "planned"
+  },
+  {
+   "id": "fairproms",
+   "label": "FAIR PROMs grant",
+   "members": [
+    "radboud",
+    "lumc",
+    "mumc",
+    "iknl"
+   ],
+   "areas": [
+    "etl",
+    "study"
+   ],
+   "status": "Grant nearly final",
+   "desc": "A grant to make PROMs data FAIR, with Radboudumc, LUMC, Maastricht, IKNL and patient organisations. One aim is getting PROMs into OMOP.",
+   "open": "Which patient organisations take part?",
+   "source": "OHDSI NL meeting, 1 Dec 2026",
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H100"
+   },
+   "phase": "planned"
+  },
+  {
+   "id": "zonmwrwd",
+   "label": "Appropriate care with real-world data",
+   "members": [
+    "radboud",
+    "zonmw"
+   ],
+   "areas": [
+    "study"
+   ],
+   "status": "Funded (to confirm)",
+   "desc": "A ZonMw grant to develop methodology for appropriate care that brings real-world data closer to evaluating guidelines.",
+   "open": "Which organisation holds the grant, and does it use OMOP?",
+   "source": "OHDSI NL meeting, 1 Dec 2026",
+   "verify": {
+    "level": "toconfirm",
+    "note": "Which organisation holds the grant, and whether it uses OMOP.",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H101"
+   },
+   "phase": "planned"
+  },
+  {
+   "id": "healthrewired",
+   "label": "HealthReWireD",
+   "members": [
+    "hartwig",
+    "iknl",
+    "umcu"
+   ],
+   "areas": [
+    "bridge",
+    "etl"
+   ],
+   "status": "Starting; first step 2027",
+   "desc": "Links clinical data from hospital records to tumour whole-genome sequencing for metastatic colorectal and lung cancer, starting in two hospitals of Oncomid, the oncology network for the Utrecht region. Defines a minimum clinical dataset and a data infrastructure from the EHR to care evaluation and research. IKNL supplies the clinical data and Hartwig the DNA data. Aim: consistently recorded data by 2030.",
+   "open": "Does it use OMOP as its data model (to confirm)? Related IKNL work uses FHIR and Dutch ZIBs.",
+   "source": "Hartwig Medical Foundation news, 12 Nov 2026; OMOP link: OKR 1 team, 3 Dec 2026",
+   "verify": {
+    "level": "toconfirm",
+    "note": "Whether it uses OMOP as its data model.",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H114"
+   },
+   "phase": "planned"
+  },
+  {
+   "id": "datanexus",
+   "label": "DataNexus",
+   "members": [
+    "nki",
+    "hartwig"
+   ],
+   "areas": [
+    "bridge",
+    "etl"
+   ],
+   "status": "Running; national roll-out planned",
+   "desc": "The Netherlands Cancer Institute pulls a fixed set of clinical variables from its hospital information system every month and links them to Hartwig genomic data. Next: better data quality, then a national roll-out; talks with several UMCs are under way.",
+   "open": "Does it use OMOP as its data model (to confirm), and which UMCs join next?",
+   "source": "Hartwig Medical Foundation blog, 12 May 2026; OMOP link: OKR 1 team, 3 Dec 2026",
+   "verify": {
+    "level": "toconfirm",
+    "note": "Whether it uses OMOP as its data model.",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H115"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "ehden",
+   "label": "EHDEN data partners (NL)",
+   "members": [
+    "viecuri",
+    "equipe",
+    "amc",
+    "lagelanden",
+    "nice",
+    "ebmt",
+    "stizon",
+    "iknl",
+    "ecraid",
+    "umcu"
+   ],
+   "areas": [
+    "etl"
+   ],
+   "status": "Done (EHDEN calls)",
+   "desc": "Ten Dutch organisations are listed as EHDEN data partners, by registered office: they mapped data to OMOP with EHDEN support.",
+   "open": "Which databases are mapped, and are they still kept up to date?",
+   "source": "ehden.eu/datapartners, read 2 Dec 2026",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H102"
+   },
+   "phase": "ended"
+  },
+  {
+   "id": "h2o",
+   "label": "H2O (Health Outcomes Observatory)",
+   "members": [
+    "erasmus",
+    "iknl",
+    "hyve",
+    "h2onl"
+   ],
+   "areas": [
+    "etl",
+    "bridge"
+   ],
+   "status": "Project ended March 2026; H2O-NL continues",
+   "desc": "EU (IMI2) project, Oct 2020 to March 2026, that set up non-profit observatories in four countries, including H2O Nederland in Rotterdam (founded 2022 by Erasmus MC and Takeda Nederland), to collect patient-reported outcomes alongside clinical data in routine care. The observatories use the OMOP CDM. Its PROMOP work, by Erasmus MC and The Hyve among others, mapped the H2O PROM core set (207 questions, 147 answers, 108 clinical variables) to OMOP as the shared ETL guide for all sites, and compared it with the Xpert Clinics hand and wrist PROMs mapped in EHDEN. The national observatories and a pan-European observatory in Denmark continue as legal entities, working with EMA and HTA bodies on PROs as evidence. No OMOP network study was found, so Studies is no longer shown (to confirm).",
+   "open": "Is H2O Nederland still collecting PROs, which hospitals take part, and is its data held in OMOP? Is the PROMOP mapping public, and could it become the Dutch convention for PROMs in OMOP (OKR 2)?",
+   "source": "CORDIS 945345, health-outcomes-observatory.eu and the PROMOP report, read 3 Dec 2026 (research note regional-map/regions/netherlands/research/H2O.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H103"
+   },
+   "phase": "ended"
+  },
+  {
+   "id": "optima",
+   "label": "OPTIMA",
+   "members": [
+    "erasmus",
+    "mumc"
+   ],
+   "areas": [
+    "study"
+   ],
+   "status": "Running; ends March 2027",
+   "desc": "EU (IMI) real-world data and AI platform for prostate, breast and lung cancer. Dutch partners: Erasmus MC and Maastricht University.",
+   "open": null,
+   "source": "optima-oncology.eu, read 2 Dec 2026",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H104"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "iderha",
+   "label": "IDERHA",
+   "members": [
+    "philips",
+    "janssen"
+   ],
+   "areas": [
+    "study"
+   ],
+   "status": "Running",
+   "desc": "EU (IHI) project on health data and real-world evidence in lung cancer, using OMOP. Dutch partners: Philips Medical Systems Nederland, Janssen Vaccines & Prevention (Leiden) and Lygature (Utrecht). A 2026 paper used synthetic OMOP data only.",
+   "open": "Will Dutch hospital data join the IDERHA platform?",
+   "source": "iderha.org/about/partners, read 2 Dec 2026; CORDIS, read 4 Dec 2026 (research note regional-map/regions/netherlands/research/OPEN-Q-EU-PROJECTS-1.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H105"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "capable",
+   "label": "CAPABLE",
+   "members": [
+    "amc",
+    "nki"
+   ],
+   "areas": [
+    "study"
+   ],
+   "status": "Ended January 2024",
+   "desc": "EU project (ended 31 Jan 2024) on a coaching system for cancer patients at home. Dutch partners: AMC (Amsterdam UMC) and the Netherlands Cancer Institute. Its data platform used the OMOP CDM as a persistent data layer (CORDIS report).",
+   "open": "Answered: NKI's pilot data (31 patients) went into the project's central OMOP platform; no Dutch partner built its own OMOP database, and nothing is still in use in NL.",
+   "source": "capable-project.eu/consortium, read 2 Dec 2026; CORDIS 875052, read 3 and 4 Dec 2026 (research notes regional-map/regions/netherlands/research/EU-PROJECTS-SWEEP.md and OPEN-Q-EU-PROJECTS-1.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H106"
+   },
+   "phase": "ended"
+  },
+  {
+   "id": "pulse",
+   "label": "Pulse outcomes in OMOP",
+   "members": [
+    "equipe",
+    "erasmus"
+   ],
+   "areas": [
+    "etl",
+    "study"
+   ],
+   "status": "Mapped in EHDEN; next version planned",
+   "desc": "Pulse is the outcome registration system of Equipe Zorgbedrijven (Xpert Clinics), run with Erasmus MC on open-source GemsTracker software, with hand and wrist outcome data since 2011. In EHDEN, the Xpert Clinics ICHOM Hand and Wrist set was mapped to OMOP: 1,033 questions and 5,381 answers, including PROMs and experience measures. It was presented with H2O's PROMOP mapping at the OHDSI Global Symposium 2025; the two code questionnaire answers differently, a good test case for a Dutch PROMs convention. The Pulse database (Erasmus MC with Xpert Clinics, about 150,000 patients) is also a PREPARE-REHAB dataset. The data holders list mentions 600,000 patients, 2021–23 mapped, and a possible extension to 2011–21 and orthopaedics (to confirm).",
+   "open": "Which years are in OMOP, and is the mapping kept up to date? Does PREPARE reuse it? Can the Xpert and H2O PROM approaches be aligned for the PROMs analytics work (OKR 2)?",
+   "source": "OHDSI Global Symposium 2025 showcase, ehden.eu and the PREPARE overview paper (2026), read 3 Dec 2026 (research note regional-map/regions/netherlands/research/XPERT-CLINICS-PULSE.md); data holders list (Teams)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H20"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "greg",
+   "label": "GREG",
+   "members": [
+    "erasmus",
+    "ehdenf",
+    "hyve"
+   ],
+   "areas": [
+    "study",
+    "etl"
+   ],
+   "status": "Running; ends April 2030",
+   "desc": "IHI project (May 2025 to April 2030, about EUR 26M), coordinated by Erasmus MC, that tests and co-creates guidance and tools for real-world evidence used in European decision-making. Its data backbone (WP6, led by Erasmus MC with Pfizer) recruits data partners, maps their data to OMOP and runs federated analytics, aligned with DARWIN EU and building on EHDEN. Other Dutch partners: the EHDEN Foundation, The Hyve, Erasmus University Rotterdam, GetReal Institute, EUPATI (leads patient engagement) and Medtronic.",
+   "open": "Which Dutch data partners will WP6 recruit, and what do The Hyve, GetReal and Erasmus University Rotterdam do?",
+   "source": "CORDIS 101191967 and ihi-greg.eu, read 3 Dec 2026 (research note regional-map/regions/netherlands/research/EU-PROJECTS-SWEEP.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H128"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "umbrella",
+   "label": "UMBRELLA",
+   "members": [
+    "amc",
+    "erasmus",
+    "philips"
+   ],
+   "areas": [
+    "etl",
+    "study"
+   ],
+   "status": "Running; study recruiting since Sep 2026",
+   "desc": "IHI stroke project (Oct 2024 to Sep 2029), coordinated by Vall d'Hebron with Siemens Healthineers. In its prospective study, each hospital keeps routine clinical, imaging, lab, ECG and patient-reported data on a local server, harmonised to OMOP (with FHIR), forming a federated platform for AI models. Amsterdam UMC and Erasmus MC are clinical sites; Philips, Nicolab, Trianect and EATRIS are the other Dutch partners.",
+   "open": "How far are Amsterdam UMC and Erasmus MC with the OMOP harmonisation, and what do Philips, Nicolab, Trianect and EATRIS do?",
+   "source": "CORDIS 101172825 and ClinicalTrials.gov NCT07924371, read 3 Dec 2026 (research note regional-map/regions/netherlands/research/EU-PROJECTS-SWEEP.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H129"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "cancerwatch",
+   "label": "CancerWatch",
+   "members": [
+    "iknl",
+    "palga",
+    "dhd"
+   ],
+   "areas": [
+    "etl"
+   ],
+   "status": "Running; ends Aug 2028",
+   "desc": "EU4Health joint action (Sep 2025 to Aug 2028) to improve the quality and timeliness of cancer registry data for the European Cancer Information System, coordinated by the Norwegian Institute of Public Health with an IKNL scientific coordinator. IKNL leads the data quality and accessibility work package, which includes pilots that use OMOP for data linking. PALGA and Dutch Hospital Data take part as affiliated entities.",
+   "open": "What do the OMOP pilots link, and do PALGA and DHD data feed them?",
+   "source": "cancerwatch.eu and the EC project page, read 3 Dec 2026 (research note regional-map/regions/netherlands/research/EU-PROJECTS-SWEEP.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H130"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "ueh",
+   "label": "UroEvidenceHub",
+   "members": [
+    "ueh",
+    "eau",
+    "erasmus"
+   ],
+   "areas": [
+    "etl",
+    "study"
+   ],
+   "status": "Running",
+   "desc": "Federated urology research infrastructure on OMOP and OHDSI tools, based in Arnhem with the European Association of Urology. It carries on the EU project PIONEER (2018 to 2023, whose OMOP platform The Hyve built) as PIONEER+, with more than 65 members in 21 countries, and runs ProReg, a prospective prostate cancer registry (more than 6,600 patients, 10 sites) being harmonised to OMOP. Presented at the OHDSI Global Symposium 2026 with Erasmus MC.",
+   "open": "Is UroEvidenceHub its own legal entity or part of the EAU, and which Dutch hospitals send data to ProReg?",
+   "source": "OHDSI Global Symposium 2026 showcase #10 and CORDIS 777492, read 3 Dec 2026 (research note regional-map/regions/netherlands/research/OHDSI-ABSTRACTS-SWEEP.md; research note regional-map/regions/netherlands/research/EU-PROJECTS-SWEEP.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H131"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "ncdc",
+   "label": "Dementia cohorts in OMOP (NCDC)",
+   "members": [
+    "mumc",
+    "um",
+    "amc",
+    "umcu",
+    "rivm",
+    "erasmus",
+    "lumc",
+    "zonmw"
+   ],
+   "areas": [
+    "etl",
+    "study"
+   ],
+   "status": "Done (paper 2024)",
+   "desc": "The Netherlands Consortium of Dementia Cohorts put nine Dutch dementia cohorts into OMOP with an ETL built at Maastro (MUMC+) and Maastricht University, and ran federated learning across them. OMOP covered the cohort data, with gaps for cohort-specific fields. Funded through Deltaplan Dementie (ZonMw Memorabel) and Alzheimer Nederland. Five of the cohorts are now in the Nederlands Cohorten Consortium (NCC). The OMOP converter is public on GitHub, the mappings are on Zenodo, and the federated analysis code was still being updated in Nov 2026.",
+   "open": "Does the federated set-up still run, and will the NCC reuse its OMOP tool and mappings?",
+   "source": "J Biomed Inform 2024 (DOI 10.1016/j.jbi.2024.104661) and OHDSI community call, 24 Sep 2024; github.com/MaastrichtU-CDS and Zenodo, read 4 Dec 2026 (research notes regional-map/regions/netherlands/research/OHDSI-ABSTRACTS-SWEEP.md and OPEN-Q-COHORTS-REGISTRIES.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H132"
+   },
+   "phase": "ended"
+  },
+  {
+   "id": "hainl",
+   "label": "HAI NL infection surveillance",
+   "members": [
+    "rivm"
+   ],
+   "areas": [
+    "etl",
+    "bridge"
+   ],
+   "status": "Proof of concept; governance talks 2026",
+   "desc": "RIVM's national, federated, automated surveillance of hospital infections reuses routine hospital data: source data is mapped to SNOMED CT and loaded into OMOP in each hospital. In a connectathon at RIVM (Nov 2025, infections after hip and knee replacement), 3 to 5 hospitals transformed their own EHR data locally and ran RIVM's algorithm without sharing source data; governance talks were planned for spring 2026. RIVM stops its PREZIES programme from 2027. A Delphi study on the OMOP set-up was presented at OHDSI Europe 2025.",
+   "open": "Which hospitals take part, is the OMOP database hosted per hospital, and does RIVM want to join OHDSI NL?",
+   "source": "rivm.nl (federated automated surveillance) and OHDSI Europe 2025 poster, read 3 Dec 2026; RIVM connectathon letter and rivm.nl/prezies, read 4 Dec 2026 (research notes regional-map/regions/netherlands/research/OHDSI-ABSTRACTS-SWEEP.md and OPEN-Q-FUNDERS-POLICY.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H133"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "synthia",
+   "label": "SYNTHIA",
+   "members": [
+    "lumc",
+    "erasmus"
+   ],
+   "areas": [
+    "etl",
+    "study"
+   ],
+   "status": "Running; ends Aug 2029",
+   "desc": "IHI project (Sep 2024 to Aug 2029) that builds a framework to generate synthetic health data and validate AI healthcare applications with it, coordinated by the La Fe research foundation in Valencia with GE Healthcare as industry lead. Its first-year report says the first federated data nodes were standardised to the OMOP CDM, with three data provider nodes linked. Use cases: lung and breast cancer, multiple myeloma, DLBCL, Alzheimer's disease and type 2 diabetes. LUMC and Erasmus MC are the Dutch partners.",
+   "open": "What do LUMC and Erasmus MC do in SYNTHIA, and are their data nodes in OMOP yet?",
+   "source": "CORDIS 101172872 (project record and period 1 report) and ihi-synthia.eu partners page, read 3 Dec 2026 (research note regional-map/regions/netherlands/research/EU-PROJECTS-SWEEP.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H137"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "studyathon",
+   "label": "OHDSI NL breast cancer study-a-thon",
+   "members": [
+    "erasmus",
+    "ipci",
+    "hyve",
+    "iknl"
+   ],
+   "areas": [
+    "study",
+    "aware"
+   ],
+   "status": "Done; presented 2025",
+   "desc": "OHDSI NL's first study-a-thon: a Dutch network study that characterised breast cancer patients by laterality across Dutch OMOP databases. Results and lessons learned were presented as two posters at OHDSI Europe 2025, one on behalf of OHDSI NL. Authors came from Erasmus MC (including IPCI), The Hyve and IKNL (affiliations to confirm).",
+   "open": "Which Dutch databases took part (IPCI, the Netherlands Cancer Registry, others), and will there be a second study-a-thon?",
+   "source": "OHDSI Europe Symposium 2025 programme, posters 13 and 46, read 3 Dec 2026 (research note regional-map/regions/netherlands/research/OHDSI-ABSTRACTS-SWEEP.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H138"
+   },
+   "phase": "ended"
+  },
+  {
+   "id": "digione",
+   "label": "DigiONE",
+   "members": [
+    "mumc",
+    "iqvia"
+   ],
+   "areas": [
+    "etl",
+    "study"
+   ],
+   "status": "Running; EU-funded I3 phase ended April 2026",
+   "desc": "Digital Oncology Network for Europe: a federated network of cancer hospitals, run under DIGICORE, a Brussels-based grouping of cancer centres (since April 2021) with IQVIA as one of two industrial partners; MUMC+ is its only Dutch member. Each hospital turns a core cancer dataset (MEDOC) from its EHR into a local OMOP database, and studies run across them; the pilot covered about 125,000 patients in five hospitals. IQVIA’s UK OMOP team co-leads the conversion and the studies, with edenceHealth. Maastro (radiation oncology at MUMC+) is the Dutch hospital. The EU-funded I3 phase (Nov 2023 to April 2026, partners in 11 countries, analyses over Vantage6) has ended; EU funding is scaling the network to 18 centres.",
+   "open": "What is IQVIA’s formal role in DIGICORE (co-founder, network operator or OMOP partner)? Is MUMC+ in the 18-centre scale-up, and will other Dutch hospitals join?",
+   "source": "OHDSI Global 2024 poster 86 (read in full), iqvia.com DIGICORE webinar page, TU Dresden news 5 May 2026 and DIGICORE IHI slides 2024, read 3 Dec 2026; digicore-cancer.eu, read 4 Dec 2026 (research notes regional-map/regions/netherlands/research/DIGIONE.md and OPEN-Q-EU-PROJECTS-2.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H139"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "oncovalue",
+   "label": "ONCOVALUE",
+   "members": [
+    "nki",
+    "rijnstate",
+    "iqvia"
+   ],
+   "areas": [
+    "etl",
+    "study"
+   ],
+   "status": "Running; ends March 2027",
+   "desc": "Horizon Europe project (Dec 2022 to March 2027) coordinated by HUS Helsinki, in which European cancer hospitals harmonise their data to the OMOP CDM to build a federated real-world data source for health technology assessment and regulators. Dutch partners: the Netherlands Cancer Institute (NKI-AVL), Rijnstate in Arnhem and IQVIA Solutions; PNO Life Sciences & Health takes part as a third party. NKI presented the hospitals' data architectures at OHDSI Europe 2024.",
+   "open": "How far are NKI and Rijnstate with OMOP, and what happens to the network after March 2027 (GREG names it as an existing network)?",
+   "source": "CORDIS 101095245 (project record and periodic report) and OHDSI Europe 2024 poster 59, read 3 Dec 2026 (research notes regional-map/regions/netherlands/research/EU-PROJECTS-SWEEP.md and OHDSI-ABSTRACTS-SWEEP.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H140"
+   },
+   "phase": "running"
+  },
+  {
+   "id": "sophia",
+   "label": "SOPHIA",
+   "members": [
+    "erasmus",
+    "um"
+   ],
+   "areas": [
+    "etl",
+    "study"
+   ],
+   "status": "Ended Feb 2026",
+   "desc": "IMI2 obesity project (June 2020 to Feb 2026), coordinated by University College Dublin, that built a federated database of 16 cohorts, each converted to OMOP CDM v5.4 and analysed remotely with DataSHIELD/Opal. The Dutch cohorts are the Rotterdam Study (Erasmus MC), the Maastricht Study (Maastricht University) and NOK Discovery (Nederlandse Obesitas Kliniek). The Rotterdam Study and NOK Discovery were online in OMOP; the Maastricht Study was listed but not yet online when the 2024 paper was published. Relevant to the Nederlands Cohorten Consortium.",
+   "open": "Does the federated OMOP database live on after Feb 2026, and can the NCC reuse the OMOP versions of the Rotterdam and Maastricht Studies?",
+   "source": "CORDIS 875534 and Delfin et al., Life 14(2):262, 2024, read 3 and 4 Dec 2026 (research notes regional-map/regions/netherlands/research/EU-PROJECTS-SWEEP.md and OPEN-Q-COHORTS-REGISTRIES.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H142"
+   },
+   "phase": "ended"
+  },
+  {
+   "id": "pioneer",
+   "label": "PIONEER",
+   "members": [
+    "eau",
+    "erasmus",
+    "hyve",
+    "radboud",
+    "astellas"
+   ],
+   "areas": [
+    "etl",
+    "study"
+   ],
+   "status": "Ended Oct 2023; continues as PIONEER+",
+   "desc": "IMI2 prostate cancer big data project (May 2018 to Oct 2023), coordinated by the European Association of Urology in Arnhem. The Hyve built its OMOP/OHDSI platform for registries and epidemiological research, and Erasmus MC uploaded the first two datasets (PRIAS and ERSPC) in Feb 2020. Radboudumc, Astellas and PNO Life Sciences & Health were the other Dutch partners. Its tools carry on as PIONEER+ in the EAU UroEvidenceHub.",
+   "open": "Does UroEvidenceHub still run the PIONEER OMOP/OHDSI platform, and are the Erasmus MC datasets still in it?",
+   "source": "CORDIS 777492, EORTC press release (Feb 2020) and uro-evidencehub.com, read 3 Dec 2026 (research note regional-map/regions/netherlands/research/EU-PROJECTS-SWEEP.md)",
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001&range=H143"
+   },
+   "phase": "ended"
+  }
+ ]
+}

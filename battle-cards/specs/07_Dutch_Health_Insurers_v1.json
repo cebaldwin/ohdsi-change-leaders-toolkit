@@ -1,0 +1,95 @@
+{
+ "number": "07",
+ "title": "Dutch Health Insurers",
+ "file_slug": "Dutch_Health_Insurers",
+ "constraints": "Netherlands; the big four insurers (Zilveren Kruis/Achmea, VGZ, CZ, Menzis); lead angle value-based purchasing; first step: co-fund a federated outcomes pilot with Dutch hospitals already on OMOP",
+ "who": "The four health insurers that cover 84.7% of Dutch insured people and buy hospital care on behalf of their members.",
+ "role": "Head of hospital purchasing (contracts, zorginkoop); medical-policy advisor (quality & outcome criteria); data & analytics lead (evidence, claims data).",
+ "why": "Purchasing on outcomes needs outcomes that compare across hospitals; OMOP delivers them from routine care data, without new registries or data leaving the hospital.",
+ "pitch": "You are asked to buy care on outcomes, but outcome data still differ from hospital to hospital and every new indicator means another registry. With OMOP, hospitals map their routine data once; one agreed outcome definition then runs identically in every hospital, and only aggregate results come back. You get comparable outcomes per condition, refreshed every quarter, for contracts that reward quality. Dutch hospitals already run on OMOP. Which condition would you test first?",
+ "problem_subhead": "Challenges commonly reported in Dutch outcome-based purchasing",
+ "rows": [
+  {
+   "problem": "**Outcomes that can't be compared.** Contracting on quality needs outcomes per hospital, but hospitals register differently and data can't yet be extracted from every system.",
+   "themes": ["Comparability", "Data access", "Purchasing"],
+   "solution": "**Define an outcome once, run it everywhere.** Hospitals map their records to one standard model; the same cohort and outcome definitions run unchanged in each hospital.",
+   "tools": ["ATLAS", "PhenotypeLibrary", "CohortDiagnostics", "Strategus"],
+   "proof_label": "Standards",
+   "proof": "33 national outcome sets cover 33% of disease burden, against a 50% target; the minister calls applying them complex[^3]. LEGEND-HTN ran one package on 9 databases, 4.9M patients[^8]."
+  },
+  {
+   "problem": "**Registration burden without return.** Each new indicator adds a registry and manual entry for hospital staff, raising cost without improving the data.",
+   "themes": ["Registration burden", "Cost", "Staff time"],
+   "solution": "**Reuse routine care data.** Outcomes come from what hospitals already record (diagnoses, procedures, drugs, lab), mapped once and checked automatically, not typed in again.",
+   "tools": ["WhiteRabbit", "Usagi", "DataQualityDashboard", "Achilles"],
+   "proof_label": "Dutch base",
+   "proof": "Erasmus MC's IPCI database has run on OMOP since 2019: 1.4M active patients, 8.1% of the Netherlands[^5]; 10 Dutch organizations are EHDEN data partners[^6]."
+  },
+  {
+   "problem": "**Outcome contracts stay one-off.** Each bonus or bundled-price deal needs its own measurement and data agreement, so few spread beyond one condition.",
+   "themes": ["Scale", "Contracting", "Effort"],
+   "solution": "**Reusable study packages per condition.** One open package measures the agreed outcomes in every participating hospital and can be re-run each quarter.",
+   "tools": ["Strategus", "Characterization", "CohortMethod", "OhdsiShinyModules"],
+   "proof_label": "Precedent",
+   "proof": "Santeon's 7 hospitals agreed breast-cancer bundled prices with a quality bonus or discount with CZ, Menzis and others[^4]; an OHDSI study compared 32,379 vs 250,377 knee-replacement patients in 5 databases[^9]."
+  },
+  {
+   "problem": "**Privacy and trust block data sharing.** Hospitals won't hand patient-level data to an insurer, and insurers can't check how a hospital's figures were made.",
+   "themes": ["Privacy", "Trust", "Governance"],
+   "solution": "**Federated: data stays in the hospital.** Analyses run locally and only aggregate results leave; the code is open, so both sides see exactly how each outcome is calculated.",
+   "tools": ["Strategus", "Broadsea", "secure processing environment", "ohdsi-studies"],
+   "proof_label": "Regulatory",
+   "proof": "EMA runs DARWIN EU this way, coordinated from Erasmus MC: ~40 data partners, ~250M patients, ~110 studies since 2022[^7]."
+  },
+  {
+   "problem": "**Claims show cost, not clinical outcome.** Declaration data lack lab values, stage and complications; EHDS adds secondary-use duties from 2029.",
+   "themes": ["Claims data", "EHDS 2029", "Linkage"],
+   "solution": "**Claims and clinical data in one model.** Insurer claims can be mapped to OMOP next to hospital data, ready to answer EHDS access requests.",
+   "tools": ["WhiteRabbit", "Usagi", "Athena vocabularies", "HMA-EMA catalogue"],
+   "proof_label": "Payers",
+   "proof": "German statutory insurance claims (InGef, 7.8M active insured) are on OMOP CDM 5.4[^10]; the Dutch EHDS access body must be ready by 26 Mar 2029[^11]."
+  }
+ ],
+ "use_cases": [
+  {"title": "Outcome benchmarking per condition", "text": "Complication, readmission and survival rates compared across contracted hospitals with one shared definition.", "tools": ["Characterization", "Strategus", "CohortDiagnostics"]},
+  {"title": "Appropriate care (passende zorg)", "text": "Actual treatment pathways and variation from guidelines, refreshed each quarter for purchasing talks.", "tools": ["treatment pathways", "Characterization", "IncidencePrevalence"]},
+  {"title": "Comparing treatments", "text": "Which treatment gives better outcomes for similar patients, with calibrated real-world comparisons.", "tools": ["CohortMethod", "EmpiricalCalibration", "FeatureExtraction"]},
+  {"title": "Claims linked to clinical data", "text": "A later step: map claims to OMOP so cost and clinical outcome can be studied together.", "tools": ["WhiteRabbit", "Usagi", "Athena vocabularies"]}
+ ],
+ "value": [
+  {"v": "22,000", "fn": "8", "k": "effect estimates from one study package", "src": "LEGEND-HTN, 9 databases, 4.9M patients"},
+  {"v": "~100×", "fn": "8", "k": "larger cohorts than guideline trials", "src": "LEGEND-HTN: 3.2M vs. 31K in RCTs"},
+  {"v": "~250M", "fn": "7", "k": "patients in EMA's OMOP network", "src": "DARWIN EU, ~40 data partners"}
+ ],
+ "numbers": [
+  {"v": "84.7%", "fn": "1", "k": "of Dutch insured with the big four (2026)"},
+  {"v": "€33.3bn", "fn": "2", "k": "basic-insurance spend on hospital care, 2026"},
+  {"v": "33", "fn": "3", "k": "national outcome sets, 33% of disease burden"},
+  {"v": "1.4M", "fn": "5", "k": "active patients in IPCI on OMOP (8.1% of NL)"},
+  {"v": "7.8M", "fn": "10", "k": "German insured with claims on OMOP (InGef)"},
+  {"v": "2029", "fn": "11", "k": "Dutch EHDS health data access body ready"}
+ ],
+ "steps": [
+  "Pick one condition and its outcome set",
+  "Meet OHDSI NL & Dutch OMOP hospitals",
+  "Co-fund a federated outcomes pilot",
+  "Review results together; decide to scale"
+ ],
+ "sources": [
+  {"label": "Zorgwijzer 2026", "url": "https://www.zorgwijzer.nl/faq/cijfers-zorgverzekering"},
+  {"label": "VWS budget 2027", "url": "https://www.rijksfinancien.nl/memorie-van-toelichting/2027/OWB/XVI"},
+  {"label": "Outcome sets 2025", "url": "https://zoek.officielebekendmakingen.nl/ah-tk-20242025-2872.pdf"},
+  {"label": "Santeon 2018", "url": "https://www.catharinaziekenhuis.nl/zorgverzekeraars-belonen-kwaliteit-borstkankerzorg-van-santeon-ziekenhuizen/"},
+  {"label": "IPCI", "url": "https://ipci.nl/about/"},
+  {"label": "EHDEN partners", "url": "https://ehden.eu/datapartners/"},
+  {"label": "EMA DARWIN EU", "url": "https://www.ema.europa.eu/en/about-us/how-we-work/data-regulation-big-data-other-sources/real-world-evidence/data-analysis-real-world-interrogation-network-darwin-eu"},
+  {"label": "Lancet 2019", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6924620"},
+  {"label": "Lancet Rheum 2019", "url": "https://discovery.dundee.ac.uk/en/publications/opioid-use-postoperative-complications-and-implant-survival-after/"},
+  {"label": "InGef (EMA)", "url": "https://catalogues.ema.europa.eu/node/1137"},
+  {"label": "EHDS NL 2026", "url": "https://www.eerstekamer.nl/brief_in/20260518/stand_van_zaken_implementatie/f=/vmxndtqbuiy3.pdf"}
+ ],
+ "sources_as_of": "Dec 2026",
+ "version": "v1",
+ "date": "Dec 2026",
+ "model": "Claude Opus 5.5 (claude-opus-5-5)"
+}

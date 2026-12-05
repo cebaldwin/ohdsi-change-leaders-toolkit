@@ -1,0 +1,238 @@
+{
+ "number": "02",
+ "title": "Pharma & Biotech",
+ "constraints": "voice of the OHDSI community, no funding offered; pharma/biotech R&D, RWE, pharmacovigilance, medical affairs and regulatory functions; global; mirrors the EHDEN call structure",
+ "who": "A pharmaceutical or biotech company generating real-world evidence for development, regulatory, safety, medical-affairs and HTA decisions from licensed and partner data.",
+ "role": "RWE / epidemiology lead (evidence owner); RWD platform or data engineering lead (conversion, tooling); regulatory / external affairs lead (regulator & HTA dialogue).",
+ "why": "Regulators already generate evidence on OMOP; using the same standard makes a sponsor's evidence faster to produce, easier to replicate and harder to dismiss.",
+ "pitch": "EMA already generates its own evidence on OMOP, FDA co-founded it, and MHRA's main dataset is mapped to it. If your real-world data sits on the same open model, every question — trial feasibility, a safety signal, comparative effectiveness, an HTA dossier — can be answered with one open tool stack, across your own assets and a federated network of nearly a billion records, and delivered in the form regulators already trust.",
+ "problem_subhead": "Challenges commonly reported by RWE and data teams",
+ "rows": [
+  {
+   "problem": "**Every RWE question is a custom project.** New extract, vendor-specific format and bespoke analysis each time; results can't be compared across datasets or countries.",
+   "themes": [
+    "Effort & reuse",
+    "Interoperability",
+    "Comparability"
+   ],
+   "solution": "**Standardize once, reuse across assets.** Licensed claims, EHR, registries and partner data in one model with one vocabulary; packaged analyses re-run on any source.",
+   "tools": [
+    "CommonDataModel",
+    "Athena",
+    "WhiteRabbit",
+    "Usagi",
+    "Perseus",
+    "Broadsea"
+   ],
+   "proof_label": "Speed & reuse",
+   "proof": "LEGEND-HTN: one study package, 9 databases, 22,000 calibrated estimates[^6]; OHDSI network studies run across 10–20+ OMOP databases in weeks[^3]."
+  },
+  {
+   "problem": "**Evidence regulators question.** Proprietary methods, non-reproducible analyses and vendor black boxes invite scrutiny and re-work at submission.",
+   "themes": [
+    "Regulatory acceptance",
+    "Reproducibility",
+    "Credibility"
+   ],
+   "solution": "**Same standard, methods and tools as the regulator.** Open, versioned study packages, empirical calibration and published code — the analysis the regulator would run.",
+   "tools": [
+    "Strategus",
+    "CohortMethod",
+    "SCCS",
+    "EvidenceSynthesis",
+    "ohdsi-studies"
+   ],
+   "proof_label": "Regulatory",
+   "proof": "EMA's DARWIN EU: ~40 data partners, ~110 studies[^4], median 5.8 months protocol to results, 19 PRAC studies in the latest period[^8]; OMOP began as an FDA-chaired, PhRMA-funded partnership[^9]."
+  },
+  {
+   "problem": "**Limited access to data.** Partners won't transfer patient-level data, contracting is slow, and single datasets are too small for rare outcomes and subgroups.",
+   "themes": [
+    "Data access",
+    "Scale",
+    "Governance"
+   ],
+   "solution": "**Federated network studies.** The analysis goes to the data and only aggregate results return; partner governance stays intact, so hospitals, registries and biobanks can take part.",
+   "tools": [
+    "Strategus",
+    "ATLAS",
+    "CohortDiagnostics",
+    "EHDEN Portal"
+   ],
+   "proof_label": "Scale",
+   "proof": "OHDSI network: 974M+ patient records, 544 sources, 54 countries[^3]; LEGEND-HTN: 3.2M new users vs. 31K in the guideline RCTs (~100×)[^6]."
+  },
+  {
+   "problem": "**Vendor lock-in and cost.** Platform license fees, the same sources mapped again per vendor or therapeutic area, and analyst skills tied to one tool.",
+   "themes": [
+    "Cost",
+    "Lock-in",
+    "Skills"
+   ],
+   "solution": "**100% open-source stack and a shared skills market.** No license fees; analysts trained on OHDSI tools are productive on any OMOP database; certified SMEs available.",
+   "tools": [
+    "github.com/OHDSI",
+    "HADES (CRAN)",
+    "Book of OHDSI",
+    "EHDEN Academy"
+   ],
+   "proof_label": "Support",
+   "proof": "4,800+ OHDSI collaborators in 88 countries[^3]; 64 EHDEN-certified SMEs in 22 countries[^2]; free courses, forums and annual symposia."
+  },
+  {
+   "problem": "**Pre-competitive questions paid for repeatedly.** Background rates, phenotypes, drug-utilization patterns and null results rebuilt by every company.",
+   "themes": [
+    "Pre-competitive",
+    "Duplication",
+    "Null results"
+   ],
+   "solution": "**Answer once, in the open, and share.** Workgroups, a phenotype library and published null findings; the lowest-risk first entry point into the community.",
+   "tools": [
+    "PhenotypeLibrary",
+    "Keeper",
+    "IncidencePrevalence",
+    "DrugUtilisation",
+    "workgroups"
+   ],
+   "proof_label": "Community",
+   "proof": "DARWIN EU background-incidence studies used for vaccine safety[^4]; OHDSI treatment-pathway and phenotype studies published with code."
+  }
+ ],
+ "use_cases": [
+  {
+   "title": "Trial feasibility & design",
+   "text": "Eligible-patient counts by site and country, eligibility-criteria tuning, external controls and background rates.",
+   "tools": [
+    "ATLAS",
+    "CohortDiagnostics",
+    "IncidencePrevalence"
+   ]
+  },
+  {
+   "title": "Comparative effectiveness & safety",
+   "text": "Product vs. standard of care in routine practice, across many databases, for label and value dossiers.",
+   "tools": [
+    "CohortMethod",
+    "EvidenceSynthesis",
+    "Strategus"
+   ]
+  },
+  {
+   "title": "Pharmacovigilance & PASS",
+   "text": "Signal assessment and refutation, background incidence, multi-country post-authorization safety studies.",
+   "tools": [
+    "SelfControlledCaseSeries",
+    "DARWIN EU protocols",
+    "DrugUtilisation"
+   ]
+  },
+  {
+   "title": "HTA, medical affairs & prediction",
+   "text": "Reproducible multi-country evidence for joint clinical assessments, treatment pathways and validated risk models.",
+   "tools": [
+    "Characterization",
+    "PatientLevelPrediction",
+    "HTA workgroup"
+   ]
+  }
+ ],
+ "value": [
+  {
+   "v": "90%+",
+   "fn": "7",
+   "k": "less time to evidence (up to)",
+   "src": "257-day surveyed avg. vs. days–60 days in network studies"
+  },
+  {
+   "v": "~100×",
+   "fn": "6",
+   "k": "larger cohorts than guideline trials",
+   "src": "LEGEND-HTN: 3.2M vs. 31K in RCTs"
+  },
+  {
+   "v": "22,000",
+   "fn": "6",
+   "k": "effect estimates from one study package",
+   "src": "LEGEND-HTN, 9 databases, 4.9M patients"
+  }
+ ],
+ "numbers": [
+  {
+   "v": "974M+",
+   "fn": "3",
+   "k": "patient records, 544 OMOP sources, 54 countries"
+  },
+  {
+   "v": "4,800+",
+   "fn": "3",
+   "k": "OHDSI collaborators in 88 countries"
+  },
+  {
+   "v": "~110",
+   "fn": "4",
+   "k": "DARWIN EU studies for EMA since 2022"
+  },
+  {
+   "v": "5.8 mo",
+   "fn": "8",
+   "k": "median protocol approval to results, DARWIN EU"
+  },
+  {
+   "v": "64",
+   "fn": "2",
+   "k": "EHDEN-certified SMEs in 22 countries"
+  },
+  {
+   "v": "100%",
+   "fn": "5",
+   "k": "open source: tools, vocabularies & methods"
+  }
+ ],
+ "steps": [
+  "Join the OHDSI industry workgroup",
+  "Ask vendors for OMOP deliveries; run WhiteRabbit",
+  "Deploy Broadsea & re-run one analysis",
+  "Execute one open ohdsi-studies package"
+ ],
+ "sources": [
+  {
+   "label": "ehden.eu",
+   "url": "https://www.ehden.eu/ehden-f-data-partners/"
+  },
+  {
+   "label": "EHDEN Y4 report",
+   "url": "https://www.ehden.eu/wp-content/uploads/2023/05/Year-4-partner-report_final.pdf"
+  },
+  {
+   "label": "ohdsi.org 2026",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2026/01/OHDSI-Ryan-2026-Kick-off-13jan2026.pdf"
+  },
+  {
+   "label": "EMA DARWIN EU",
+   "url": "https://www.ema.europa.eu/en/about-us/how-we-work/data-regulation-big-data-other-sources/real-world-evidence/data-analysis-real-world-interrogation-network-darwin-eu"
+  },
+  {
+   "label": "github.com/OHDSI",
+   "url": "https://github.com/OHDSI/DataQualityDashboard"
+  },
+  {
+   "label": "Lancet 2019 (LEGEND)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6924620"
+  },
+  {
+   "label": "OHDSI 2018 survey",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2018/10/OHDSI-LightningTalk2018-FeeneyKostka.pdf"
+  },
+  {
+   "label": "EMA 3rd RWD report",
+   "url": "https://www.ema.europa.eu/system/files/documents/report/3rd-rwd-study-report-feb-2024-feb-2025-v40_en.pdf"
+  },
+  {
+   "label": "OMOP origins overview",
+   "url": "https://intuitionlabs.ai/articles/omop-common-data-model-ohdsi-real-world-data"
+  }
+ ],
+ "sources_as_of": "Oct 2026",
+ "version": "v1",
+ "date": "Oct 2026"
+}

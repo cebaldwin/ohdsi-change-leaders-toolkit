@@ -1,0 +1,241 @@
+{
+ "number": "01",
+ "title": "Data Partner",
+ "constraints": "based on the EHDEN Data Partner Call document; Europe-led with global OHDSI figures; data custodians of person-level longitudinal data; covers both mapping and querying",
+ "who": "A data custodian (hospital, registry, GP network, insurer, biobank or national database) holding and governing person-level longitudinal health data for research.",
+ "role": "Chief data / medical information officer (governance, sign-off); research data manager or biobank coordinator (operational owner); informatics or data engineering lead (mapping, queries).",
+ "why": "Standardizing to OMOP once lets the same data support many studies and networks, while patient-level data stays under local governance.",
+ "pitch": "Your data holds answers that no single study is asking for — because every study starts with a new extract, a new contract and months of lost time. Map once to the OMOP Common Data Model and the analyses come to you: run a shared study package locally, return only aggregate results, keep full governance, and take part in regulatory, academic and industry studies spanning hundreds of millions of patients, on tools that cost nothing.",
+ "problem_subhead": "Challenges commonly reported by data custodians",
+ "rows": [
+  {
+   "problem": "**Every study is a one-off.** Each research request needs a custom extract, local coding knowledge and analyst time; results can't be compared across sites.",
+   "themes": [
+    "Effort & reuse",
+    "Interoperability",
+    "Comparability"
+   ],
+   "solution": "**Standardize once, reuse many times.** One OMOP CDM instance serves subsequent studies; packaged, protocol-driven analyses run locally and return aggregate results.",
+   "tools": [
+    "WhiteRabbit",
+    "Rabbit-in-a-Hat",
+    "Usagi",
+    "Perseus",
+    "Athena",
+    "CDM DDL",
+    "Strategus"
+   ],
+   "proof_label": "Speed & reuse",
+   "proof": "OHDSI network studies (LEGEND, COVID-19 study-a-thons) ran one study package across 10–20+ OMOP databases in weeks[^4,7]; EHDEN partners mapped once and now take part in DARWIN EU, IHI and OHDSI studies off that single mapping[^2]."
+  },
+  {
+   "problem": "**Loss of control & privacy risk.** Fear that sharing data means ceding governance, exposing patient-level records or breaching GDPR / local rules.",
+   "themes": [
+    "Governance",
+    "Privacy / GDPR",
+    "Trust"
+   ],
+   "solution": "**Federated analysis.** Patient-level data remains at the institution; only aggregate, pre-approved results are shared. Participation is decided study by study, with no exclusivity or data transfer required.",
+   "tools": [
+    "Broadsea",
+    "Strategus",
+    "ohdsi-studies",
+    "OhdsiShinyModules"
+   ],
+   "proof_label": "Regulatory",
+   "proof": "EMA's DARWIN EU runs regulatory studies on this model: ~40 data partners, ~110 studies since 2022[^5]; EHDEN is the largest GDPR-compliant federated health data network in Europe[^2]."
+  },
+  {
+   "problem": "**Invisible to research & industry.** Valuable datasets sit unused because sponsors, regulators and academics can't find them or assess fit.",
+   "themes": [
+    "Visibility",
+    "Discoverability",
+    "Funding"
+   ],
+   "solution": "**Discoverable and comparable.** Standard metadata, data-quality profiles and feasibility dashboards describe a source in a common way; OMOP mapping is increasingly a prerequisite for sponsored studies and EU projects.",
+   "tools": [
+    "Achilles",
+    "Ares",
+    "OmopSketch",
+    "EHDEN Portal",
+    "HMA-EMA catalogue"
+   ],
+   "proof_label": "Demand",
+   "proof": "EHDEN Portal catalog with 200+ OMOP data sources[^2]; DARWIN EU, EHDS and IMI/IHI projects explicitly recruit OMOP-mapped partners[^5]."
+  },
+  {
+   "problem": "**No budget, skills or tooling.** ETL expertise is scarce, vendor tools are costly, and staff turnover erodes institutional knowledge.",
+   "themes": [
+    "Resources",
+    "Skills",
+    "Sustainability"
+   ],
+   "solution": "**Open-source tools and community support.** All OHDSI tools are open source; certified SMEs, the EHDEN Academy, The Book of OHDSI, weekly workgroups and forums provide training and support.",
+   "tools": [
+    "github.com/OHDSI",
+    "HADES (CRAN)",
+    "Broadsea",
+    "Book of OHDSI",
+    "EHDEN Academy"
+   ],
+   "proof_label": "Support",
+   "proof": "64 certified SMEs in 22 countries trained via EHDEN Academy[^3]; OHDSI community of 4,800+ collaborators in 88 countries[^4]; free online courses & annual symposia."
+  },
+  {
+   "problem": "**Unproven data quality & reproducibility.** Hard to demonstrate that the data are fit for purpose; analyses are difficult to audit or repeat.",
+   "themes": [
+    "Data quality",
+    "Reproducibility",
+    "Credibility"
+   ],
+   "solution": "**Built-in characterization and quality checks.** Automated data-quality checks (~4,000 per CDM[^6]), standard characterization reports and versioned, openly published study packages support reproducible analyses.",
+   "tools": [
+    "DataQualityDashboard",
+    "Achilles",
+    "Ares",
+    "CohortDiagnostics",
+    "CdmInspection"
+   ],
+   "proof_label": "Quality",
+   "proof": "DataQualityDashboard is the entry criterion for EHDEN and DARWIN EU[^6]; every study package is open and versioned (OHDSI Studies GitHub); methods peer-reviewed at scale (LEGEND in Lancet[^7], PLP in JAMIA)."
+  }
+ ],
+ "use_cases": [
+  {
+   "title": "Network & regulatory studies",
+   "text": "Join multi-site safety, effectiveness and natural-history studies (EHDEN, DARWIN EU, IHI) by running shared packages locally.",
+   "tools": [
+    "Strategus",
+    "ATLAS",
+    "HADES: CohortMethod",
+    "SCCS",
+    "EvidenceSynthesis"
+   ]
+  },
+  {
+   "title": "Feasibility & cohort discovery",
+   "text": "Answer \"do we have patients like X?\" in hours: sponsor feasibility, trial recruitment, rare-disease case finding.",
+   "tools": [
+    "ATLAS",
+    "CohortDiagnostics",
+    "PhenotypeLibrary",
+    "Keeper",
+    "CDMConnector"
+   ]
+  },
+  {
+   "title": "Data quality & internal insight",
+   "text": "Characterize your data, refine local coding and support hospital/registry decisions with standard reports.",
+   "tools": [
+    "Achilles",
+    "DataQualityDashboard",
+    "Ares",
+    "OmopSketch"
+   ]
+  },
+  {
+   "title": "Patient-level prediction & AI readiness",
+   "text": "Build and externally validate risk models; OMOP is the on-ramp for ML/LLM and EHDS secondary use.",
+   "tools": [
+    "PatientLevelPrediction",
+    "DeepPLP",
+    "FeatureExtraction"
+   ]
+  }
+ ],
+ "value": [
+  {
+   "v": "90%+",
+   "fn": "8",
+   "k": "less time to evidence (up to)",
+   "src": "257-day surveyed avg. vs. days–60 days in network studies"
+  },
+  {
+   "v": "~100×",
+   "fn": "7",
+   "k": "larger cohorts than guideline trials",
+   "src": "LEGEND-HTN: 3.2M vs. 31K in RCTs"
+  },
+  {
+   "v": "22,000",
+   "fn": "7",
+   "k": "effect estimates from one study package",
+   "src": "LEGEND-HTN, 9 databases, 4.9M patients"
+  }
+ ],
+ "numbers": [
+  {
+   "v": "974M+",
+   "fn": "4",
+   "k": "patient records, 544 OMOP sources, 54 countries"
+  },
+  {
+   "v": "4,800+",
+   "fn": "4",
+   "k": "OHDSI collaborators in 88 countries"
+  },
+  {
+   "v": "~110",
+   "fn": "5",
+   "k": "DARWIN EU studies for EMA since 2022"
+  },
+  {
+   "v": "~40",
+   "fn": "5",
+   "k": "DARWIN EU data partners"
+  },
+  {
+   "v": "200+",
+   "fn": "2",
+   "k": "EHDEN-mapped sources; 100+ Foundation partners"
+  },
+  {
+   "v": "100%",
+   "fn": "6",
+   "k": "open source: tools, vocabularies & methods"
+  }
+ ],
+ "steps": [
+  "Run WhiteRabbit to scope the mapping",
+  "Join an OHDSI workgroup or regional chapter",
+  "Take the EHDEN Academy ETL course",
+  "Join a quick-win OHDSI study"
+ ],
+ "sources": [
+  {
+   "label": "EHDEN DP Call v3.1",
+   "url": null
+  },
+  {
+   "label": "ehden.eu",
+   "url": "https://www.ehden.eu/ehden-f-data-partners/"
+  },
+  {
+   "label": "EHDEN Y4 report",
+   "url": "https://www.ehden.eu/wp-content/uploads/2023/05/Year-4-partner-report_final.pdf"
+  },
+  {
+   "label": "ohdsi.org 2026",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2026/01/OHDSI-Ryan-2026-Kick-off-13jan2026.pdf"
+  },
+  {
+   "label": "EMA DARWIN EU",
+   "url": "https://www.ema.europa.eu/en/about-us/how-we-work/data-regulation-big-data-other-sources/real-world-evidence/data-analysis-real-world-interrogation-network-darwin-eu"
+  },
+  {
+   "label": "github.com/OHDSI",
+   "url": "https://github.com/OHDSI/DataQualityDashboard"
+  },
+  {
+   "label": "Lancet 2019 (LEGEND)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6924620"
+  },
+  {
+   "label": "OHDSI 2018 survey",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2018/10/OHDSI-LightningTalk2018-FeeneyKostka.pdf"
+  }
+ ],
+ "sources_as_of": "Oct 2026",
+ "version": "v2",
+ "date": "Oct 2026"
+}

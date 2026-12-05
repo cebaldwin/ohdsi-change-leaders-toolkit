@@ -1,0 +1,15 @@
+OHDSI Change Leaders Toolkit
+Copyright 2026 Chris Baldwin and contributors
+
+The toolkit grew out of the Change Leaders & Leadership tutorial at the OHDSI Global Symposium 2026,
+where the OHDSI Stakeholder Battle Cards were first presented. The first regional map and the Dutch
+cards were built with OHDSI NL, the Dutch OHDSI node, in 2026.
+
+Code: Apache License 2.0 (LICENSE). Content: Creative Commons Zero v1.0 Universal (LICENSE-CONTENT.md).
+
+Not covered by these licenses:
+- The OHDSI name and logo (battle-cards/skill/ohdsi-battle-cards/assets/ohdsi_logo.png) belong to
+  the OHDSI community; use them in line with OHDSI's own guidance.
+- Node logos in regional-map/regions/*/logo.svg (for example the OHDSI NL windmill) belong to their nodes.
+- Facts on the maps and cards come from the public and community sources listed with them; those
+  sources keep their own terms.

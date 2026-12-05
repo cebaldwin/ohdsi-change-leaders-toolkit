@@ -1,0 +1,250 @@
+{
+ "number": "08",
+ "title": "Dutch University Medical Centers",
+ "file_slug": "Dutch_University_Medical_Centers",
+ "constraints": "Netherlands; boards of the seven UMCs, with or without OMOP yet; balanced across research income, EHDS & Health-RI readiness and care quality; first step: join OHDSI NL and a first Dutch network study",
+ "who": "The boards of the seven Dutch university medical centers (UMCs), 80,000+ professionals in care, research and education.",
+ "role": "Board chair / member (decision, budget); vice-dean of research (sponsor, research income); CIO / CMIO (Epic or HiX, EHDS compliance).",
+ "why": "One OMOP copy of routine data serves EU networks, EHDS permits and the hospital's own quality questions; sharing the work nationally makes it cheaper.",
+ "pitch": "Every Dutch UMC is asked for the same three things: EHDS-ready data, partners for EU consortia and faster answers for clinicians. Map your Epic or HiX data once to OMOP, the open standard behind DARWIN EU, and one copy serves all three; data stays in the hospital, only results leave. Erasmus MC, Amsterdam UMC and UMC Utrecht already run OMOP projects together. Which of your datasets would you map first?",
+ "problem_subhead": "Challenges commonly reported by Dutch UMC boards",
+ "rows": [
+  {
+   "problem": "**Networks shortlist hospitals already on OMOP.** EU projects, DARWIN EU and sponsor studies pick partners with OMOP data; UMCs without it are not asked.",
+   "themes": [
+    "Research income",
+    "EU funding",
+    "Visibility"
+   ],
+   "solution": "**Map once, qualify for the networks.** An OMOP source is cataloged where sponsors and regulators look and can join multi-country studies and consortium bids.",
+   "tools": [
+    "EHDEN Portal",
+    "HMA-EMA catalogue",
+    "OHDSI Europe",
+    "Strategus"
+   ],
+   "proof_label": "Funding",
+   "proof": "INDICATE (EU ICU data space) runs on OMOP CDM 5.4 with Amsterdam UMC, Erasmus MC and UMC Utrecht[^6]; PIONEER harmonized 3.5M prostate-cancer patients on OMOP with Erasmus MC and Radboudumc (€13.5M)[^7]."
+  },
+  {
+   "problem": "**EHDS duties arrive in phases from 2027.** UMCs must serve data for secondary use under permits, while each request is still a separate extraction project.",
+   "themes": [
+    "EHDS",
+    "Health-RI",
+    "Compliance"
+   ],
+   "solution": "**One secondary-use copy, ready for permits.** Data stays in a secure environment, analyses run under permit and only aggregate results leave, in line with Health-RI's federated approach.",
+   "tools": [
+    "Broadsea",
+    "Strategus",
+    "DataQualityDashboard",
+    "secure processing environment"
+   ],
+   "proof_label": "Regulatory",
+   "proof": "UMCNL expects EHDS to apply in 2027, 2029 and 2031[^2]; Health-RI (€69M Groeifonds[^12]) was advised by its international board to build on an existing model, \"preferably OMOP\"[^3]."
+  },
+  {
+   "problem": "**Seven UMCs building the same pipelines.** Each maps its Epic or HiX data, Dutch drug codes and vocabularies on its own, paying for the same work seven times.",
+   "themes": [
+    "Duplication",
+    "Cost",
+    "Skills"
+   ],
+   "solution": "**Share the mapping work nationally.** Open ETLs per EHR and shared Dutch vocabulary mappings, reviewed and maintained together through the OHDSI NL node.",
+   "tools": [
+    "WhiteRabbit",
+    "Rabbit-in-a-Hat",
+    "Usagi",
+    "Athena vocabularies",
+    "OHDSI workgroups"
+   ],
+   "proof_label": "Community",
+   "proof": "OHDSI NL grew to 92 members and 8 data partners in 2025, with five meetings and an OMOP Cohort Day for Dutch cohorts[^4]; 10 Dutch organizations are EHDEN data partners[^8]."
+  },
+  {
+   "problem": "**Clinical teams can't get timely answers from their own data.** Pathway, outcome and variation questions wait in the data-warehouse queue; coding gaps go unseen.",
+   "themes": [
+    "Care quality",
+    "Operations",
+    "Data quality"
+   ],
+   "solution": "**Standard, repeatable insight for departments.** Treatment pathways, outcomes and variation characterized with standard tools, refreshed each quarter; automated checks surface coding gaps.",
+   "tools": [
+    "Achilles",
+    "Characterization",
+    "DataQualityDashboard",
+    "Ares"
+   ],
+   "proof_label": "Operations",
+   "proof": "FinOMOP: five Finnish university hospitals and THL run OMOP databases covering 3.2M people, 60% of Finland[^9]."
+  },
+  {
+   "problem": "**Cost, lock-in and scarce skills.** Proprietary platforms carry license fees; data engineers are scarce and their knowledge tied to one tool.",
+   "themes": [
+    "Cost",
+    "Lock-in",
+    "Talent"
+   ],
+   "solution": "**Open source, with expertise next door.** No platform license; Dutch peers, free training and certified SMEs support the one-time mapping.",
+   "tools": [
+    "github.com/OHDSI",
+    "HADES (CRAN)",
+    "EHDEN Academy",
+    "Book of OHDSI",
+    "SMEs"
+   ],
+   "proof_label": "Expertise",
+   "proof": "Erasmus MC coordinates DARWIN EU for EMA: ~40 data partners, ~250M patients, ~110 studies since 2022[^5]."
+  }
+ ],
+ "use_cases": [
+  {
+   "title": "EU consortia & DARWIN EU studies",
+   "text": "Feasibility counts in hours and participation in Horizon, IHI, Digital Europe and EMA studies.",
+   "tools": [
+    "ATLAS",
+    "CohortDiagnostics",
+    "Strategus"
+   ]
+  },
+  {
+   "title": "EHDS & Health-RI data requests",
+   "text": "Answer permit-based requests from a secure OMOP environment, with aggregate results only.",
+   "tools": [
+    "Broadsea",
+    "DataQualityDashboard",
+    "Strategus"
+   ]
+  },
+  {
+   "title": "Care pathways & outcome monitoring",
+   "text": "Actual treatment pathways, complications and readmissions by department, refreshed each quarter.",
+   "tools": [
+    "Characterization",
+    "Achilles",
+    "IncidencePrevalence"
+   ]
+  },
+  {
+   "title": "Cohort & registry reuse",
+   "text": "Research cohorts and registries mapped to the same model, so they can be studied with routine care data.",
+   "tools": [
+    "WhiteRabbit",
+    "Usagi",
+    "CohortMethod"
+   ]
+  }
+ ],
+ "value": [
+  {
+   "v": "90%+",
+   "fn": "11",
+   "k": "less time to evidence (up to)",
+   "src": "257-day surveyed avg. vs. days–60 days in network studies"
+  },
+  {
+   "v": "~100×",
+   "fn": "10",
+   "k": "larger cohorts than guideline trials",
+   "src": "LEGEND-HTN: 3.2M vs. 31K in RCTs"
+  },
+  {
+   "v": "22,000",
+   "fn": "10",
+   "k": "effect estimates from one study package",
+   "src": "LEGEND-HTN, 9 databases, 4.9M patients"
+  }
+ ],
+ "numbers": [
+  {
+   "v": "80,000+",
+   "fn": "1",
+   "k": "professionals in the seven Dutch UMCs"
+  },
+  {
+   "v": "92",
+   "fn": "4",
+   "k": "OHDSI NL members in 2025 (8 data partners)"
+  },
+  {
+   "v": "€69M",
+   "fn": "12",
+   "k": "Groeifonds funding for Health-RI"
+  },
+  {
+   "v": "3.5M",
+   "fn": "7",
+   "k": "patients on OMOP in PIONEER (prostate cancer)"
+  },
+  {
+   "v": "2029",
+   "fn": "2",
+   "k": "main EHDS secondary-use phase (2027–2031)"
+  },
+  {
+   "v": "10",
+   "fn": "8",
+   "k": "Dutch EHDEN data partners"
+  }
+ ],
+ "steps": [
+  "Name a board sponsor & a data lead",
+  "Join the OHDSI NL node",
+  "Map a first dataset with a peer UMC",
+  "Join a first Dutch network study"
+ ],
+ "sources": [
+  {
+   "label": "UMCNL",
+   "url": "https://www.umcnl.nl/over-de-umcs/"
+  },
+  {
+   "label": "UMCNL EHDS",
+   "url": "https://www.umcnl.nl/projecten/european-health-data-space-ehds/"
+  },
+  {
+   "label": "Health-RI IAB 2025",
+   "url": "https://www.health-ri.nl/sites/healthri/files/2025-09/Health-RI%20International%20Advisory%20Board%20Report%20June%202025.pdf"
+  },
+  {
+   "label": "OHDSI NL 2025",
+   "url": "https://www.ohdsi-europe.org/assets/shared/OHDSI%20Europe%20NN%20overview%202025.pdf"
+  },
+  {
+   "label": "EMA DARWIN EU",
+   "url": "https://www.ema.europa.eu/en/about-us/how-we-work/data-regulation-big-data-other-sources/real-world-evidence/data-analysis-real-world-interrogation-network-darwin-eu"
+  },
+  {
+   "label": "INDICATE",
+   "url": "https://indicate-europe.eu/our-partners/"
+  },
+  {
+   "label": "PIONEER",
+   "url": "https://www.ihi.europa.eu/projects-results/project-factsheets/pioneer"
+  },
+  {
+   "label": "EHDEN partners",
+   "url": "https://ehden.eu/datapartners/"
+  },
+  {
+   "label": "FinOMOP",
+   "url": "https://www.ehden.eu/blog-finomop-consortium-a-national-data-resource-for-improved-research-and-health-care-management-across-finland/"
+  },
+  {
+   "label": "Lancet 2019",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6924620"
+  },
+  {
+   "label": "OHDSI 2018",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2018/10/OHDSI-LightningTalk2018-FeeneyKostka.pdf"
+  },
+  {
+   "label": "Groeifonds 2023",
+   "url": "https://www.rijksoverheid.nl/actueel/nieuws/2023/02/24/kabinet-trekt-definitief-397-miljoen-euro-uit-voor-vijf-nationaal-groeifondsprojecten"
+  }
+ ],
+ "sources_as_of": "Dec 2026",
+ "version": "v1",
+ "date": "Dec 2026",
+ "model": "Claude Opus 5.5 (claude-opus-5-5)"
+}

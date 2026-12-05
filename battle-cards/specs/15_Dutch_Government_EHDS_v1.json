@@ -1,0 +1,247 @@
+{
+ "number": "15",
+ "title": "Dutch Government & EHDS Bodies",
+ "file_slug": "Dutch_Government_EHDS",
+ "constraints": "Netherlands; VWS, the Gezondheidsdata-autoriteit (future HDAB), Zorginstituut, RIVM, NZa; AP and IGJ as stakeholders; lead: EHDS readiness; first step: name OMOP in the Dutch EHDS plans",
+ "who": "Dutch public bodies shaping EHDS secondary use: VWS, the Gezondheidsdata-autoriteit (GDA, the future Dutch HDAB), Zorginstituut, RIVM and NZa.",
+ "role": "EHDS programme lead or GDA kwartiermaker (design, requirements); policy advisor (data availability); architect (catalog, secure processing).",
+ "why": "Naming OMOP as the analysis layer, next to FHIR and openEHR, lets the GDA answer EHDS requests from ready, documented, comparable data.",
+ "pitch": "From March 2029 the GDA must answer requests for secondary use, yet the Dutch EHDS plans name no analysis standard. Without one, each request risks a new one-off extract. OMOP, the model behind DARWIN EU and used by national bodies in France, Finland and Denmark, brings standard tables, quality reports and study code that runs unchanged in any secure environment. Will you name it next to FHIR and openEHR?",
+ "problem_subhead": "Challenges commonly reported by Dutch policy and EHDS bodies",
+ "rows": [
+  {
+   "problem": "**The Dutch EHDS plans name no analysis standard.** Format left open.",
+   "themes": [
+    "EHDS",
+    "Standards",
+    "Policy"
+   ],
+   "solution": "**Name OMOP as the analysis layer.** Next to FHIR and openEHR; no care system changes.",
+   "tools": [
+    "CommonDataModel",
+    "Athena vocabularies",
+    "OHDSI Europe"
+   ],
+   "proof_label": "Signals",
+   "proof": "The Kamerbrief names no FHIR, openEHR or OMOP[^1]; Health-RI sees the sector converging on openEHR, OMOP and FHIR[^3]; Nictiz's EHDS day named OMOP or FHIR[^4]."
+  },
+  {
+   "problem": "**The GDA must answer data requests by 2029.** Each needs a new extract.",
+   "themes": [
+    "Deadline",
+    "Capacity",
+    "Cost"
+   ],
+   "solution": "**Reusable study code in the secure environment.** The same OMOP study package runs on every dataset; only aggregates leave.",
+   "tools": [
+    "secure processing environment",
+    "Strategus",
+    "ATLAS"
+   ],
+   "proof_label": "Practice",
+   "proof": "A kwartiermaker started on 1 Jun 2026; first tasks by Mar 2029[^2]. In the HealthData@EU pilot, a common data model sped up EMA's study[^7]."
+  },
+  {
+   "problem": "**Catalogs and quality labels must be filled.** EHDS requires dataset descriptions (Art. 77) and a quality and utility label (Art. 78).",
+   "themes": [
+    "Catalog",
+    "Quality",
+    "Metadata"
+   ],
+   "solution": "**Standard profiles and quality checks.** Achilles and DataQualityDashboard describe each OMOP dataset the same way, ready for HealthDCAT-AP.",
+   "tools": [
+    "Achilles",
+    "DataQualityDashboard",
+    "EHDEN Portal"
+   ],
+   "proof_label": "Rules",
+   "proof": "HealthDCAT-AP metadata applies from 26 Mar 2029[^6]; Health-RI's data station spec asks for a HealthDCAT-AP catalog[^3]."
+  },
+  {
+   "problem": "**Dutch results must combine with other countries.** Studies go EU-wide.",
+   "themes": [
+    "Cross-border",
+    "Comparability",
+    "EU"
+   ],
+   "solution": "**Use the model other national bodies use.** One package runs in FR, FI, DK and NL.",
+   "tools": [
+    "Network studies",
+    "DARWIN EU protocols",
+    "HMA-EMA catalogue"
+   ],
+   "proof_label": "EU peers",
+   "proof": "France's Health Data Hub converted national claims data to OMOP[^13]; THL, Danish registries, Läkemedelsverket and AEMPS are DARWIN EU partners[^9]."
+  },
+  {
+   "problem": "**Policy questions need comparable evidence.** Expensive medicines, appropriate care and surveillance draw on many sources.",
+   "themes": [
+    "Evidence",
+    "Policy",
+    "Public health"
+   ],
+   "solution": "**Federated studies for policy and surveillance.** Zorginstituut and RIVM questions run as one study across data holders.",
+   "tools": [
+    "DrugUtilisation",
+    "IncidencePrevalence",
+    "Characterization"
+   ],
+   "proof_label": "Dutch use",
+   "proof": "Zorginstituut's maturity model names data exchange on \"ZIB en OMOP\"[^10]; RIVM's HAI NL surveillance builds its mapping into OMOP[^11]."
+  }
+ ],
+ "use_cases": [
+  {
+   "title": "Answer a data request",
+   "text": "Check feasibility and run an approved study inside the secure environment, on several datasets at once.",
+   "tools": [
+    "ATLAS",
+    "Strategus",
+    "feasibility counts"
+   ]
+  },
+  {
+   "title": "Catalog and quality label",
+   "text": "Standard profiles and quality reports describe each dataset for the national and EU catalogs.",
+   "tools": [
+    "Achilles",
+    "DataQualityDashboard",
+    "Ares"
+   ]
+  },
+  {
+   "title": "Expensive medicines",
+   "text": "How new expensive drugs are used in practice, for Zorginstituut's reimbursement questions.",
+   "tools": [
+    "DrugUtilisation",
+    "Characterization",
+    "CohortMethod"
+   ]
+  },
+  {
+   "title": "Public health surveillance",
+   "text": "Infection or disease rates by region and year, run in the same way at every data holder.",
+   "tools": [
+    "IncidencePrevalence",
+    "OmopSketch",
+    "Network studies"
+   ]
+  }
+ ],
+ "value": [
+  {
+   "v": "~250M",
+   "fn": "8",
+   "k": "patients in DARWIN EU, all in OMOP",
+   "src": "EMA, DARWIN EU page (2026)"
+  },
+  {
+   "v": "~110",
+   "fn": "8",
+   "k": "DARWIN EU studies delivered since 2022",
+   "src": "EMA, DARWIN EU page (2026)"
+  },
+  {
+   "v": "7",
+   "fn": "9",
+   "k": "national public bodies among DARWIN EU's partners",
+   "src": "EMA data partner list, Jun 2026"
+  }
+ ],
+ "numbers": [
+  {
+   "v": "2027",
+   "fn": "5",
+   "k": "HDABs notified to the Commission (26 Mar)"
+  },
+  {
+   "v": "2029",
+   "fn": "5",
+   "k": "EHDS secondary use applies (26 Mar)"
+  },
+  {
+   "v": "0",
+   "fn": "1",
+   "k": "data standards named in the May 2026 Kamerbrief"
+  },
+  {
+   "v": "40",
+   "fn": "9",
+   "k": "DARWIN EU data partners, 18 countries + US"
+  },
+  {
+   "v": "2",
+   "fn": "9",
+   "k": "Dutch DARWIN EU partners (IPCI, IKNL)"
+  },
+  {
+   "v": "10",
+   "fn": "12",
+   "k": "Dutch EHDEN data partners"
+  }
+ ],
+ "steps": [
+  "Name OMOP in the Dutch EHDS plans",
+  "Meet OHDSI NL and Dutch data holders",
+  "Pilot catalog entries from OMOP reports",
+  "Run one policy question as a federated study"
+ ],
+ "sources": [
+  {
+   "label": "Kamerbrief 2026",
+   "url": "https://www.tweedekamer.nl/kamerstukken/brieven_regering/detail?id=2026Z10128&did=2026D22763"
+  },
+  {
+   "label": "GDA 2026",
+   "url": "https://www.datavoorgezondheid.nl/actueel/nieuws/2026/05/28/introductie-gezondheidsdata-autoriteit-markeert-nieuwe-fase-in-digitale-zorgtransformatie"
+  },
+  {
+   "label": "Health-RI",
+   "url": "https://health-ri.github.io/data-station-specification/en/informatie/syntactisch"
+  },
+  {
+   "label": "Nictiz 2026",
+   "url": "https://www.nictiz.nl/document/algemeen-verslag-ehds-dag-17-juni-2026pdf"
+  },
+  {
+   "label": "EHDS",
+   "url": "https://eur-lex.europa.eu/eli/reg/2025/327/oj"
+  },
+  {
+   "label": "HealthDCAT-AP",
+   "url": "https://eur-lex.europa.eu/eli/reg_impl/2026/2098/oj"
+  },
+  {
+   "label": "EMA 2023",
+   "url": "https://ema.europa.eu/en/documents/presentation/presentation-session-2-enabling-use-and-establishing-value-real-world-evidence-ehds2-pilot-first-insights-d-umuhire-ema_en.pdf"
+  },
+  {
+   "label": "DARWIN EU",
+   "url": "https://www.ema.europa.eu/en/about-us/how-we-work/data-regulation-big-data-other-sources/real-world-evidence/data-analysis-real-world-interrogation-network-darwin-eu"
+  },
+  {
+   "label": "EMA list",
+   "url": "https://www.ema.europa.eu/system/files/documents/other/data-partners-onboarded-darwin-eu-en.pdf"
+  },
+  {
+   "label": "ZIN 2023",
+   "url": "https://www.zorginstituutnederland.nl/binaries/zinl/documenten/publicatie/2023/04/17/visie-databeschikbaarheid-en-maturity-model/Visie+databeschikbaarheid+en+Maturity+Model+-+ROR+DGM.pdf"
+  },
+  {
+   "label": "RIVM",
+   "url": "https://www.rivm.nl/infectieziektebestrijding/surveillance/federatieve-geautomatiseerde-surveillance"
+  },
+  {
+   "label": "EHDEN",
+   "url": "https://ehden.eu/datapartners/"
+  },
+  {
+   "label": "HDH",
+   "url": "https://www.health-data-hub.fr/sites/default/files/2025-03/omop-cdm.pdf"
+  }
+ ],
+ "sources_as_of": "Dec 2026",
+ "version": "v1",
+ "date": "Dec 2026",
+ "model": "Claude Opus 5.5 (claude-opus-5-5)"
+}

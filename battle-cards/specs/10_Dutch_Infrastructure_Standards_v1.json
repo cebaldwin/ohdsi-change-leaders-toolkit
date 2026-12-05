@@ -1,0 +1,248 @@
+{
+ "number": "10",
+ "title": "Dutch Health Infrastructure & Standards",
+ "file_slug": "Dutch_Infrastructure_Standards",
+ "constraints": "Netherlands; national infrastructure & standards bodies; lead: EHDS interoperability, OMOP as analysis layer beside zib, FHIR, SNOMED; first step: joint zib/FHIR-to-OMOP mapping pilot with OHDSI NL",
+ "who": "Dutch national health-data infrastructure and standards bodies: Health-RI, Nictiz, CBS, ZorgTTP, BBMRI-NL, DTL, CIBG and CumuluZ.",
+ "role": "Director / programme lead (strategy, funding); standards architect (zib, FHIR, SNOMED); data-access / SPE lead (permits, secure processing).",
+ "why": "OMOP adds the shared analysis layer the EHDS leaves open, so Dutch care standards feed permits and EU studies without competing with them.",
+ "pitch": "The EHDS sets the rules for secondary use but not the analysis format, so every permit risks becoming a new extraction. Your zibs, FHIR and SNOMED already carry Dutch care data. Map them once to OMOP, the model behind DARWIN EU, and the same study code runs in any secure environment or federated node, with only results leaving. Care standards stay as they are. Which zib would you map first?",
+ "problem_subhead": "Challenges commonly reported by national infrastructure and standards bodies",
+ "rows": [
+  {
+   "problem": "**The EHDS sets the rules, not the analysis format.** It is technology-neutral; Dutch data could end up in models EU studies can't run on.",
+   "themes": [
+    "EHDS",
+    "Interoperability",
+    "Cross-border"
+   ],
+   "solution": "**OMOP as the shared analysis layer.** One model and vocabulary for secondary use, as in DARWIN EU and OHDSI's European nodes, so Dutch permits feed multi-country studies.",
+   "tools": [
+    "OHDSI Europe",
+    "Athena vocabularies",
+    "Strategus",
+    "HMA-EMA catalogue"
+   ],
+   "proof_label": "EU practice",
+   "proof": "OHDSI Europe: the EHDS sets no technical standard, so national models may not fit together[^10]; DARWIN EU maps ~40 partners, ~250M patients to OMOP, coordinated from Erasmus MC[^9]."
+  },
+  {
+   "problem": "**Care standards and research models look like rivals.** zibs, FHIR and SNOMED serve care; a research model can look like a competing standard.",
+   "themes": [
+    "Standards",
+    "Governance",
+    "Positioning"
+   ],
+   "solution": "**Complement, don't compete.** zib and FHIR stay the exchange standard; one published FHIR-to-OMOP mapping gives an analysis-ready copy, with SNOMED as standard concepts.",
+   "tools": [
+    "CommonDataModel",
+    "Athena vocabularies",
+    "Usagi",
+    "Perseus"
+   ],
+   "proof_label": "Standards",
+   "proof": "HL7's FHIR-to-OMOP Implementation Guide (v1.0.0, OMOP CDM 5.4) sets consensus mappings[^3]; Nictiz designs zibs 2.0 for primary and secondary use[^2]."
+  },
+  {
+   "problem": "**Every data holder maps zibs on its own.** No shared mapping to an analysis model, so hospitals and registries repeat the same work.",
+   "themes": [
+    "Duplication",
+    "Cost",
+    "Quality"
+   ],
+   "solution": "**One national zib-to-OMOP mapping, kept open.** Mapped once with OHDSI NL, tested on real exports, then published and reused by every data holder.",
+   "tools": [
+    "WhiteRabbit",
+    "Rabbit-in-a-Hat",
+    "Usagi",
+    "OHDSI workgroups"
+   ],
+   "proof_label": "Scale",
+   "proof": "The zibs 2024 publication holds 123 building blocks[^1]; OHDSI NL (92 members, 8 data partners) keeps an inventory of mappings by Dutch data holders[^7]."
+  },
+  {
+   "problem": "**Each permit becomes a bespoke extract.** Secure environments get one-off datasets whose quality is judged by hand.",
+   "themes": [
+    "SPE",
+    "Data quality",
+    "Permits"
+   ],
+   "solution": "**Standard data, checks and federated runs.** OMOP data passes automated quality checks and runs packaged studies in an SPE or federated node; only aggregates leave.",
+   "tools": [
+    "secure processing environment",
+    "DataQualityDashboard",
+    "Strategus",
+    "Broadsea"
+   ],
+   "proof_label": "Access",
+   "proof": "Health-RI (€69M Groeifonds[^6]) was advised by its international board to consider a national SPE and, for oncology, an existing model, \"preferably OMOP\"[^5]."
+  },
+  {
+   "problem": "**A new access body by 2029, with little time.** Permits, secure processing and data holders must work as one chain by then.",
+   "themes": [
+    "Deadline",
+    "Capacity",
+    "Skills"
+   ],
+   "solution": "**Build on open tools and Dutch expertise.** No license fees; OHDSI NL, EHDEN-certified SMEs and free training shorten the path.",
+   "tools": [
+    "github.com/OHDSI",
+    "HADES (CRAN)",
+    "EHDEN Academy",
+    "certified SMEs"
+   ],
+   "proof_label": "Readiness",
+   "proof": "VWS puts HDAB and ADG tasks in one new body, the GDA, ready on 26 Mar 2029[^4]; 10 Dutch organizations are already EHDEN data partners[^8]."
+  }
+ ],
+ "use_cases": [
+  {
+   "title": "zib/FHIR-to-OMOP mapping pilot",
+   "text": "Map a first set of zibs via FHIR to OMOP, test on real exports and publish the mapping openly.",
+   "tools": [
+    "WhiteRabbit",
+    "Rabbit-in-a-Hat",
+    "Usagi"
+   ]
+  },
+  {
+   "title": "Permit-ready data in secure environments",
+   "text": "Quality-checked OMOP data for SPEs, with standard metadata for the national catalog.",
+   "tools": [
+    "Broadsea",
+    "DataQualityDashboard",
+    "Achilles"
+   ]
+  },
+  {
+   "title": "Federated studies across Dutch holders",
+   "text": "One study package runs at each data holder; only aggregate results return.",
+   "tools": [
+    "Strategus",
+    "CohortDiagnostics",
+    "ATLAS"
+   ]
+  },
+  {
+   "title": "Cross-border EHDS requests",
+   "text": "Dutch data joins multi-country studies, as in DARWIN EU, without re-mapping.",
+   "tools": [
+    "OHDSI Europe",
+    "Strategus",
+    "HMA-EMA catalogue"
+   ]
+  }
+ ],
+ "value": [
+  {
+   "v": "22,000",
+   "fn": "11",
+   "k": "effect estimates from one study package",
+   "src": "LEGEND-HTN, 9 databases, 4.9M patients"
+  },
+  {
+   "v": "~250M",
+   "fn": "9",
+   "k": "patients analyzed in one model (DARWIN EU)",
+   "src": "~40 data partners, ~110 studies since 2022"
+  },
+  {
+   "v": "18",
+   "fn": "10",
+   "k": "OHDSI national nodes in Europe",
+   "src": "OHDSI Europe, EHDS community call, Mar 2026"
+  }
+ ],
+ "numbers": [
+  {
+   "v": "123",
+   "fn": "1",
+   "k": "zib building blocks in the 2024 publication"
+  },
+  {
+   "v": "€69M",
+   "fn": "6",
+   "k": "Groeifonds funding for Health-RI"
+  },
+  {
+   "v": "2029",
+   "fn": "4",
+   "k": "Dutch access body (GDA) ready, 26 March"
+  },
+  {
+   "v": "92",
+   "fn": "7",
+   "k": "OHDSI NL members in 2025 (8 data partners)"
+  },
+  {
+   "v": "10",
+   "fn": "8",
+   "k": "Dutch EHDEN data partners"
+  },
+  {
+   "v": "50",
+   "fn": "12",
+   "k": "plugathon participants from 23 vendors (2025)"
+  }
+ ],
+ "steps": [
+  "Name a lead for the zib-to-OMOP question",
+  "Meet OHDSI NL and its Dutch mappers",
+  "Run a joint zib/FHIR-to-OMOP mapping pilot",
+  "Test and publish it at a Nictiz plugathon"
+ ],
+ "sources": [
+  {
+   "label": "zibs 2024",
+   "url": "https://www.zibs.nl/images/archive/e/ec/20250528085605%21Publicatieversie_2024_-_Zorginformatiebouwstenen.pdf"
+  },
+  {
+   "label": "Nictiz 2024",
+   "url": "https://nationalebibliotheek.nictiz.nl/assets/uploads/2024/10/Architectuur-advies-zib-transitie_verder-met-zibs-de-toekomst-van-zibs-in-databeschikbaarheid_versie-1.0-ter-consultatie_okt-2024.pdf"
+  },
+  {
+   "label": "HL7 FHIR-OMOP",
+   "url": "https://hl7.org/fhir/uv/omop/INFORMATIVE1/en/"
+  },
+  {
+   "label": "EHDS NL 2026",
+   "url": "https://www.eerstekamer.nl/brief_in/20260518/stand_van_zaken_implementatie/f=/vmxndtqbuiy3.pdf"
+  },
+  {
+   "label": "Health-RI IAB",
+   "url": "https://www.health-ri.nl/sites/healthri/files/2025-09/Health-RI%20International%20Advisory%20Board%20Report%20June%202025.pdf"
+  },
+  {
+   "label": "Groeifonds",
+   "url": "https://www.rijksoverheid.nl/actueel/nieuws/2023/02/24/kabinet-trekt-definitief-397-miljoen-euro-uit-voor-vijf-nationaal-groeifondsprojecten"
+  },
+  {
+   "label": "OHDSI NL 2025",
+   "url": "https://www.ohdsi-europe.org/assets/shared/OHDSI%20Europe%20NN%20overview%202025.pdf"
+  },
+  {
+   "label": "EHDEN",
+   "url": "https://ehden.eu/datapartners/"
+  },
+  {
+   "label": "EMA DARWIN EU",
+   "url": "https://www.ema.europa.eu/en/about-us/how-we-work/data-regulation-big-data-other-sources/real-world-evidence/data-analysis-real-world-interrogation-network-darwin-eu"
+  },
+  {
+   "label": "OHDSI EU EHDS",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2026/03/EHDS_OMOP_Rijnbeek_v1.pdf"
+  },
+  {
+   "label": "Lancet 2019",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6924620"
+  },
+  {
+   "label": "Plugathon",
+   "url": "https://www.nictiz.nl/document/plugathon-als-snelkookpan-ict-health-nr2-2026-93pdf"
+  }
+ ],
+ "sources_as_of": "Dec 2026",
+ "version": "v1",
+ "date": "Dec 2026",
+ "model": "Claude Opus 5.5 (claude-opus-5-5)"
+}

@@ -1,0 +1,249 @@
+{
+ "number": "14",
+ "title": "Dutch Primary Care Data Holders",
+ "file_slug": "Dutch_Primary_Care",
+ "constraints": "Netherlands; GP data holders (Nivel, PHARMO, STIZON, academic GP networks), with LHV and NHG as stakeholders; balanced: European studies, shared mappings, EHDS; first step: a pilot with one holder",
+ "who": "Holders of Dutch GP data: Nivel, PHARMO, STIZON and the academic GP networks (ELAN, JHN, AHON, ANHA, FaMe-Net). IPCI is already in OMOP.",
+ "role": "Data or research director (data strategy, access); data engineer (data model, ICPC coding); GP steering committee chair (governance, approvals).",
+ "why": "One shared OMOP route lets Dutch GP data join European studies, without each holder mapping ICPC alone and with governance staying with the GPs.",
+ "pitch": "Dutch GP data is spread over many holders, each with its own data model, so it rarely shows up in European studies. Only IPCI is in OMOP, and it already feeds about 50 DARWIN EU studies. With a shared ICPC-1 mapping and support from OHDSI NL, your data can join those studies too: the analysis runs at your site and the GPs keep control. Which dataset would you pilot first?",
+ "problem_subhead": "Challenges commonly reported by holders of Dutch GP data",
+ "rows": [
+  {
+   "problem": "**Every holder uses its own data model.** Each holder structures GP records its own way, so cross-holder studies begin with harmonization.",
+   "themes": [
+    "Fragmentation",
+    "Rework",
+    "Cost"
+   ],
+   "solution": "**One common model for Dutch GP data.** Convert to the OMOP CDM once; the same study code then runs unchanged on every holder's data.",
+   "tools": [
+    "CommonDataModel",
+    "WhiteRabbit",
+    "Rabbit-in-a-Hat",
+    "DataQualityDashboard"
+   ],
+   "proof_label": "Precedent",
+   "proof": "IPCI, Erasmus MC's GP database, has been in OMOP since 2019[^1]; Catalonia's GP database SIDIAP gave an OMOP cohort of 5.9M people[^2]."
+  },
+  {
+   "problem": "**ICPC-1 is not in the OHDSI vocabularies.** Dutch GP diagnoses use ICPC-1, so each conversion needs its own one-to-many mapping to SNOMED.",
+   "themes": [
+    "Vocabulary",
+    "Duplication",
+    "Quality"
+   ],
+   "solution": "**One shared ICPC-1 to SNOMED mapping.** OHDSI NL's mapping, reviewed and reused by every holder; Usagi handles local codes and NHG tables.",
+   "tools": [
+    "Usagi",
+    "Athena vocabularies",
+    "vocabulary workgroup",
+    "OHDSI GitHub"
+   ],
+   "proof_label": "Gap",
+   "proof": "OHDSI's vocabulary build has no ICPC vocabulary[^3]; OHDSI NL made mapping support a 2026 goal[^4]. IPCI keeps ICPC-1 source codes beside the standard concepts[^1]."
+  },
+  {
+   "problem": "**GP data stays under GP control.** Practices and steering committees approve each use, so records cannot go to a central database.",
+   "themes": [
+    "Governance",
+    "Privacy",
+    "Trust"
+   ],
+   "solution": "**Federated analysis: the code travels, the data stays.** Each holder runs the same study package locally and shares only aggregate results.",
+   "tools": [
+    "Strategus",
+    "HADES (CRAN)",
+    "CohortDiagnostics"
+   ],
+   "proof_label": "Governance",
+   "proof": "LHV, InEen and NHG hold that GP data are available for research under conditions, without extra burden on GPs[^5]; IPCI's GPs can withdraw their data per study[^1]."
+  },
+  {
+   "problem": "**Dutch GP data is missing from European studies.** IPCI is the only Dutch GP source in DARWIN EU; the other holders are not data partners.",
+   "themes": [
+    "Visibility",
+    "Impact",
+    "Funding"
+   ],
+   "solution": "**Join DARWIN EU and OHDSI network studies.** A source in OMOP that passes the quality checks can apply when DARWIN EU onboards new partners.",
+   "tools": [
+    "DataQualityDashboard",
+    "HMA-EMA catalogue",
+    "Network studies"
+   ],
+   "proof_label": "Demand",
+   "proof": "IPCI's catalog entry lists about 50 DARWIN EU studies[^7]; EMA and the DARWIN EU Coordination Centre plan to communicate on new onboarding in 2027[^6]."
+  },
+  {
+   "problem": "**EHDS opens GP records for secondary use.** From 2029, data holders must supply EHR data for approved requests in a documented, usable form.",
+   "themes": [
+    "EHDS",
+    "Deadlines",
+    "Readiness"
+   ],
+   "solution": "**An OMOP copy as a ready, documented analysis dataset.** Standard tables, a catalog entry and quality reports answer requests from data already prepared.",
+   "tools": [
+    "Achilles",
+    "DataQualityDashboard",
+    "HMA-EMA catalogue"
+   ],
+   "proof_label": "Regulatory",
+   "proof": "EHDS secondary-use duties apply from 26 Mar 2029[^8]; PHARMO, with GP data for 3.2M residents, is converting its network to OMOP v5.4[^9]."
+  }
+ ],
+ "use_cases": [
+  {
+   "title": "Medicine use and safety",
+   "text": "Who starts a drug in primary care and what follows, run next to IPCI and other European GP databases.",
+   "tools": [
+    "DrugUtilisation",
+    "CohortMethod",
+    "SCCS"
+   ]
+  },
+  {
+   "title": "Incidence and prevalence",
+   "text": "How common a condition is by age, sex and year, with the same standard analysis at every holder.",
+   "tools": [
+    "IncidencePrevalence",
+    "Characterization",
+    "OmopSketch"
+   ]
+  },
+  {
+   "title": "GP to hospital pathways",
+   "text": "What happens after a referral, where GP data is linked to hospital data (as at PHARMO).",
+   "tools": [
+    "Characterization",
+    "treatment pathways",
+    "ATLAS"
+   ]
+  },
+  {
+   "title": "Chronic care across practices",
+   "text": "Shared cohorts for diabetes, COPD or heart failure, compared across practices and regions.",
+   "tools": [
+    "ATLAS",
+    "CohortDiagnostics",
+    "PhenotypeLibrary"
+   ]
+  }
+ ],
+ "value": [
+  {
+   "v": "~50",
+   "fn": "7",
+   "k": "DARWIN EU studies using IPCI's OMOP data",
+   "src": "HMA-EMA catalogue, IPCI entry (May 2026)"
+  },
+  {
+   "v": "5.9M",
+   "fn": "2",
+   "k": "people in an OMOP cohort from SIDIAP",
+   "src": "Catalonia's primary care database, 2023"
+  },
+  {
+   "v": "22,000",
+   "fn": "12",
+   "k": "effect estimates from one study package",
+   "src": "LEGEND-HTN: 9 databases, 4.9M patients"
+  }
+ ],
+ "numbers": [
+  {
+   "v": "3.2M",
+   "fn": "9",
+   "k": "residents in PHARMO's GP data (~20% of NL)"
+  },
+  {
+   "v": "1.76M",
+   "fn": "10",
+   "k": "persons in Nivel's GP data, 394 practices (2025)"
+  },
+  {
+   "v": "680K",
+   "fn": "11",
+   "k": "patients in AHON (UMCG), 101 practices"
+  },
+  {
+   "v": "0",
+   "fn": "3",
+   "k": "ICPC vocabularies in OHDSI's vocabulary build"
+  },
+  {
+   "v": "2029",
+   "fn": "8",
+   "k": "EHDS secondary use applies (26 Mar 2029)"
+  },
+  {
+   "v": "100%",
+   "fn": "13",
+   "k": "open-source OHDSI tools, no license fees"
+  }
+ ],
+ "steps": [
+  "Join OHDSI NL and its mapping work",
+  "Pick one dataset and scan it",
+  "Map a sample with the shared ICPC-1 map",
+  "Run quality checks and a first study"
+ ],
+ "sources": [
+  {
+   "label": "IJE 2022",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9749682"
+  },
+  {
+   "label": "SIDIAP",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10505380"
+  },
+  {
+   "label": "OHDSI vocab",
+   "url": "https://github.com/OHDSI/Vocabulary-v5.0"
+  },
+  {
+   "label": "OHDSI NL",
+   "url": "https://www.ohdsi-europe.org/assets/shared/OHDSI%20Europe%20NN%20overview%202025.pdf"
+  },
+  {
+   "label": "LHV 2024",
+   "url": "https://lhv.nl/wp-content/uploads/2024/10/LHV-Uitgangspunten-Digitalisering-huisartsenzorg.pdf"
+  },
+  {
+   "label": "DARWIN EU",
+   "url": "https://www.darwin-eu.org/index.php/data/how-to-join-the-network"
+  },
+  {
+   "label": "IPCI catalog",
+   "url": "https://catalogues.ema.europa.eu/node/994"
+  },
+  {
+   "label": "EHDS",
+   "url": "https://biotalk.twobirds.com/post/102k70n/health-data-holders-obligations-under-the-ehds-what-when-and-how-will-we-know"
+  },
+  {
+   "label": "PHARMO",
+   "url": "https://catalogues.ema.europa.eu/node/997"
+  },
+  {
+   "label": "Nivel 2025",
+   "url": "https://www.nivel.nl/sites/default/files/bestanden/13477.pdf"
+  },
+  {
+   "label": "AHON",
+   "url": "https://www.umcg.nl/-/ahon/database/information-for-researchers"
+  },
+  {
+   "label": "Lancet",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6924620"
+  },
+  {
+   "label": "GitHub",
+   "url": "https://github.com/OHDSI"
+  }
+ ],
+ "sources_as_of": "Dec 2026",
+ "version": "v1",
+ "date": "Dec 2026",
+ "model": "Claude Opus 5.5 (claude-opus-5-5)"
+}

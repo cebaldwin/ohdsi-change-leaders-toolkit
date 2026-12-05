@@ -1,0 +1,111 @@
+{
+ "number": "12",
+ "title": "Dutch Teaching Hospitals",
+ "file_slug": "Dutch_Teaching_Hospitals",
+ "constraints": "Netherlands; boards of STZ and general hospitals, hospital groups (Santeon, regional), STZ and NVZ; balanced: outcomes, research, EHDS, done together; first step: join a regional or group collaboration",
+ "who": "Boards of the 27 top-clinical teaching (STZ) hospitals and other general hospitals, their groups and regional partnerships, and the sector bodies STZ and NVZ.",
+ "role": "Board member (decision, budget); medical manager / head of quality (outcomes, indicators); CIO, CMIO or head of data & research (EHR, EHDS).",
+ "why": "Mapped once to OMOP and shared with peers, routine data compares outcomes, opens research and meets EHDS duties, at a cost no hospital carries alone.",
+ "pitch": "Your hospital is asked to compare outcomes, join more research and be EHDS-ready, without a university's data team. Map your routine data to OMOP, the open standard behind DARWIN EU, together with the hospitals in your region or group: one shared mapping, one outcome definition that runs in every hospital, and data that never leaves your walls. Hospitals around Rotterdam are already building a shared research data space. Which condition would you compare first?",
+ "problem_subhead": "Challenges commonly reported by Dutch teaching hospital boards",
+ "rows": [
+  {
+   "problem": "**Comparing outcomes takes manual work.** Hospital groups compare results with each other, but each indicator means separate registration and data handling in every hospital.",
+   "themes": ["Care quality", "Variation", "Registration burden"],
+   "solution": "**Define an outcome once, run it everywhere.** The same cohort and outcome definitions run unchanged on each hospital's OMOP data and can be refreshed every quarter.",
+   "tools": ["Characterization", "CohortDiagnostics", "PhenotypeLibrary", "Achilles"],
+   "proof_label": "Precedent",
+   "proof": "Santeon's seven hospitals have compared results for years; insurers pay their breast-cancer care bundled prices with a quality bonus or discount[^4]. LEGEND-HTN ran one package on 9 databases, 4.9M patients[^10]."
+  },
+  {
+   "problem": "**Research without a university's size.** Teaching hospitals treat large, broad patient groups but rarely have the data team to join multi-center and EU studies.",
+   "themes": ["Research", "Visibility", "Funding"],
+   "solution": "**Map once, join networks as a partner.** An OMOP copy of routine data lets the hospital take part in federated studies: the package runs locally, only aggregate results leave.",
+   "tools": ["Strategus", "ATLAS", "EHDEN Portal", "OHDSI Europe"],
+   "proof_label": "Networks",
+   "proof": "VieCuri (Venlo), IKNL and the NICE ICU registry are among 10 Dutch EHDEN data partners[^6]; EMA's DARWIN EU works this way with ~40 partners and ~110 studies since 2022[^9]."
+  },
+  {
+   "problem": "**Too small to build it alone.** One hospital rarely has the engineers, data steward and governance for an ETL; building it hospital by hospital repeats the work.",
+   "themes": ["Cost", "Skills", "Duplication"],
+   "solution": "**Build it together, in a region or group.** Hospitals share one data steward, one governance model and, on the same EHR, one reusable mapping to OMOP.",
+   "tools": ["WhiteRabbit", "Rabbit-in-a-Hat", "Usagi", "Athena vocabularies"],
+   "proof_label": "Region",
+   "proof": "In HRDS Zuidwest-NL, Albert Schweitzer, Franciscus and Maasstad (STZ) and Erasmus MC build a shared data space; with STZ and Health-RI they share a data steward since Jan 2026[^2,3]."
+  },
+  {
+   "problem": "**EHDS duties reach every hospital.** Hospitals will have to supply data for secondary use under permits, while each request is still a separate extraction project.",
+   "themes": ["EHDS", "Health-RI", "Compliance"],
+   "solution": "**One secondary-use copy, ready for permits.** Data stays in a secure environment; analyses run under permit and only aggregate results leave the hospital.",
+   "tools": ["Broadsea", "DataQualityDashboard", "Strategus", "secure processing environment"],
+   "proof_label": "Regulatory",
+   "proof": "The Dutch EHDS access body must be ready by 26 Mar 2029[^7]; Health-RI's international advisory board advised building on an existing data model, \"preferably OMOP\"[^8]."
+  },
+  {
+   "problem": "**Scarce skills, tight budgets.** Data engineers are hard to hire; proprietary platforms add license fees and tie the hospital's knowledge to one vendor.",
+   "themes": ["Cost", "Lock-in", "Talent"],
+   "solution": "**Open source, with a Dutch community.** No platform license; OHDSI NL peers, free training and certified SMEs support the one-time mapping.",
+   "tools": ["github.com/OHDSI", "HADES (CRAN)", "EHDEN Academy", "Book of OHDSI", "SMEs"],
+   "proof_label": "Community",
+   "proof": "OHDSI NL grew to 92 members and 8 data partners in 2025, met five times and built an inventory of mappings by Dutch data holders[^5]."
+  }
+ ],
+ "use_cases": [
+  {
+   "title": "Outcome comparison in a group",
+   "text": "Compare outcomes and variation per condition across a hospital group with one shared definition.",
+   "tools": ["Characterization", "CohortDiagnostics", "Strategus"]
+  },
+  {
+   "title": "Multi-center & EU studies",
+   "text": "Feasibility counts and a partner role in network, sponsor and DARWIN EU studies, without moving data.",
+   "tools": ["ATLAS", "CohortDiagnostics", "Strategus"]
+  },
+  {
+   "title": "EHDS & Health-RI data requests",
+   "text": "Answer permit-based requests from a secure OMOP environment, with aggregate results only.",
+   "tools": ["Broadsea", "DataQualityDashboard", "Strategus"]
+  },
+  {
+   "title": "Care pathways & medication use",
+   "text": "Treatment pathways, readmissions and medication use by department, compared within the region.",
+   "tools": ["Achilles", "Characterization", "IncidencePrevalence"]
+  }
+ ],
+ "value": [
+  {"v": "90%+", "fn": "11", "k": "less time to evidence (up to)", "src": "257-day surveyed avg. vs. days–60 days in network studies"},
+  {"v": "~100×", "fn": "10", "k": "larger cohorts than guideline trials", "src": "LEGEND-HTN: 3.2M vs. 31K in RCTs"},
+  {"v": "22,000", "fn": "10", "k": "effect estimates from one study package", "src": "LEGEND-HTN, 9 databases, 4.9M patients"}
+ ],
+ "numbers": [
+  {"v": "27", "fn": "1", "k": "top-clinical teaching (STZ) hospitals"},
+  {"v": "5.04M", "fn": "1", "k": "patients treated in STZ hospitals in 2025"},
+  {"v": "50%", "fn": "1", "k": "of highly complex care is in STZ hospitals"},
+  {"v": "92", "fn": "5", "k": "OHDSI NL members in 2025 (8 data partners)"},
+  {"v": "10", "fn": "6", "k": "Dutch EHDEN data partners, incl. VieCuri"},
+  {"v": "2029", "fn": "7", "k": "Dutch EHDS health data access body ready"}
+ ],
+ "steps": [
+  "Name a board sponsor & a data lead",
+  "Join the OHDSI NL node",
+  "Join a regional or group collaboration",
+  "Map a first dataset together"
+ ],
+ "sources": [
+  {"label": "STZ", "url": "https://www.stz.nl/"},
+  {"label": "STZ 2026", "url": "https://www.stz.nl/nieuws/data-delen-is-de-toekomst-niets-doen-is-geen-optie/"},
+  {"label": "HRDS", "url": "https://beterketen.nl/health-research-data-space/governance"},
+  {"label": "Santeon 2018", "url": "https://antoniusziekenhuis.nl/media/5719"},
+  {"label": "OHDSI NL 2025", "url": "https://www.ohdsi-europe.org/assets/shared/OHDSI%20Europe%20NN%20overview%202025.pdf"},
+  {"label": "EHDEN partners", "url": "https://ehden.eu/datapartners/"},
+  {"label": "EHDS NL 2026", "url": "https://www.eerstekamer.nl/brief_in/20260518/stand_van_zaken_implementatie/f=/vmxndtqbuiy3.pdf"},
+  {"label": "Health-RI IAB 2025", "url": "https://www.health-ri.nl/sites/healthri/files/2025-09/Health-RI%20International%20Advisory%20Board%20Report%20June%202025.pdf"},
+  {"label": "EMA DARWIN EU", "url": "https://www.ema.europa.eu/en/about-us/how-we-work/data-regulation-big-data-other-sources/real-world-evidence/data-analysis-real-world-interrogation-network-darwin-eu"},
+  {"label": "Lancet 2019", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6924620"},
+  {"label": "OHDSI 2018", "url": "https://www.ohdsi.org/wp-content/uploads/2018/10/OHDSI-LightningTalk2018-FeeneyKostka.pdf"}
+ ],
+ "sources_as_of": "Dec 2026",
+ "version": "v1",
+ "date": "Dec 2026",
+ "model": "Claude Opus 5.5 (claude-opus-5-5)"
+}

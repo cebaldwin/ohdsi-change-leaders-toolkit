@@ -1,0 +1,247 @@
+{
+ "number": "05",
+ "title": "Patient Organizations",
+ "constraints": "leads with disease-specific organizations that often run registries, applies to umbrella bodies; balanced across patients as data contributors, governance partners and beneficiaries; global framing",
+ "who": "Disease-specific patient organizations and umbrella bodies representing people living with a condition, often running or co-owning a patient registry.",
+ "role": "Executive director / board (decision, governance); registry or research lead (data, mapping, studies); advocacy / policy lead (consent, EHDS, regulator & HTA input).",
+ "why": "Rare conditions get answers only when registries are analyzed together; OMOP enables that without moving patient data and gives patients a seat where evidence is defined.",
+ "pitch": "Your registry holds the richest data on your condition — and on its own it is too small to answer your community's questions. Map it once to the OMOP Common Data Model and it can be analyzed alongside hospitals, claims and registries worldwide without a single record leaving your control, in the form EMA and FDA already use. And in the workgroups where disease definitions and outcomes are set, your patients get a voice.",
+ "problem_subhead": "Challenges commonly reported by patient organizations",
+ "rows": [
+  {
+   "problem": "**The registry is too small and isolated.** A few hundred or thousand patients in a format no one else uses cannot establish natural history, treatment effects or safety.",
+   "themes": [
+    "Scale",
+    "Isolation",
+    "Rare outcomes"
+   ],
+   "solution": "**Map once, analyze together.** An OMOP copy of the registry joins federated studies with hospitals, claims and other registries on the condition; only aggregate results leave.",
+   "tools": [
+    "WhiteRabbit",
+    "Rabbit-in-a-Hat",
+    "Usagi",
+    "Strategus",
+    "rare-disease workgroup"
+   ],
+   "proof_label": "Registries on OMOP",
+   "proof": "Cure Mito Foundation's Leigh syndrome patient registry[^1], Germany's NARSE rare-disease registry[^2], three PH registries[^3] and five European biologics registries (54,458 patients)[^4] mapped with published methods."
+  },
+  {
+   "problem": "**Data requests are slow, bilateral and opaque.** Each researcher or sponsor needs a new agreement and extract; the organization cannot see what was done with the data.",
+   "themes": [
+    "Trust",
+    "Transparency",
+    "Control"
+   ],
+   "solution": "**Federated, open and per-study.** Patient-level data stays with the organization; participation is decided study by study; every analysis package is open and versioned, so members can see exactly what was done.",
+   "tools": [
+    "ohdsi-studies",
+    "ATLAS",
+    "CohortDiagnostics",
+    "DataQualityDashboard"
+   ],
+   "proof_label": "Governance",
+   "proof": "Five European registries ran one identical script in each country without sharing patient data[^4]; the same model underpins EMA's DARWIN EU[^5] and EHDS secondary use[^6]."
+  },
+  {
+   "problem": "**No say in how the condition is defined and studied.** Disease definitions, stages and outcomes are set by others; patient-reported measures are left out.",
+   "themes": [
+    "Voice",
+    "Priorities",
+    "Outcomes"
+   ],
+   "solution": "**A seat where definitions are made.** OHDSI phenotype, vocabulary and rare-disease workgroups are open; the organization brings its outcome measures and priorities into every study that uses the standard.",
+   "tools": [
+    "PhenotypeLibrary",
+    "Athena vocabularies",
+    "OHDSI workgroups",
+    "Keeper"
+   ],
+   "proof_label": "Community",
+   "proof": "4,800+ OHDSI collaborators in 88 countries in open workgroups[^7]; patient-reported outcome concepts are in the OHDSI vocabularies; regulators and HTA bodies require patient input on outcomes."
+  },
+  {
+   "problem": "**Evidence arrives too late and in the wrong form.** Answers on natural history, treatment and access take years and do not reach regulators, payers or guidelines.",
+   "themes": [
+    "Speed",
+    "Access",
+    "Decision impact"
+   ],
+   "solution": "**Network-scale evidence in the regulator's format.** Studies run across hundreds of sources in weeks to months, with methods and outputs EMA, FDA and HTA bodies already use.",
+   "tools": [
+    "Characterization",
+    "IncidencePrevalence",
+    "CohortMethod",
+    "EvidenceSynthesis"
+   ],
+   "proof_label": "Impact",
+   "proof": "DARWIN EU delivers regulatory studies in a median of 5.8 months[^12]; OHDSI network studies run one package across 10–20+ databases in weeks[^7]; LEGEND-HTN: 4.9M patients, ~100× the trial evidence[^8]."
+  },
+  {
+   "problem": "**Limited budget, scarce skills, platform lock-in.** Registry platforms carry fees; mapping expertise is rare; bilateral data-sharing does not scale.",
+   "themes": [
+    "Cost",
+    "Skills",
+    "Lock-in"
+   ],
+   "solution": "**Free tools, published methods, partners available.** 100% open source; reusable registry-mapping methods; academic partners, certified SMEs and grant funding for rare-disease data work.",
+   "tools": [
+    "github.com/OHDSI",
+    "Book of OHDSI",
+    "EHDEN Academy",
+    "certified SMEs"
+   ],
+   "proof_label": "Support",
+   "proof": "Mapping methods for ERDRI-based, survey-based and CRF-based registries are published and public (NARSE mapping on GitHub)[^2]; 64 EHDEN-certified SMEs[^11]; free courses and forums."
+  }
+ ],
+ "use_cases": [
+  {
+   "title": "Natural history & disease burden",
+   "text": "How the condition progresses, who is affected, diagnostic delay and the care patients receive, across registry and network.",
+   "tools": [
+    "Characterization",
+    "IncidencePrevalence",
+    "treatment pathways"
+   ]
+  },
+  {
+   "title": "Treatment effects & safety",
+   "text": "Real-world comparisons between treatments and detection of adverse events in a small population.",
+   "tools": [
+    "CohortMethod",
+    "SCCS",
+    "EvidenceSynthesis"
+   ]
+  },
+  {
+   "title": "Evidence for regulators, HTA & trials",
+   "text": "Unmet need, population size and benefit in the format decision-makers use; eligible-patient counts for trials.",
+   "tools": [
+    "Network studies",
+    "HTA workgroup",
+    "feasibility counts"
+   ]
+  },
+  {
+   "title": "Governance & patient-defined outcomes",
+   "text": "Positions on consent, opt-out and EHDS; outcome measures and phenotypes that reflect what matters to patients.",
+   "tools": [
+    "PhenotypeLibrary",
+    "vocabulary workgroup",
+    "DataQualityDashboard"
+   ]
+  }
+ ],
+ "value": [
+  {
+   "v": "90%+",
+   "fn": "9",
+   "k": "less time to evidence (up to)",
+   "src": "257-day surveyed avg. vs. days–60 days in network studies"
+  },
+  {
+   "v": "~100×",
+   "fn": "8",
+   "k": "larger cohorts than guideline trials",
+   "src": "LEGEND-HTN: 3.2M vs. 31K in RCTs"
+  },
+  {
+   "v": "22,000",
+   "fn": "8",
+   "k": "effect estimates from one study package",
+   "src": "LEGEND-HTN, 9 databases, 4.9M patients"
+  }
+ ],
+ "numbers": [
+  {
+   "v": "446M",
+   "fn": "2",
+   "k": "people worldwide living with a rare disease"
+  },
+  {
+   "v": "974M+",
+   "fn": "7",
+   "k": "patient records, 544 OMOP sources, 54 countries"
+  },
+  {
+   "v": "54,458",
+   "fn": "4",
+   "k": "patients in five European registries on OMOP"
+  },
+  {
+   "v": "~110",
+   "fn": "5",
+   "k": "DARWIN EU studies for EMA on OMOP since 2022"
+  },
+  {
+   "v": "2029",
+   "fn": "6",
+   "k": "EHDS secondary use applies, with patient opt-out"
+  },
+  {
+   "v": "100%",
+   "fn": "10",
+   "k": "open source: tools, vocabularies & methods"
+  }
+ ],
+ "steps": [
+  "Join the OHDSI rare-disease workgroup",
+  "Profile the registry with WhiteRabbit & a partner",
+  "Map to OMOP & run the quality checks",
+  "Join a first network study"
+ ],
+ "sources": [
+  {
+   "label": "Cure Mito",
+   "url": "https://www.curemito.org/wp-content/uploads/2024/10/omop-poster.pdf"
+  },
+  {
+   "label": "NARSE",
+   "url": "https://www.egms.de/static/en/meetings/gmds2024/24gmds172.shtml"
+  },
+  {
+   "label": "PH registries",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8565035"
+  },
+  {
+   "label": "Biologics (ARD 2021)",
+   "url": "https://ard.bmj.com/content/80/Suppl_1/58.2"
+  },
+  {
+   "label": "EMA DARWIN EU",
+   "url": "https://www.ema.europa.eu/en/about-us/how-we-work/data-regulation-big-data-other-sources/real-world-evidence/data-analysis-real-world-interrogation-network-darwin-eu"
+  },
+  {
+   "label": "EHDS guide",
+   "url": "https://www.hiqa.ie/sites/default/files/2026-06/EHDS_What-I-need-to-know-as-a-health-data-holder.pdf"
+  },
+  {
+   "label": "ohdsi.org 2026",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2026/01/OHDSI-Ryan-2026-Kick-off-13jan2026.pdf"
+  },
+  {
+   "label": "Lancet 2019",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6924620"
+  },
+  {
+   "label": "OHDSI 2018",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2018/10/OHDSI-LightningTalk2018-FeeneyKostka.pdf"
+  },
+  {
+   "label": "OHDSI GitHub",
+   "url": "https://github.com/OHDSI/DataQualityDashboard"
+  },
+  {
+   "label": "EHDEN Y4",
+   "url": "https://www.ehden.eu/wp-content/uploads/2023/05/Year-4-partner-report_final.pdf"
+  },
+  {
+   "label": "EMA RWD report",
+   "url": "https://www.ema.europa.eu/system/files/documents/report/3rd-rwd-study-report-feb-2024-feb-2025-v40_en.pdf"
+  }
+ ],
+ "sources_as_of": "Oct 2026",
+ "version": "v1",
+ "date": "Oct 2026"
+}

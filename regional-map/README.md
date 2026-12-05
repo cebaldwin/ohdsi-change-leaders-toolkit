@@ -1,0 +1,136 @@
+# Regional map
+
+An interactive map of who works with OMOP in a region, and how the local OHDSI node could support
+them. One region folder in, one self-contained HTML page out.
+
+- **Rim:** organisations, grouped by category. The dot shows their OMOP status; the coloured ring
+  shows how the node could support them.
+- **Inside:** initiatives (projects, networks, pilots), coloured by support area and linked to the
+  organisations taking part.
+- **Centre:** the node. Clicking it resets all filters.
+- **Side panel:** details, sources, how each item was checked, and the OHDSI Battle Card that fits.
+
+Example: [`regions/netherlands`](regions/netherlands/), the OHDSI NL map.
+
+## Make a map of your region
+
+```bash
+cp -R regional-map/regions/_starter regional-map/regions/my-region
+# edit the files below, then:
+python3 regional-map/build.py regional-map/regions/my-region
+open regional-map/dist/my-region.html
+```
+
+Python 3.8 or newer, standard library only. The build checks the data and stops with a list of
+problems (an unknown category, a member id that does not exist, ...) before it writes anything.
+
+To share the map, put the HTML file anywhere that serves web pages (GitHub Pages, your node's
+website, a Claude artifact). It loads only the IBM Plex fonts from Google Fonts.
+
+## Files in a region folder
+
+| File | What goes in it |
+| --- | --- |
+| `region.json` | Titles, labels, the node name and logo, feedback-sheet links and OHDSI Battle Card links |
+| `data.json` | Categories, support areas, organisations, initiatives |
+| `intro.html` | Text under the title: why the map exists, how to use it, how to give feedback |
+| `sections.html` | Sections below the map. Keep the elements with `id="bcRows"`, `id="cards"` and `id="questions"` if you want the cards-per-sector table, the initiative cards and the open questions filled in; leave any of them out to drop that part |
+| `footer.html` | Sources |
+| `logo.svg` | Optional. The node's logo, drawn faintly in the centre circle (white, any `viewBox`) |
+
+The HTML parts are pasted into the page as they are, so you can use the page's own classes
+(`box`, `sub`, `lede`, `howto`, `fbgrid`, `fbcard`, ...; see `engine/page_template.html` and the
+Dutch example).
+
+### `data.json`
+
+```json
+{
+  "categories": [{ "id": "hosp", "label": "Hospitals & care", "short": "Hospitals" }],
+  "areas": [
+    { "id": "aware",  "label": "Awareness & education" },
+    { "id": "etl",    "label": "Mapping & ETL" },
+    { "id": "study",  "label": "Studies & study-a-thons" },
+    { "id": "bridge", "label": "Primary–secondary data use" }
+  ],
+  "orgs": [{
+    "id": "hospa", "label": "Hospital A", "name": "Example University Hospital A",
+    "cat": "hosp", "status": "lead",
+    "facts": ["Hosts the regional OHDSI node."],
+    "ideas": [],
+    "verify": { "level": "node", "note": "", "sheet": null }
+  }],
+  "initiatives": [{
+    "id": "pilot", "label": "Federated pilot", "members": ["hospa"],
+    "areas": ["etl", "study"], "status": "Running", "phase": "running",
+    "desc": "What it is, in one or two sentences.",
+    "open": "An open question, or null.",
+    "source": "Where this comes from.",
+    "verify": { "level": "toconfirm", "note": "What still needs checking.", "sheet": null }
+  }]
+}
+```
+
+| Field | Values |
+| --- | --- |
+| `categories[].short` | Short label written on the rim (one or two words) |
+| `areas[].id` | Exactly these four: `aware`, `etl`, `study`, `bridge` (each has a fixed colour). You may change the labels. Organisations not in any initiative get `aware` |
+| `orgs[].status` | `lead`, `active` (known OMOP work), `planned`, `engaged` (with the node), `declined`, `none` (no known OMOP activity) |
+| `orgs[].label` / `name` | Short name on the map / full name in the panel |
+| `orgs[].facts` | Short sentences, each ending with its source in brackets where possible |
+| `orgs[].ideas` | Optional `{ "type": "...", "text": "..." }` collaboration ideas (shown as not verified) |
+| `initiatives[].status` | Free text shown on the initiative card, e.g. "Running (test)" |
+| `initiatives[].phase` | `running`, `planned` or `ended` (drives the phase filter and the dashed outline) |
+| `verify.level` | `confirmed` (checked by someone involved; put who and when in `note`), `node` (from node meetings or notes), `public` (from public sources), `toconfirm` (put what is open in `note`) |
+| `verify.sheet` | Optional link to this item's row in a feedback sheet |
+
+Ids are lower-case words; an initiative may share an id with an organisation.
+
+### `region.json`
+
+See [`regions/_starter/region.json`](regions/_starter/region.json) for every field. The main ones:
+
+- `pageTitle`, `eyebrow` (small label above the title), `title`, `byline` (may contain `<b>`),
+  `mapTitle` (for screen readers), `searchPlaceholder`.
+- `hub`: `label` (the node's short name, written in the centre), `logo` (file name or `null`) and
+  optionally `logoBox` (`[x, y, width, height]` around the centre, default `[-37, -37, 74, 74]`) to nudge the logo.
+- `feedback`: links to a feedback sheet for organisations (`sheet`) and initiatives
+  (`initiativesSheet`); `null` hides the feedback links in the panel.
+- `statusLabels`, `verify` and `texts`: wording that names your node.
+- `extraQuestions`: `[["Topic", "question"]]` added to the open questions.
+- `battleCards`: `cards` (`"07": {"label": ..., "url": "https://...", "local": true}`; `local`
+  marks cards written for this region), `byCategory` and `byOrg` (which cards fit, best first;
+  `byOrg` overrides the category), `categoryNotes`, and the three panel notes
+  (`noteLocal`, `noteGeneral`, `noteNone`). Card `"00"` is the blank card, offered when nothing fits.
+
+The starter links to the international cards 01–06 in the shared OHDSI Battle Cards deck.
+
+## Keeping some details out of the repository
+
+A node may want to show details on its own published map that should not sit in a public repository,
+such as the names of its reviewers. Keep the repository version neutral ("an OKR 1 co-lead") and put the
+details back at build time with a private overlay file that you keep elsewhere:
+
+```bash
+python3 regional-map/build.py regional-map/regions/my-region --overlay ~/private/my-region-overlay.json
+```
+
+```json
+{ "files": { "data.json": [["text in the repo", "text to publish instead"]] } }
+```
+
+Each pair replaces text in that region file before the build; the build stops if a text is not found,
+so the overlay can't silently go stale.
+
+## Good practice
+
+- Start from what the node already knows (meeting notes, member lists of organisations, EHDEN data
+  partners, EU project partner pages), then ask the people involved to check it.
+- Keep personal data off the map: name organisations, not people.
+- Keep a change log in `sections.html` (the Dutch map shows one way) so reviewers see what moved.
+
+## How the engine works
+
+`engine/page_template.html` holds the page's CSS, layout and script. `build.py` fills its
+`{{...}}` placeholders from the region folder and embeds `region.json` and `data.json` as JSON.
+Region-specific wording belongs in the region folder, never in the engine.
