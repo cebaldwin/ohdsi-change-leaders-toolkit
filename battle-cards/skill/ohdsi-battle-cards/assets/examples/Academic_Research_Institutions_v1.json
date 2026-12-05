@@ -1,0 +1,245 @@
+{
+ "number": "06",
+ "title": "Academic Research Institutions",
+ "constraints": "leads with independent research institutes — epidemiology, public health, biobank; balanced across grant income, scientific leadership, and talent & infrastructure; global — NIH, Horizon/IHI, UKRI, EMA",
+ "who": "Leadership of an independent research institute (epidemiology, public health, biobank) or university faculty deciding where to invest in data and methods.",
+ "role": "CEO / director (strategy, investment); scientific director & group leaders (methods, studies, publications); head of data & IT / grants office (infrastructure, bids).",
+ "why": "Funders and regulators now select partners on OMOP, and the leadership roles in their networks go to institutes with OHDSI capability.",
+ "pitch": "The networks that bring grants, regulatory contracts and Lancet-level studies — NIH's All of Us, EMA's DARWIN EU, FDA's BEST, IHI and Horizon consortia — all run on one open standard. Put your cohorts on OMOP and your scientists in the OHDSI workgroups, and your institute moves from supplying data to leading the studies, with free, community-maintained tools and a workforce trained on the standard the field now hires for.",
+ "problem_subhead": "Challenges commonly reported by research institutes",
+ "rows": [
+  {
+   "problem": "**Not shortlisted for the calls that fund multi-database research.** IHI, Horizon, NIH and regulator contracts select OMOP partners; the institute joins through others or not at all.",
+   "themes": [
+    "Grant income",
+    "Eligibility",
+    "Consortia"
+   ],
+   "solution": "**Eligible, cataloged and able to lead.** OMOP-mapped cohorts and demonstrated OHDSI capability qualify the institute for data-partner, methods and coordination roles.",
+   "tools": [
+    "EHDEN Portal",
+    "HMA-EMA catalogue",
+    "Strategus",
+    "OHDSI workgroups"
+   ],
+   "proof_label": "Funding",
+   "proof": "DARWIN EU (~110 studies, ~40 partners) is coordinated by Erasmus MC[^4]; FDA awarded OHDSI researchers a $10M BEST contract[^5]; NIH All of Us, N3C and eMERGE deliver data in OMOP[^3]."
+  },
+  {
+   "problem": "**One cohort cannot deliver the scale journals and regulators expect.** Rare outcomes, subgroups and cross-country replication are out of reach for a single dataset.",
+   "themes": [
+    "Scale",
+    "Replication",
+    "Impact"
+   ],
+   "solution": "**Federated network studies.** One package runs on hundreds of OMOP sources; results replicate across countries before publication; only aggregate data move.",
+   "tools": [
+    "CohortMethod",
+    "EvidenceSynthesis",
+    "ohdsi-studies",
+    "OhdsiShinyModules"
+   ],
+   "proof_label": "Scale",
+   "proof": "OHDSI network: 974M+ records, 544 sources, 54 countries[^1]; LEGEND-HTN: 4.9M patients, 22,000 estimates, ~100× the RCT evidence (Lancet 2019)[^8]."
+  },
+  {
+   "problem": "**Methods leadership has moved to open networks.** The designs that define credible observational research are developed in workgroups the institute is not part of.",
+   "themes": [
+    "Scientific leadership",
+    "Methods",
+    "Reputation"
+   ],
+   "solution": "**Contribute where the standards are set.** Join methods, phenotype and HADES workgroups; publish open, versioned study packages; lead network studies and chapters.",
+   "tools": [
+    "HADES",
+    "MethodEvaluation",
+    "PhenotypeLibrary",
+    "regional chapters"
+   ],
+   "proof_label": "Output",
+   "proof": ">750 OHDSI publications incl. Lancet, JAMA, Nature Medicine, JACC; methods cited in ENCePP guidance[^2]; Oxford leads OHDSI UK, Erasmus MC leads OHDSI Europe."
+  },
+  {
+   "problem": "**Every project rebuilds its own pipeline.** Bespoke extracts and code per grant; skills tied to one dataset and lost with staff turnover.",
+   "themes": [
+    "Infrastructure",
+    "Skills",
+    "Reuse"
+   ],
+   "solution": "**One open stack, one workforce standard.** Free, community-maintained tools reused across grants; analysts trained once are productive on any OMOP source; curriculum ready-made.",
+   "tools": [
+    "Broadsea",
+    "ATLAS",
+    "Book of OHDSI",
+    "EHDEN Academy",
+    "DataQualityDashboard"
+   ],
+   "proof_label": "Talent",
+   "proof": "4,800+ collaborators in 88 countries trained on the same tools[^1]; EHDEN Academy and The Book of OHDSI provide the curriculum; 64 certified SMEs support conversions[^11]."
+  },
+  {
+   "problem": "**Data assets invisible to sponsors and consortia.** Cohorts and biobanks in bespoke formats are not findable and are used in few studies.",
+   "themes": [
+    "Visibility",
+    "Asset value",
+    "Partnerships"
+   ],
+   "solution": "**Cohorts that appreciate.** Mapped and cataloged sources are discovered by sponsors, regulators and consortia and join many more studies; biobanks link genotype to standardized phenotype.",
+   "tools": [
+    "WhiteRabbit",
+    "Usagi",
+    "OMOP genomic extension",
+    "Achilles",
+    "Ares"
+   ],
+   "proof_label": "Precedent",
+   "proof": "UK Biobank, SIDIAP (8M Catalans, IDIAP Jordi Gol) and THL's FinOMOP (60% of Finland)[^6] are on OMOP; EHDEN cataloged 200+ sources from 187 partners[^7]."
+  }
+ ],
+ "use_cases": [
+  {
+   "title": "Multi-database epidemiology",
+   "text": "Incidence, natural history, comparative effectiveness and safety replicated across countries.",
+   "tools": [
+    "Characterization",
+    "CohortMethod",
+    "SCCS",
+    "EvidenceSynthesis"
+   ]
+  },
+  {
+   "title": "Methods & prediction research",
+   "text": "Benchmark designs at scale; build and externally validate prediction and AI models across sites.",
+   "tools": [
+    "MethodEvaluation",
+    "PatientLevelPrediction",
+    "DeepPLP"
+   ]
+  },
+  {
+   "title": "Running evidence networks",
+   "text": "Coordinate studies for regulators, consortia and public-health bodies; catalogue and quality-check partner sources.",
+   "tools": [
+    "Strategus",
+    "DataQualityDashboard",
+    "HMA-EMA catalogue"
+   ]
+  },
+  {
+   "title": "Cohorts, biobanks & training",
+   "text": "Harmonize cohorts and genotype–phenotype data; train graduates on the field's standard tools.",
+   "tools": [
+    "Genomic extension",
+    "PhenotypeLibrary",
+    "EHDEN Academy"
+   ]
+  }
+ ],
+ "value": [
+  {
+   "v": "90%+",
+   "fn": "9",
+   "k": "less time to evidence (up to)",
+   "src": "257-day surveyed avg. vs. days–60 days in network studies"
+  },
+  {
+   "v": "~100×",
+   "fn": "8",
+   "k": "larger cohorts than guideline trials",
+   "src": "LEGEND-HTN: 3.2M vs. 31K in RCTs"
+  },
+  {
+   "v": "22,000",
+   "fn": "8",
+   "k": "effect estimates from one study package",
+   "src": "LEGEND-HTN, 9 databases, 4.9M patients"
+  }
+ ],
+ "numbers": [
+  {
+   "v": "750+",
+   "fn": "2",
+   "k": "OHDSI publications incl. Lancet, JAMA, Nature Med"
+  },
+  {
+   "v": "974M+",
+   "fn": "1",
+   "k": "patient records, 544 OMOP sources, 54 countries"
+  },
+  {
+   "v": "~110",
+   "fn": "4",
+   "k": "DARWIN EU studies, coordinated by Erasmus MC"
+  },
+  {
+   "v": "$10M",
+   "fn": "5",
+   "k": "FDA BEST methods contract to OHDSI researchers"
+  },
+  {
+   "v": "4,800+",
+   "fn": "1",
+   "k": "OHDSI collaborators in 88 countries"
+  },
+  {
+   "v": "100%",
+   "fn": "10",
+   "k": "open source: tools, vocabularies & methods"
+  }
+ ],
+ "steps": [
+  "Name a scientific lead; join the regional chapter",
+  "Map one flagship cohort to OMOP",
+  "Lead or co-lead a network study in year one",
+  "Add OHDSI tools to the curriculum"
+ ],
+ "sources": [
+  {
+   "label": "ohdsi.org 2026",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2026/01/OHDSI-Ryan-2026-Kick-off-13jan2026.pdf"
+  },
+  {
+   "label": "OHDSI 2024 review",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2024/12/OHDSI-Ryan-2024-Year-in-Review-10dec2024-1.pdf"
+  },
+  {
+   "label": "OHDSI Book 2021",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2021/09/OHDSI-Book2021-Final.pdf"
+  },
+  {
+   "label": "EMA DARWIN EU",
+   "url": "https://www.ema.europa.eu/en/about-us/how-we-work/data-regulation-big-data-other-sources/real-world-evidence/data-analysis-real-world-interrogation-network-darwin-eu"
+  },
+  {
+   "label": "OHDSI–FDA BEST",
+   "url": "https://www.ohdsi.org/ohdsi-news-updates/ohdsi-fda-120120/"
+  },
+  {
+   "label": "FinOMOP",
+   "url": "https://www.ehden.eu/?p=8188"
+  },
+  {
+   "label": "EHDEN partners",
+   "url": "https://www.ehden.eu/?p=4179"
+  },
+  {
+   "label": "Lancet 2019",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6924620"
+  },
+  {
+   "label": "OHDSI 2018",
+   "url": "https://www.ohdsi.org/wp-content/uploads/2018/10/OHDSI-LightningTalk2018-FeeneyKostka.pdf"
+  },
+  {
+   "label": "OHDSI GitHub",
+   "url": "https://github.com/OHDSI/DataQualityDashboard"
+  },
+  {
+   "label": "EHDEN Y4",
+   "url": "https://www.ehden.eu/wp-content/uploads/2023/05/Year-4-partner-report_final.pdf"
+  }
+ ],
+ "sources_as_of": "Oct 2026",
+ "version": "v1",
+ "date": "Oct 2026"
+}

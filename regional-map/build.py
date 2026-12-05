@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+# Copyright 2026 Chris Baldwin and contributors
+#
+# This file is part of the OHDSI Change Leaders Toolkit
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Build a regional OMOP landscape map from a region folder.
+
+Usage:
+    python3 regional-map/build.py regional-map/regions/netherlands
+    python3 regional-map/build.py regional-map/regions/netherlands -o my-map.html
+
+A region folder holds:
+    region.json     titles, labels, hub (node name and logo), OHDSI Battle Card links
+    data.json       categories, support areas, organisations and initiatives
+    intro.html      text under the title (why the map, how to use it, feedback links)
+    sections.html   sections below the map (cards per sector, initiatives, open questions, ...)
+    footer.html     sources
+    logo.svg        optional: the node's logo, shown faintly in the centre of the map
+
+The output is one self-contained HTML file (it only loads fonts from Google Fonts).
+
+Optional: --overlay FILE applies a private overlay before building: a JSON file
+{"files": {"data.json": [["text in the repo", "text to use instead"], ...], "footer.html": [...]}}.
+Use it for details a node publishes on its own map but keeps out of this repository (for example the
+names of its own reviewers). Every "text in the repo" must occur in that file, or the build stops.
+Python 3.8+ standard library only.
+"""
+import argparse
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+TEMPLATE = HERE / "engine" / "page_template.html"
+
+STATUSES = {"lead", "active", "planned", "engaged", "declined", "none"}
+AREAS = {"aware", "etl", "study", "bridge"}           # fixed: the engine has a colour for each
+PHASES = {"running", "planned", "ended"}
+LEVELS = {"confirmed", "node", "public", "toconfirm"}
+
+
+def check(data, cfg):
+    """Return a list of problems in data.json / region.json (empty list = fine)."""
+    errs = []
+    cats = {c["id"] for c in data.get("categories", [])}
+    areas = {a["id"] for a in data.get("areas", [])}
+    if areas - AREAS:
+        errs.append(f"areas: unknown id(s) {sorted(areas - AREAS)}; use {sorted(AREAS)} (labels may change)")
+    if "aware" not in areas:
+        errs.append("areas: 'aware' is required (organisations without an initiative get it)")
+    orgs = {}
+    for o in data.get("orgs", []):
+        where = f"org {o.get('id')!r}"
+        for k in ("id", "label", "name", "cat", "status", "facts", "verify"):
+            if k not in o:
+                errs.append(f"{where}: missing '{k}'")
+        if o.get("id") in orgs:
+            errs.append(f"{where}: duplicate id")
+        orgs[o.get("id")] = o
+        if o.get("cat") not in cats:
+            errs.append(f"{where}: category {o.get('cat')!r} is not in categories")
+        if o.get("status") not in STATUSES:
+            errs.append(f"{where}: status {o.get('status')!r}; use one of {sorted(STATUSES)}")
+        if o.get("verify", {}).get("level") not in LEVELS:
+            errs.append(f"{where}: verify.level must be one of {sorted(LEVELS)}")
+    inits = set()
+    for it in data.get("initiatives", []):
+        where = f"initiative {it.get('id')!r}"
+        for k in ("id", "label", "members", "areas", "status", "desc", "phase", "verify"):
+            if k not in it:
+                errs.append(f"{where}: missing '{k}'")
+        if it.get("id") in inits:
+            errs.append(f"{where}: duplicate id")
+        inits.add(it.get("id"))
+        for m in it.get("members", []):
+            if m not in orgs:
+                errs.append(f"{where}: member {m!r} is not an organisation id")
+        for a in it.get("areas", []):
+            if a not in areas:
+                errs.append(f"{where}: area {a!r} is not in areas")
+        if it.get("phase") not in PHASES:
+            errs.append(f"{where}: phase must be one of {sorted(PHASES)}")
+        if it.get("verify", {}).get("level") not in LEVELS:
+            errs.append(f"{where}: verify.level must be one of {sorted(LEVELS)}")
+    bc = cfg.get("battleCards") or {}
+    cards = bc.get("cards", {})
+    for k, c in cards.items():
+        if not str(c.get("url", "")).startswith("https://"):
+            errs.append(f"battleCards.cards[{k!r}]: url must start with https://")
+    for kind, table, ids in (("byCategory", bc.get("byCategory", {}), cats), ("byOrg", bc.get("byOrg", {}), set(orgs))):
+        for key, ks in table.items():
+            if key not in ids:
+                errs.append(f"battleCards.{kind}: {key!r} is not a known id")
+            for k in ks:
+                if k not in cards:
+                    errs.append(f"battleCards.{kind}[{key!r}]: card {k!r} is not in battleCards.cards")
+    for k in ("pageTitle", "title", "hub", "statusLabels", "verify"):
+        if k not in cfg:
+            errs.append(f"region.json: missing '{k}'")
+    return errs
+
+
+def logo_markup(path, box=None):
+    """Turn an SVG file into a nested <svg> centred on the hub (74 x 74 units unless hub.logoBox says otherwise)."""
+    s = path.read_text(encoding="utf-8")
+    s = re.sub(r"<!--.*?-->", "", s, flags=re.S)
+    m = re.search(r"<svg\b([^>]*)>(.*)</svg>", s, flags=re.S)
+    if not m:
+        sys.exit(f"{path}: no <svg> element found")
+    vb = re.search(r'viewBox="([^"]+)"', m.group(1))
+    vb = vb.group(1) if vb else "0 0 100 100"
+    if re.search(r"<script|\bon\w+\s*=|javascript:", m.group(2), flags=re.I):
+        sys.exit(f"{path}: scripts and event handlers are not allowed in the logo")
+    x, y, w, h = box or (-37, -37, 74, 74)
+    return f'<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="{vb}">{m.group(2).strip()}</svg>'
+
+
+def as_script_json(obj):
+    return json.dumps(obj, ensure_ascii=False).replace("<", "\\u003c")
+
+
+def load_overlay(path):
+    if not path:
+        return {}
+    ov = json.loads(Path(path).read_text(encoding="utf-8"))
+    return ov.get("files", {})
+
+
+def read_part(region_dir, name, overlay):
+    f = region_dir / name
+    if not f.exists():
+        return ""
+    text = f.read_text(encoding="utf-8")
+    for old, new in overlay.get(name, []):
+        if old not in text:
+            sys.exit(f"overlay: {old[:60]!r}... not found in {name}")
+        text = text.replace(old, new)
+    return text
+
+
+def build(region_dir, out=None, overlay=None):
+    region_dir = Path(region_dir)
+    ov = load_overlay(overlay)
+    cfg = json.loads(read_part(region_dir, "region.json", ov))
+    data = json.loads(read_part(region_dir, "data.json", ov))
+    errs = check(data, cfg)
+    if errs:
+        print("Problems in the region files:", *errs, sep="\n  - ", file=sys.stderr)
+        sys.exit(1)
+    part = lambda name: read_part(region_dir, name, ov)
+    hub = dict(cfg["hub"])
+    logo = hub.get("logo")
+    hub["logo"] = logo_markup(region_dir / logo, hub.pop("logoBox", None)) if logo else None
+    cfg = {**cfg, "hub": hub}
+    t = TEMPLATE.read_text(encoding="utf-8")
+    fills = {
+        "{{PAGE_TITLE}}": html.escape(cfg["pageTitle"]),
+        "{{EYEBROW}}": html.escape(cfg.get("eyebrow", "")),
+        "{{TITLE}}": html.escape(cfg["title"]),
+        "{{BYLINE}}": f'<p class="byline">{cfg["byline"]}</p>' if cfg.get("byline") else "",
+        "{{MAP_TITLE}}": html.escape(cfg.get("mapTitle", cfg["title"])),
+        "{{SEARCH_PLACEHOLDER}}": html.escape(cfg.get("searchPlaceholder", "Organisation, initiative or keyword"), quote=True),
+        "{{HUB_LABEL}}": html.escape(hub["label"]),
+        "{{INTRO}}": part("intro.html").rstrip(),
+        "{{SECTIONS}}": part("sections.html").rstrip(),
+        "{{FOOTER}}": part("footer.html").rstrip(),
+    }
+    for k, v in fills.items():
+        if k not in t:
+            sys.exit(f"template is missing {k}")
+        t = t.replace(k, v)
+    t = t.replace("__CONFIG__", as_script_json(cfg), 1).replace("__DATA__", as_script_json(data), 1)
+    out = Path(out) if out else HERE / "dist" / f"{region_dir.name}.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(t, encoding="utf-8")
+    print(f"Built {out} ({len(data['orgs'])} organisations, {len(data['initiatives'])} initiatives)")
+    return out
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("region", help="region folder, e.g. regional-map/regions/netherlands")
+    ap.add_argument("-o", "--out", help="output HTML file (default: regional-map/dist/<region>.html)")
+    ap.add_argument("--overlay", help="private overlay JSON (see above)")
+    a = ap.parse_args()
+    build(a.region, a.out, a.overlay)

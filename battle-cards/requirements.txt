@@ -1,0 +1,6 @@
+python-pptx
+pypdf
+pillow
+lxml
+beautifulsoup4
+playwright

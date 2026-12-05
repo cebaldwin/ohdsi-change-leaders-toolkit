@@ -1,0 +1,94 @@
+{
+  "_about": "Starter region. Copy this folder to regions/<your-region>, then edit region.json, data.json and the three HTML parts. See regional-map/README.md.",
+  "pageTitle": "OMOP Landscape: Example Region",
+  "eyebrow": "OHDSI Example Region · draft",
+  "title": "Who is doing what with OMOP in Example Region",
+  "byline": "Maintained by the OHDSI Example Region node",
+  "mapTitle": "Radial map of organisations and OMOP initiatives in Example Region",
+  "searchPlaceholder": "Organisation, initiative or keyword",
+  "hub": {
+    "label": "OHDSI XR",
+    "logo": null
+  },
+  "feedback": {
+    "sheet": null,
+    "initiativesSheet": null
+  },
+  "statusLabels": {
+    "lead": "Leads the node",
+    "active": "Known OMOP work",
+    "planned": "Planning OMOP work",
+    "engaged": "Engaged with the node",
+    "declined": "Declined OMOP",
+    "none": "No known OMOP activity"
+  },
+  "verify": {
+    "nodeLabel": "From node meetings and notes",
+    "nodeShort": "From the node",
+    "nodeText": "Reported at node meetings or in notes; nobody involved has checked it yet."
+  },
+  "texts": {
+    "overviewEngaged": "{n} more organisations are engaged with the node. Most of the rim has no known OMOP activity yet: that is where awareness work would start.",
+    "noFacts": "Nothing confirmed yet. Does anyone in the node know someone here?"
+  },
+  "extraQuestions": [],
+  "battleCards": {
+    "cards": {
+      "01": {
+        "label": "01 Data Partner",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p43"
+      },
+      "02": {
+        "label": "02 Pharma & Biotech",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p44"
+      },
+      "03": {
+        "label": "03 University Hospital Leadership",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p45"
+      },
+      "04": {
+        "label": "04 Regulators & National Authorities",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p46"
+      },
+      "05": {
+        "label": "05 Patient Organizations",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p47"
+      },
+      "06": {
+        "label": "06 Academic Research Institutions",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p48"
+      },
+      "00": {
+        "label": "Blank card to fill in",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p42"
+      }
+    },
+    "byCategory": {
+      "hosp": [
+        "03",
+        "01"
+      ],
+      "research": [
+        "06",
+        "01"
+      ],
+      "gov": [
+        "04"
+      ],
+      "industry": [
+        "02"
+      ]
+    },
+    "byOrg": {
+      "patients": [
+        "05"
+      ]
+    },
+    "categoryNotes": {
+      "hosp": "Card 03 for hospital leadership; card 01 for the data team."
+    },
+    "noteLocal": "A one-page pitch of OHDSI and OMOP for this kind of stakeholder, written for this region; check figures before use.",
+    "noteGeneral": "A one-page pitch of OHDSI and OMOP for this kind of stakeholder, written for an international audience; check figures before use.",
+    "noteNone": "No card for this kind of stakeholder yet. Start from the blank card."
+  }
+}

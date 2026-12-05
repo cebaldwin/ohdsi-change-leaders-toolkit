@@ -1,0 +1,188 @@
+{
+ "categories": [
+  {
+   "id": "hosp",
+   "label": "Hospitals & care",
+   "short": "Hospitals"
+  },
+  {
+   "id": "research",
+   "label": "Universities & research",
+   "short": "Research"
+  },
+  {
+   "id": "gov",
+   "label": "Government & regulators",
+   "short": "Government"
+  },
+  {
+   "id": "industry",
+   "label": "Industry",
+   "short": "Industry"
+  },
+  {
+   "id": "patients_cat",
+   "label": "Patient organisations",
+   "short": "Patients"
+  }
+ ],
+ "areas": [
+  {
+   "id": "aware",
+   "label": "Awareness & education"
+  },
+  {
+   "id": "etl",
+   "label": "Mapping & ETL"
+  },
+  {
+   "id": "study",
+   "label": "Studies & study-a-thons"
+  },
+  {
+   "id": "bridge",
+   "label": "Primary–secondary data use"
+  }
+ ],
+ "orgs": [
+  {
+   "id": "hospa",
+   "label": "Hospital A",
+   "name": "Example University Hospital A",
+   "cat": "hosp",
+   "status": "lead",
+   "facts": [
+    "Hosts the regional OHDSI node.",
+    "Has an OMOP CDM of its EHR data (example fact: replace with a real one and its source)."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": null
+   }
+  },
+  {
+   "id": "hospb",
+   "label": "Hospital B",
+   "name": "Example General Hospital B",
+   "cat": "hosp",
+   "status": "planned",
+   "facts": [
+    "Plans to map its data to OMOP in the coming year."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "toconfirm",
+    "note": "Whether the mapping has started.",
+    "sheet": null
+   }
+  },
+  {
+   "id": "uni",
+   "label": "University C",
+   "name": "Example University C",
+   "cat": "research",
+   "status": "active",
+   "facts": [
+    "Runs OHDSI network studies."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": null
+   }
+  },
+  {
+   "id": "agency",
+   "label": "Agency D",
+   "name": "Example Health Data Agency D",
+   "cat": "gov",
+   "status": "engaged",
+   "facts": [
+    "Attended a node meeting."
+   ],
+   "ideas": [],
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": null
+   }
+  },
+  {
+   "id": "vendor",
+   "label": "Company E",
+   "name": "Example Health IT Company E",
+   "cat": "industry",
+   "status": "none",
+   "facts": [],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": null
+   }
+  },
+  {
+   "id": "patients",
+   "label": "Patients F",
+   "name": "Example Patient Federation F",
+   "cat": "patients_cat",
+   "status": "none",
+   "facts": [],
+   "ideas": [],
+   "verify": {
+    "level": "public",
+    "note": "",
+    "sheet": null
+   }
+  }
+ ],
+ "initiatives": [
+  {
+   "id": "pilot",
+   "label": "Federated pilot",
+   "members": [
+    "hospa",
+    "hospb",
+    "uni"
+   ],
+   "areas": [
+    "etl",
+    "study"
+   ],
+   "status": "Running",
+   "desc": "Example: two hospitals and a university run a first federated study on OMOP.",
+   "open": "Who else could join?",
+   "source": "Example source: node meeting, Jan 2027.",
+   "verify": {
+    "level": "toconfirm",
+    "note": "The list of partners.",
+    "sheet": null
+   },
+   "phase": "running"
+  },
+  {
+   "id": "course",
+   "label": "OMOP course",
+   "members": [
+    "uni",
+    "agency"
+   ],
+   "areas": [
+    "aware"
+   ],
+   "status": "Planned",
+   "desc": "Example: an introduction to OMOP and the OHDSI tools for data teams in the region.",
+   "open": null,
+   "source": "Example source.",
+   "verify": {
+    "level": "node",
+    "note": "",
+    "sheet": null
+   },
+   "phase": "planned"
+  }
+ ]
+}
