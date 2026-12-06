@@ -104,6 +104,10 @@ h1 { font: 700 clamp(26px, 4vw, 36px)/1.15 var(--font-body); margin: 0; text-wra
 .chip[aria-pressed="true"] { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
 .chip[aria-pressed="false"] { opacity: .7; border-style: dashed; text-decoration: line-through; text-decoration-color: var(--muted); }
 .chip .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.scoreslider { display: inline-flex; align-items: center; gap: 10px; font: 500 13px/1.2 var(--font-body); color: var(--ink); }
+.scoreslider input { width: 220px; accent-color: var(--v-ok); }
+.scoreslider output { min-width: 3.2em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.scoreslider .n { color: var(--muted); }
 .chip svg { flex: none; }
 .filterbar { display: grid; gap: 8px; }
 .filterbar .controls > .label { min-width: 104px; }
@@ -243,7 +247,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   </div>
   <div class="controls" role="group" aria-label="Show initiatives by their probability score" id="scoreRow" hidden>
     <span class="label">Score</span>
-    <span id="scoreChips" class="controls"></span>
+    <label class="scoreslider"><span>Minimum</span><input type="range" id="scoreMin" min="0" max="100" step="5" value="0" aria-describedby="scoreMinOut"><output id="scoreMinOut">0%</output><span class="n" id="scoreMinN"></span></label>
   </div>
   </div>
   <div class="vprogress" id="vprogress" aria-live="polite"></div>
@@ -302,9 +306,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (!s.size) s.add('aware');
     orgAreas[o.id] = D.areas.map(a => a.id).filter(a => s.has(a));
   });
-  const SBANDS = [ { k: 'hi', label: '95% or higher', c: 'var(--v-ok)' }, { k: 'mid', label: '85\u201394%', c: 'var(--navy)' }, { k: 'lo', label: 'Below 85%', c: 'var(--v-todo)' }, { k: 'none', label: 'No score', c: 'var(--line)' } ];
-  const scoreBand = it => { const v = it.verify.score; return typeof v !== 'number' ? 'none' : v >= 95 ? 'hi' : v >= 85 ? 'mid' : 'lo'; };
-  const state = { areas: new Set(D.areas.map(a => a.id)), orgStatus: new Set(D.orgs.map(o => o.status)), orgLink: new Set(['in', 'out']), score: new Set(['hi', 'mid', 'lo', 'none']), approved: new Set(['yes', 'no']), verify: new Set(['confirmed', 'node', 'public', 'toconfirm']), phase: new Set(['running', 'planned', 'ended']), sel: null, q: '', hits: null };
+  const state = { areas: new Set(D.areas.map(a => a.id)), orgStatus: new Set(D.orgs.map(o => o.status)), orgLink: new Set(['in', 'out']), minScore: 0, approved: new Set(['yes', 'no']), verify: new Set(['confirmed', 'node', 'public', 'toconfirm']), phase: new Set(['running', 'planned', 'ended']), sel: null, q: '', hits: null };
 
   function el(tag, attrs, parent) {
     const e = document.createElementNS(NS, tag);
@@ -499,7 +501,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') select(null); });
 
-  const initVisible = it => it.areas.some(a => state.areas.has(a)) && state.verify.has(it.verify.level) && state.phase.has(it.phase) && state.approved.has(it.verify.approved ? 'yes' : 'no') && state.score.has(scoreBand(it));
+  const initVisible = it => it.areas.some(a => state.areas.has(a)) && state.verify.has(it.verify.level) && state.phase.has(it.phase) && state.approved.has(it.verify.approved ? 'yes' : 'no') && (state.minScore === 0 || (typeof it.verify.score === 'number' && it.verify.score >= state.minScore));
   const linked = o => D.initiatives.some(it => it.members.includes(o.id));
   const orgVisible = o => state.orgStatus.has(o.status) && state.orgLink.has(linked(o) ? 'in' : 'out') && state.verify.has(o.verify.level);
   const orgInits = id => D.initiatives.filter(it => it.members.includes(id));
@@ -568,7 +570,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     D.areas.forEach(a => document.querySelectorAll('#map .sr-' + a.id).forEach(e => { e.style.display = state.areas.has(a.id) ? '' : 'none'; }));
     document.querySelectorAll('.card').forEach(c => { c.hidden = !initVisible(initById[c.dataset.id]); });
     const no = D.orgs.filter(orgVisible).length, ni = D.initiatives.filter(initVisible).length;
-    const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3 && state.approved.size === 2 && state.score.size === SBANDS.length;
+    const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3 && state.approved.size === 2 && state.minScore === 0;
     document.getElementById('showing').textContent = all ? `Showing everything: ${no} organisations, ${ni} initiatives.` : `Showing ${no} of ${D.orgs.length} organisations and ${ni} of ${D.initiatives.length} initiatives.`;
     document.getElementById('showAll').hidden = all;
     if (!state.sel && anyHits()) renderPanel();
@@ -765,20 +767,22 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     toggleChip(approvedChips, state.approved, 'yes', tick, 'Verified', nApproved);
     toggleChip(approvedChips, state.approved, 'no', h('span', null, ''), 'Not verified yet', D.initiatives.length - nApproved);
   }
-  // Score: probability bands (verify.score), initiatives only; the row shows only when the region has scores
+  // Score: a minimum-score slider (verify.score), initiatives only; the row shows only when the region has scores
   if (D.initiatives.some(it => typeof it.verify.score === 'number')) {
     $id('scoreRow').hidden = false;
-    const scoreChips = $id('scoreChips');
-    SBANDS.forEach(b => { const n = D.initiatives.filter(it => scoreBand(it) === b.k).length; if (!n) return;
-      const ic = h('span'); ic.style.cssText = 'width:10px;height:10px;border-radius:2px;display:inline-block;background:' + b.c;
-      toggleChip(scoreChips, state.score, b.k, ic, b.label, n); });
+    const sm = $id('scoreMin'), out = $id('scoreMinOut'), cnt = $id('scoreMinN');
+    const upd = () => { state.minScore = +sm.value; out.textContent = sm.value + '%';
+      cnt.textContent = '(' + D.initiatives.filter(it => state.minScore === 0 || (typeof it.verify.score === 'number' && it.verify.score >= state.minScore)).length + ' initiatives)';
+      sm.style.setProperty('--p', sm.value + '%'); };
+    sm.addEventListener('input', () => { upd(); applyFilters(); });
+    upd();
   }
   const linkChips = document.getElementById('linkChips');
   const linkIcon = solid => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 22); s.setAttribute('height', 12); s.setAttribute('viewBox', '0 0 22 12'); el('line', { x1: 1, y1: 6, x2: 21, y2: 6, stroke: 'var(--muted)', 'stroke-width': 2, 'stroke-dasharray': solid ? '' : '2 3' }, s); return s; };
   toggleChip(linkChips, state.orgLink, 'in', linkIcon(true), 'In an initiative', D.orgs.filter(o => linked(o)).length);
   toggleChip(linkChips, state.orgLink, 'out', linkIcon(false), 'Not in an initiative yet', D.orgs.filter(o => !linked(o)).length);
   document.getElementById('showAll').addEventListener('click', () => {
-    D.areas.forEach(a => state.areas.add(a.id)); D.orgs.forEach(o => state.orgStatus.add(o.status)); state.orgLink.add('in'); state.orgLink.add('out'); VORDER.forEach(k => state.verify.add(k)); Object.keys(PHASE).forEach(k => state.phase.add(k)); state.approved.add('yes'); state.approved.add('no'); SBANDS.forEach(b => state.score.add(b.k));
+    D.areas.forEach(a => state.areas.add(a.id)); D.orgs.forEach(o => state.orgStatus.add(o.status)); state.orgLink.add('in'); state.orgLink.add('out'); VORDER.forEach(k => state.verify.add(k)); Object.keys(PHASE).forEach(k => state.phase.add(k)); state.approved.add('yes'); state.approved.add('no'); state.minScore = 0; const sm = $id('scoreMin'); if (sm) { sm.value = 0; sm.dispatchEvent(new Event('input')); }
     document.querySelectorAll('.filterbar .chip').forEach(b => b.setAttribute('aria-pressed', 'true'));
     applyFilters();
   });
