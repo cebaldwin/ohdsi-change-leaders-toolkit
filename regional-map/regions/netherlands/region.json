@@ -25,8 +25,7 @@
     "none": "No known OMOP activity"
   },
   "feedback": {
-    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001",
-    "initiativesSheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=2001"
+    "sheet": "https://docs.google.com/spreadsheets/d/1BiGjt2EWrOG_C3Ok4xXDZV0AteRkry7qhP6ZUL8KMg0/edit#gid=1001"
   },
   "verify": {
     "nodeLabel": "From OHDSI NL meetings and notes",
