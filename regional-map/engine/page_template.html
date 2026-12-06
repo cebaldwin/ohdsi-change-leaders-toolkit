@@ -136,6 +136,10 @@ h1 { font: 700 clamp(26px, 4vw, 36px)/1.15 var(--font-body); margin: 0; text-wra
 .pill i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .vpill { font-weight: 600; }
 .vpill i { flex: none; }
+.vscore { margin-top: 8px; }
+.vscore .bar { height: 6px; border-radius: 3px; background: var(--line); margin: 4px 0 2px; overflow: hidden; }
+.vscore .bar span { display: block; height: 100%; background: var(--navy); }
+.vscore.hi .bar span { background: var(--v-ok); }
 .apill { font-weight: 600; background: transparent; color: var(--v-ok); box-shadow: inset 0 0 0 1.5px var(--v-ok); }
 .verify { margin: 10px 0 4px; padding: 10px 12px; border-radius: 8px; background: var(--faint); font-size: 13px; }
 .verify p { margin: 6px 0 0; }
@@ -584,7 +588,14 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       toconfirm: 'Still to confirm: ' + v.note.charAt(0).toLowerCase() + v.note.slice(1),
     }[v.level];
     d.append(h('p', null, txt));
-    if (v.approved) d.append(h('p', null, ((CFG.verify && CFG.verify.approvedText) || 'Verified on {date}: its sources were judged {score}% likely correct, with an official or peer-reviewed source and nothing left to confirm.').replace('{date}', v.approved.date).replace('{score}', v.approved.score)));
+    if (typeof v.score === 'number') {
+      const sc = h('div', 'vscore' + (v.score >= 95 ? ' hi' : ''));
+      const t = h('p'); t.append(h('b', null, 'Chance it is shown correctly: ' + v.score + '%'));
+      t.title = 'Estimated by the OKR 1 team from the quality of the sources and how many agree; a judgement, not a measured value. 95% or higher, with an official or peer-reviewed source and nothing left to confirm, counts as verified.';
+      const bar = h('div', 'bar'); const fill = h('span'); fill.style.width = v.score + '%'; bar.append(fill); bar.setAttribute('aria-hidden', 'true');
+      sc.append(t, bar); if (v.scoreWhy) sc.append(h('p', 'sub', v.scoreWhy)); d.append(sc);
+    }
+    if (v.approved) d.append(h('p', null, ((CFG.verify && CFG.verify.approvedText) || 'Verified on {date}: scored 95% or higher, with an official or peer-reviewed source and nothing left to confirm.').replace('{date}', v.approved.date).replace('{score}', v.approved.score)));
     if (v.sheet) { const p = h('p'); const a = h('a', null, (v.level === 'confirmed' ? 'Something changed? Update ' : 'Know ' ) + name + (v.level === 'confirmed' ? '' : '? Confirm or correct it') + ' in its row of the feedback sheet \u2197'); a.href = v.sheet; a.target = '_blank'; a.rel = 'noopener'; p.append(a); d.append(p); }
     return d;
   }
