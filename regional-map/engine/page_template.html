@@ -136,6 +136,7 @@ h1 { font: 700 clamp(26px, 4vw, 36px)/1.15 var(--font-body); margin: 0; text-wra
 .pill i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .vpill { font-weight: 600; }
 .vpill i { flex: none; }
+.apill { font-weight: 600; background: transparent; color: var(--v-ok); box-shadow: inset 0 0 0 1.5px var(--v-ok); }
 .verify { margin: 10px 0 4px; padding: 10px 12px; border-radius: 8px; background: var(--faint); font-size: 13px; }
 .verify p { margin: 6px 0 0; }
 .verify a { color: var(--navy); font-weight: 600; }
@@ -572,8 +573,9 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   const VORDER = ['confirmed', 'node', 'public', 'toconfirm'];
   function vDot(level) { const i = document.createElement('i'); const v = VERIFY[level]; if (v.fill) i.style.background = v.c; else i.style.boxShadow = 'inset 0 0 0 2px ' + v.c; return i; }
   function verifyPill(level) { const p = h('span', 'pill vpill'); p.append(vDot(level), VERIFY[level].label); return p; }
+  function approvedPill(a) { const p = h('span', 'pill apill', '\u2713 Verified'); p.title = 'Verified ' + a.date + ': ' + a.score + '% likely correct'; return p; }
   function verifyBox(v, name) {
-    const d = h('div', 'verify'); d.append(verifyPill(v.level));
+    const d = h('div', 'verify'); d.append(verifyPill(v.level)); if (v.approved) { d.append(' ', approvedPill(v.approved)); }
     const txt = {
       confirmed: 'Checked by ' + v.note + '.',
       node: CFG.verify.nodeText,
@@ -581,6 +583,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       toconfirm: 'Still to confirm: ' + v.note.charAt(0).toLowerCase() + v.note.slice(1),
     }[v.level];
     d.append(h('p', null, txt));
+    if (v.approved) d.append(h('p', null, ((CFG.verify && CFG.verify.approvedText) || 'Verified on {date}: its sources were judged {score}% likely correct, with an official or peer-reviewed source and nothing left to confirm.').replace('{date}', v.approved.date).replace('{score}', v.approved.score)));
     if (v.sheet) { const p = h('p'); const a = h('a', null, (v.level === 'confirmed' ? 'Something changed? Update ' : 'Know ' ) + name + (v.level === 'confirmed' ? '' : '? Confirm or correct it') + ' in its row of the feedback sheet \u2197'); a.href = v.sheet; a.target = '_blank'; a.rel = 'noopener'; p.append(a); d.append(p); }
     return d;
   }
@@ -588,7 +591,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const all = [...D.orgs, ...D.initiatives], n = all.length;
     const cnt = Object.fromEntries(VORDER.map(k => [k, all.filter(x => x.verify.level === k).length]));
     const box = $id('vprogress'); box.replaceChildren();
-    const p = h('div'); p.append(h('b', null, cnt.confirmed + ' of ' + n), ' organisations and initiatives confirmed by people involved; ', h('b', null, String(cnt.toconfirm)), ' have a key point still to confirm.');
+    const p = h('div'); p.append(h('b', null, cnt.confirmed + ' of ' + n), ' organisations and initiatives confirmed by people involved; ', h('b', null, String(cnt.toconfirm)), ' have a key point still to confirm.'); const nApp = all.filter(x => x.verify.approved).length; if (nApp) p.append(' ', h('b', null, String(nApp)), ' initiatives verified.');
     const bar = h('div', 'vbar'); bar.setAttribute('aria-hidden', 'true');
     VORDER.forEach(k => { const sp = document.createElement('span'); sp.style.width = (100 * cnt[k] / n) + '%'; sp.style.background = VERIFY[k].c; if (!VERIFY[k].fill) sp.style.background = 'repeating-linear-gradient(45deg,' + VERIFY[k].c + ' 0 3px,transparent 3px 6px)'; bar.append(sp); });
     const key = h('div', 'vkey'); VORDER.forEach(k => { const sp = h('span'); sp.append(vDot(k), VERIFY[k].short + ' ' + cnt[k]); key.append(sp); });
@@ -749,7 +752,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   const cards = $id('cards');
   D.initiatives.forEach(it => {
     const c = h('button', 'card'); c.type = 'button'; c.dataset.id = it.id;
-    const tg = h('div', 'tags'); tg.append(h('span', 'pill', it.status)); it.areas.forEach(a => tg.append(areaPill(a))); tg.append(verifyPill(it.verify.level));
+    const tg = h('div', 'tags'); tg.append(h('span', 'pill', it.status)); it.areas.forEach(a => tg.append(areaPill(a))); tg.append(verifyPill(it.verify.level)); if (it.verify.approved) tg.append(approvedPill(it.verify.approved));
     c.append(h('h3', null, it.label), h('div', 'who', it.members.map(m => orgById[m].label).join(' · ')), tg, h('p', null, it.desc));
     if (it.open) { const q = h('p', 'q'); const b = h('b', null, 'Open: '); q.append(b, it.open); c.append(q); }
     c.addEventListener('click', () => { select({ kind: 'init', id: it.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
