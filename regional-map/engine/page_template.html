@@ -235,6 +235,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   <div class="controls" role="group" aria-label="Show organisations and initiatives by how they were checked">
     <span class="label">Checked</span>
     <span id="verifyChips" class="controls"></span>
+    <span id="approvedChips" class="controls"></span>
   </div>
   </div>
   <div class="vprogress" id="vprogress" aria-live="polite"></div>
@@ -293,7 +294,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (!s.size) s.add('aware');
     orgAreas[o.id] = D.areas.map(a => a.id).filter(a => s.has(a));
   });
-  const state = { areas: new Set(D.areas.map(a => a.id)), orgStatus: new Set(D.orgs.map(o => o.status)), orgLink: new Set(['in', 'out']), verify: new Set(['confirmed', 'node', 'public', 'toconfirm']), phase: new Set(['running', 'planned', 'ended']), sel: null, q: '', hits: null };
+  const state = { areas: new Set(D.areas.map(a => a.id)), orgStatus: new Set(D.orgs.map(o => o.status)), orgLink: new Set(['in', 'out']), approved: new Set(['yes', 'no']), verify: new Set(['confirmed', 'node', 'public', 'toconfirm']), phase: new Set(['running', 'planned', 'ended']), sel: null, q: '', hits: null };
 
   function el(tag, attrs, parent) {
     const e = document.createElementNS(NS, tag);
@@ -488,7 +489,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') select(null); });
 
-  const initVisible = it => it.areas.some(a => state.areas.has(a)) && state.verify.has(it.verify.level) && state.phase.has(it.phase);
+  const initVisible = it => it.areas.some(a => state.areas.has(a)) && state.verify.has(it.verify.level) && state.phase.has(it.phase) && state.approved.has(it.verify.approved ? 'yes' : 'no');
   const linked = o => D.initiatives.some(it => it.members.includes(o.id));
   const orgVisible = o => state.orgStatus.has(o.status) && state.orgLink.has(linked(o) ? 'in' : 'out') && state.verify.has(o.verify.level);
   const orgInits = id => D.initiatives.filter(it => it.members.includes(id));
@@ -557,7 +558,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     D.areas.forEach(a => document.querySelectorAll('#map .sr-' + a.id).forEach(e => { e.style.display = state.areas.has(a.id) ? '' : 'none'; }));
     document.querySelectorAll('.card').forEach(c => { c.hidden = !initVisible(initById[c.dataset.id]); });
     const no = D.orgs.filter(orgVisible).length, ni = D.initiatives.filter(initVisible).length;
-    const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3;
+    const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3 && state.approved.size === 2;
     document.getElementById('showing').textContent = all ? `Showing everything: ${no} organisations, ${ni} initiatives.` : `Showing ${no} of ${D.orgs.length} organisations and ${ni} of ${D.initiatives.length} initiatives.`;
     document.getElementById('showAll').hidden = all;
     if (!state.sel && anyHits()) renderPanel();
@@ -739,12 +740,20 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   });
   const verifyChips = document.getElementById('verifyChips');
   VORDER.forEach(k => { const ic = vDot(k); ic.style.cssText += ';width:10px;height:10px;border-radius:50%;display:inline-block'; toggleChip(verifyChips, state.verify, k, ic, VERIFY[k].short, D.orgs.filter(o => o.verify.level === k).length + D.initiatives.filter(it => it.verify.level === k).length); });
+  // Verified: an extra mark on top of the check level (verify.approved); filters initiatives only, like the phase chips
+  const approvedChips = document.getElementById('approvedChips');
+  const nApproved = D.initiatives.filter(it => it.verify.approved).length;
+  if (nApproved) {
+    const tick = h('span', null, '\u2713'); tick.style.cssText = 'color:var(--v-ok);font-weight:700';
+    toggleChip(approvedChips, state.approved, 'yes', tick, 'Verified', nApproved);
+    toggleChip(approvedChips, state.approved, 'no', h('span', null, ''), 'Not verified yet', D.initiatives.length - nApproved);
+  }
   const linkChips = document.getElementById('linkChips');
   const linkIcon = solid => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 22); s.setAttribute('height', 12); s.setAttribute('viewBox', '0 0 22 12'); el('line', { x1: 1, y1: 6, x2: 21, y2: 6, stroke: 'var(--muted)', 'stroke-width': 2, 'stroke-dasharray': solid ? '' : '2 3' }, s); return s; };
   toggleChip(linkChips, state.orgLink, 'in', linkIcon(true), 'In an initiative', D.orgs.filter(o => linked(o)).length);
   toggleChip(linkChips, state.orgLink, 'out', linkIcon(false), 'Not in an initiative yet', D.orgs.filter(o => !linked(o)).length);
   document.getElementById('showAll').addEventListener('click', () => {
-    D.areas.forEach(a => state.areas.add(a.id)); D.orgs.forEach(o => state.orgStatus.add(o.status)); state.orgLink.add('in'); state.orgLink.add('out'); VORDER.forEach(k => state.verify.add(k)); Object.keys(PHASE).forEach(k => state.phase.add(k));
+    D.areas.forEach(a => state.areas.add(a.id)); D.orgs.forEach(o => state.orgStatus.add(o.status)); state.orgLink.add('in'); state.orgLink.add('out'); VORDER.forEach(k => state.verify.add(k)); Object.keys(PHASE).forEach(k => state.phase.add(k)); state.approved.add('yes'); state.approved.add('no');
     document.querySelectorAll('.filterbar .chip').forEach(b => b.setAttribute('aria-pressed', 'true'));
     applyFilters();
   });
