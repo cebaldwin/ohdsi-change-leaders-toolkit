@@ -71,7 +71,7 @@ steps), what comes next (a first Dutch card for university hospital leadership, 
 where the cards were first presented. It was first made for the OHDSI NL OKR 1 deck of 1 Dec 2026, then
 adapted and added as slide 2 (now slide 4, after the menu and the "Why Battle Cards?" slide) of the OHDSI Battle Cards deck and slide 42 of the participant deck.
 There is no spec or PPTX for it here. If the series changes (new cards, versions), update its
-footnote (now "Sixteen OHDSI Battle Cards so far…" in the OHDSI Battle Cards deck; since 3 Dec 2026 its "New" line is replaced by "Where the cards come from:" with a link to 10xSpeaker lesson 6 and to slide `bc_10x`; the participant deck still says seven) in both decks.
+footnote (now "Sixteen OHDSI Battle Cards so far…" in the OHDSI Battle Cards deck; since 3 Dec 2026 its "New" line is replaced by "Where the cards come from:" with a link to 10xSpeaker lesson 6 and to slide `bc_10x`; in the participant deck, since 6 Dec 2026, "Sixteen OHDSI Battle Cards so far (Dec 2026)…", linking to the OHDSI Battle Cards deck for cards 07–15, and its "Coming next" line is now "Since then: nine Dutch OHDSI Battle Cards (07–15)…") in both decks. The participant deck keeps only the blank card and cards 01–06, as presented at the tutorial.
 
 ## How to make or change a card
 
