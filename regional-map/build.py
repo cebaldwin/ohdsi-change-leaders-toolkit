@@ -35,6 +35,10 @@ Optional: --overlay FILE applies a private overlay before building: a JSON file
 {"files": {"data.json": [["text in the repo", "text to use instead"], ...], "footer.html": [...]}}.
 Use it for details a node publishes on its own map but keeps out of this repository (for example the
 names of its own reviewers). Every "text in the repo" must occur in that file, or the build stops.
+The overlay may also hold structured changes, applied after the text replacements:
+    "region": {...}                       keys merged into region.json (e.g. "members", see README)
+    "data": {"orgs": {"<id>": {...}},     fields set on existing organisations (e.g. {"member": true})
+             "addOrgs": [{...}, ...]}     extra organisations, in the same shape as in data.json
 Python 3.8+ standard library only.
 """
 import argparse
@@ -77,6 +81,8 @@ def check(data, cfg):
             errs.append(f"{where}: status {o.get('status')!r}; use one of {sorted(STATUSES)}")
         if o.get("verify", {}).get("level") not in LEVELS:
             errs.append(f"{where}: verify.level must be one of {sorted(LEVELS)}")
+        if "member" in o and not isinstance(o["member"], bool):
+            errs.append(f"{where}: member must be true or false")
     inits = set()
     for it in data.get("initiatives", []):
         where = f"initiative {it.get('id')!r}"
@@ -137,7 +143,21 @@ def load_overlay(path):
     if not path:
         return {}
     ov = json.loads(Path(path).read_text(encoding="utf-8"))
-    return ov.get("files", {})
+    files = dict(ov.get("files", {}))
+    files["__region__"] = ov.get("region", {})
+    files["__data__"] = ov.get("data", {})
+    return files
+
+
+def patch_data(data, patch):
+    """Apply an overlay's structured "data" patch: set fields on organisations, add organisations."""
+    orgs = {o["id"]: o for o in data.get("orgs", [])}
+    for oid, fields in patch.get("orgs", {}).items():
+        if oid not in orgs:
+            sys.exit(f"overlay: organisation {oid!r} is not in data.json")
+        orgs[oid].update(fields)
+    data["orgs"] = data.get("orgs", []) + list(patch.get("addOrgs", []))
+    return data
 
 
 def read_part(region_dir, name, overlay):
@@ -155,8 +175,8 @@ def read_part(region_dir, name, overlay):
 def build(region_dir, out=None, overlay=None):
     region_dir = Path(region_dir)
     ov = load_overlay(overlay)
-    cfg = json.loads(read_part(region_dir, "region.json", ov))
-    data = json.loads(read_part(region_dir, "data.json", ov))
+    cfg = {**json.loads(read_part(region_dir, "region.json", ov)), **ov.get("__region__", {})}
+    data = patch_data(json.loads(read_part(region_dir, "data.json", ov)), ov.get("__data__", {}))
     errs = check(data, cfg)
     if errs:
         print("Problems in the region files:", *errs, sep="\n  - ", file=sys.stderr)

@@ -79,6 +79,7 @@ Dutch example).
 | `orgs[].label` / `name` | Short name on the map / full name in the panel |
 | `orgs[].facts` | Short sentences, each ending with its source in brackets where possible |
 | `orgs[].ideas` | Optional `{ "type": "...", "text": "..." }` collaboration ideas (shown as not verified) |
+| `orgs[].member` | Optional `true`: the node has at least one member in this organisation (needs `members` in `region.json`). Usually set from a private overlay, see below |
 | `initiatives[].status` | Free text shown on the initiative card, e.g. "Running (test)" |
 | `initiatives[].phase` | `running`, `planned` or `ended` (drives the phase filter and the dashed outline) |
 | `verify.level` | `confirmed` (checked by someone involved; put who and when in `note`), `node` (from node meetings or notes), `public` (from public sources), `toconfirm` (put what is open in `note`) |
@@ -100,6 +101,11 @@ See [`regions/_starter/region.json`](regions/_starter/region.json) for every fie
   "Answer" link to its row.
 - `statusLabels`, `verify` and `texts`: wording that names your node.
 - `extraQuestions`: `[["Topic", "question"]]` added to the open questions.
+- `members` (optional): turns on the member layer when some organisations have `"member": true`. Keys:
+  `label` (e.g. "OHDSI NL member"), `yes` and `no` (the line in an organisation's panel), `chipYes`
+  and `chipNo` (the filter options) and `source` (shown under "Where … has members"). The layer adds a pink
+  dot beside member organisations, a filter row, a line in the panel and a coverage section below the map
+  (members per sector, members without known OMOP work, OMOP work without a member). Without it, nothing shows.
 - `battleCards`: `cards` (`"07": {"label": ..., "url": "https://...", "local": true}`; `local`
   marks cards written for this region), `byCategory` and `byOrg` (which cards fit, best first;
   `byOrg` overrides the category), `categoryNotes`, and the three panel notes
@@ -123,6 +129,23 @@ python3 regional-map/build.py regional-map/regions/my-region --overlay ~/private
 
 Each pair replaces text in that region file before the build; the build stops if a text is not found,
 so the overlay can't silently go stale.
+
+The overlay can also add structured data, applied after the text replacements. Use it for lists a node
+shares with its own map but not with a public repository, such as the organisations where it has members:
+
+```json
+{
+  "region": { "members": { "label": "Node member", "yes": "...", "no": "...", "source": "..." } },
+  "data": {
+    "orgs": { "hospa": { "member": true } },
+    "addOrgs": [{ "id": "newco", "label": "NewCo", "name": "NewCo", "cat": "svc", "status": "none",
+                  "facts": [], "ideas": [], "member": true, "verify": { "level": "node", "note": "", "sheet": null } }]
+  }
+}
+```
+
+`region` keys are merged into `region.json`; `data.orgs` sets fields on existing organisations (the build
+stops on an unknown id); `data.addOrgs` adds organisations in the same shape as in `data.json`.
 
 ## Good practice
 
