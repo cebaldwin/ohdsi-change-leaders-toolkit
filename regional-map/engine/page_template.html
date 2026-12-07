@@ -153,6 +153,11 @@ details.more[open] > summary { margin-bottom: 10px; }
 .pill i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .vpill { font-weight: 600; }
 .vpill i { flex: none; }
+.cscore { display: flex; align-items: center; gap: 6px; font: 500 13px/1.2 var(--font-label); color: var(--muted); }
+.cscore b { color: var(--ink); font-weight: 700; }
+.cscore .bar { flex: 1; max-width: 110px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-left: 4px; }
+.cscore .bar span { display: block; height: 100%; background: var(--navy); }
+.cscore.hi .bar span { background: var(--v-ok); }
 .vscore { margin-top: 8px; }
 .vscore .bar { height: 6px; border-radius: 3px; background: var(--line); margin: 4px 0 2px; overflow: hidden; }
 .vscore .bar span { display: block; height: 100%; background: var(--navy); }
@@ -811,7 +816,13 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   [...D.initiatives].sort((x, y) => scoreOf(y) - scoreOf(x)).forEach(it => {
     const c = h('button', 'card'); c.type = 'button'; c.dataset.id = it.id;
     const tg = h('div', 'tags'); tg.append(h('span', 'pill', it.status)); it.areas.forEach(a => tg.append(areaPill(a))); tg.append(verifyPill(it.verify.level)); if (it.verify.approved) tg.append(approvedPill(it.verify.approved));
-    c.append(h('h3', null, it.label), h('div', 'who', it.members.map(m => orgById[m].label).join(' · ')), tg, h('p', null, it.desc));
+    let cs = null;
+    if (typeof it.verify.score === 'number') {
+      cs = h('div', 'cscore' + (it.verify.score >= 95 ? ' hi' : ''));
+      const bar = h('span', 'bar'); const fill = h('span'); fill.style.width = it.verify.score + '%'; bar.append(fill); bar.setAttribute('aria-hidden', 'true');
+      cs.append(h('span', null, 'Confidence score '), h('b', null, it.verify.score + '%'), bar);
+    }
+    c.append(h('h3', null, it.label)); if (cs) c.append(cs); c.append(h('div', 'who', it.members.map(m => orgById[m].label).join(' · ')), tg, h('p', null, it.desc));
     if (it.open) { const q = h('p', 'q'); const b = h('b', null, 'Open: '); q.append(b, it.open); c.append(q); }
     c.addEventListener('click', () => { select({ kind: 'init', id: it.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
     cards.append(c);
