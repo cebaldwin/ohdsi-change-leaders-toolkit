@@ -880,7 +880,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     d.querySelector('.cln').textContent = n + (n === 1 ? ' change' : ' changes');
   });
   const clLink = document.querySelector('.draft a[href="#changelog"]');
-  if (clLink) clLink.addEventListener('click', () => { const d = document.querySelector('#changelog details.cl'); if (d) d.open = true; });
+  if (clLink) clLink.addEventListener('click', () => { const w = document.getElementById('clAll'); if (w) w.open = true; const d = document.querySelector('#changelog details.cl'); if (d) d.open = true; });
 
   renderProgress();
   applyFilters();
