@@ -19,7 +19,6 @@
     "lead": "Leads the node",
     "active": "Known OMOP work",
     "planned": "Planning OMOP work",
-    "engaged": "Engaged with the node",
     "declined": "Declined OMOP",
     "none": "No known OMOP activity"
   },
@@ -29,7 +28,7 @@
     "nodeText": "Reported at node meetings or in notes; nobody involved has checked it yet."
   },
   "texts": {
-    "overviewEngaged": "{n} more organisations are engaged with the node. Most of the rim has no known OMOP activity yet: that is where awareness work would start.",
+    "overviewEngaged": "{n} organisations are connected with the node (a pink ring beside them on the map). Most of the rim has no known OMOP activity yet: that is where awareness work would start.",
     "noFacts": "Nothing confirmed yet. Does anyone in the node know someone here?"
   },
   "extraQuestions": [],

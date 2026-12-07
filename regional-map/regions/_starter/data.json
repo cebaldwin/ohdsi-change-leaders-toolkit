@@ -99,7 +99,8 @@
    "label": "Agency D",
    "name": "Example Health Data Agency D",
    "cat": "gov",
-   "status": "engaged",
+   "status": "none",
+   "engaged": true,
    "facts": [
     "Attended a node meeting."
    ],

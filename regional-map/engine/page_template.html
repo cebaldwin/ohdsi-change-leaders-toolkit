@@ -296,7 +296,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <span id="statusChips" class="controls"></span>
   </div>
   <div class="controls" role="group" aria-labelledby="memberRowLabel" id="memberRow" hidden>
-    <span class="label" id="memberRowLabel"></span>
+    <span class="label" id="memberRowLabel" title="How each organisation is connected with the node: through a member, or engaged through meetings and projects"></span>
     <span id="memberChips" class="controls"></span>
   </div>
   <div class="controls" role="group" aria-label="Show organisations by whether they are in an initiative">
@@ -351,7 +351,21 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   };
   // ---- node members (optional): organisations where the node has at least one member (region config "members")
   const MB = CFG.members || null, HASM = !!(MB && D.orgs.some(o => o.member));
-  const mKey = o => (o.member ? 'yes' : 'no');
+  // ---- connection with the node: a member there (private overlay) > engaged (meetings, projects) > not connected yet.
+  // Separate from OMOP status, which only says how far the organisation is with OMOP.
+  const CN = CFG.connection || {};
+  const isEng = o => !!(o.engaged || o.status === 'engaged');
+  const cKey = o => (HASM && o.member) ? 'member' : o.status === 'lead' ? 'lead' : isEng(o) ? 'engaged' : 'none';
+  const CKEYS = ['member', 'engaged', 'none'].filter(k => D.orgs.some(o => cKey(o) === k));
+  const HASC = CKEYS.length > 1;
+  const CLABEL = {
+    member: HASM ? (MB.chipYes || 'Has a member') : '',
+    engaged: HASM ? (CN.engagedNoMember || 'Engaged, no member yet') : (CN.engaged || 'Engaged with ' + CFG.hub.label),
+    none: CN.none || 'Not connected yet',
+  };
+  const connected = o => cKey(o) !== 'none';
+  function engagedDot(g, a, r) { const d = r + 8; el('circle', { r: 3, cx: (-Math.cos(a) * d).toFixed(1), cy: (-Math.sin(a) * d).toFixed(1), fill: 'var(--surface)', stroke: 'var(--member)', 'stroke-width': 1.4, class: 'mdot' }, g); }
+  function engagedIcon() { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 16); s.setAttribute('height', 16); s.setAttribute('viewBox', '-8 -8 16 16'); el('circle', { r: 3.6, fill: 'none', stroke: 'var(--member)', 'stroke-width': 1.6 }, s); return s; }
   function memberDot(g, a, r) { const d = r + 8; el('circle', { r: 3.4, cx: (-Math.cos(a) * d).toFixed(1), cy: (-Math.sin(a) * d).toFixed(1), fill: 'var(--member)', stroke: 'var(--surface)', 'stroke-width': 1, class: 'mdot' }, g); }
   function memberIcon() { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 16); s.setAttribute('height', 16); s.setAttribute('viewBox', '-8 -8 16 16'); el('circle', { r: 4, fill: 'var(--member)', stroke: 'var(--surface)', 'stroke-width': 1 }, s); return s; }
   const SHORT = Object.fromEntries(D.categories.map(c => [c.id, c.short || c.label]));
@@ -376,7 +390,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (!s.size) s.add('aware');
     orgAreas[o.id] = D.areas.map(a => a.id).filter(a => s.has(a));
   });
-  const state = { areas: new Set(D.areas.map(a => a.id)), orgStatus: new Set(D.orgs.map(o => o.status)), orgLink: new Set(['in', 'out']), minScore: 0, verify: new Set(['confirmed', 'node', 'public', 'toconfirm']), phase: new Set(['running', 'planned', 'ended']), member: new Set(['yes', 'no']), sel: null, q: '', hits: null };
+  const state = { areas: new Set(D.areas.map(a => a.id)), orgStatus: new Set(D.orgs.map(o => o.status)), orgLink: new Set(['in', 'out']), minScore: 0, verify: new Set(['confirmed', 'node', 'public', 'toconfirm']), phase: new Set(['running', 'planned', 'ended']), member: new Set(CKEYS), sel: null, q: '', hits: null };
 
   function el(tag, attrs, parent) {
     const e = document.createElementNS(NS, tag);
@@ -510,11 +524,11 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const g = el('g', { class: 'node dimmable', transform: `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})` }, gOrgs);
     supportRing(g, orgAreas[o.id], st.r);
     drawStatus(g, o.status, st.r);
-    if (HASM && o.member) memberDot(g, p.a, st.r);
+    if (cKey(o) === 'member') memberDot(g, p.a, st.r); else if (cKey(o) === 'engaged') engagedDot(g, p.a, st.r);
     const deg = p.a * 180 / Math.PI; const left = Math.cos(p.a) < 0;
     const t = el('text', { class: 'org-label ' + o.status, transform: `rotate(${left ? deg + 180 : deg})`, x: left ? -(st.r + 9) : st.r + 9, y: 4, 'text-anchor': left ? 'end' : 'start' }, g);
     t.textContent = o.label;
-    nodeA11y(g, `${o.name}, ${STATUS[o.status].label}` + (HASM && o.member ? ', ' + MB.label : ''));
+    nodeA11y(g, `${o.name}, ${STATUS[o.status].label}` + (cKey(o) === 'member' ? ', ' + MB.label : cKey(o) === 'engaged' ? ', ' + CLABEL.engaged : ''));
     hookup(g, { kind: 'org', id: o.id });
     nodeEls['o:' + o.id] = g;
   });
@@ -574,7 +588,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
 
   const initVisible = it => it.areas.some(a => state.areas.has(a)) && state.verify.has(it.verify.level) && state.phase.has(it.phase) && (state.minScore === 0 || (typeof it.verify.score === 'number' && it.verify.score >= state.minScore));
   const linked = o => D.initiatives.some(it => it.members.includes(o.id));
-  const orgVisible = o => (!HASM || state.member.has(mKey(o))) && state.orgStatus.has(o.status) && state.orgLink.has(linked(o) ? 'in' : 'out') && state.verify.has(o.verify.level);
+  const orgVisible = o => (!HASC || cKey(o) === 'lead' || state.member.has(cKey(o))) && state.orgStatus.has(o.status) && state.orgLink.has(linked(o) ? 'in' : 'out') && state.verify.has(o.verify.level);
   const orgInits = id => D.initiatives.filter(it => it.members.includes(id));
 
   function highlight(ref) {
@@ -592,7 +606,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
 
   // ---- search: matching items glow; their links and partners light up
   const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const orgText = Object.fromEntries(D.orgs.map(o => [o.id, norm([o.label, o.name, o.city || '', catLabel(o.cat), STATUS[o.status].label, HASM && o.member ? MB.label : '', ...o.facts].join(' '))]));
+  const orgText = Object.fromEntries(D.orgs.map(o => [o.id, norm([o.label, o.name, o.city || '', catLabel(o.cat), STATUS[o.status].label, cKey(o) === 'member' ? MB.label : cKey(o) === 'engaged' ? CLABEL.engaged : '', ...o.facts].join(' '))]));
   const initText = Object.fromEntries(D.initiatives.map(it => [it.id, norm([it.label, it.status, it.desc, it.open, ...it.areas.map(areaLabel)].join(' '))]));
   const anyHits = () => state.hits && (state.hits.orgs.length || state.hits.inits.length);
   function restore() { if (state.sel) highlight(state.sel); else if (anyHits()) searchHighlight(); else highlight(null); }
@@ -642,7 +656,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     document.querySelectorAll('.card').forEach(c => { c.hidden = !initVisible(initById[c.dataset.id]); });
     if (onCardsFiltered) onCardsFiltered();
     const no = D.orgs.filter(orgVisible).length, ni = D.initiatives.filter(initVisible).length;
-    const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3 && state.member.size === 2 && state.minScore === 0;
+    const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3 && (!HASC || state.member.size === CKEYS.length) && state.minScore === 0;
     document.getElementById('showing').textContent = all ? `Showing everything: ${no} organisations, ${ni} initiatives.` : `Showing ${no} of ${D.orgs.length} organisations and ${ni} of ${D.initiatives.length} initiatives.`;
     document.getElementById('showAll').hidden = all;
     if (!state.sel && anyHits()) renderPanel();
@@ -745,7 +759,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (!ref) {
       panel.append(h('h2', null, 'Overview'));
       const known = D.orgs.filter(o => ['lead', 'active', 'planned'].includes(o.status)).length;
-      const eng = D.orgs.filter(o => o.status === 'engaged').length;
+      const eng = D.orgs.filter(connected).length;
       const stats = h('div', 'stats');
       [[D.orgs.length, 'organisations'], [D.initiatives.length, 'initiatives'], [known, 'organisations with known or planned OMOP work']].forEach(([n, l]) => { const s = h('div', 'stat'); s.append(h('b', null, n), h('span', null, l)); stats.append(s); });
       panel.append(stats);
@@ -753,7 +767,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       panel.append(h('h3', null, 'Organisation status'));
       const lg = h('div', 'legend');
       Object.keys(STATUS).filter(s => D.orgs.some(o => o.status === s)).forEach(s => { const d = h('div'); d.append(legendSvg(s), STATUS[s].label); lg.append(d); });
-      if (HASM) { const d = h('div'); d.append(memberIcon(), MB.label + ' (' + D.orgs.filter(o => o.member).length + ' organisations)'); lg.append(d); }
+      if (CKEYS.includes('member')) { const d = h('div'); d.append(memberIcon(), MB.label + ' (' + D.orgs.filter(o => cKey(o) === 'member').length + ' organisations)'); lg.append(d); }
+      if (CKEYS.includes('engaged')) { const d = h('div'); d.append(engagedIcon(), CLABEL.engaged + ' (' + D.orgs.filter(o => cKey(o) === 'engaged').length + ')'); lg.append(d); }
       panel.append(lg);
       panel.append(h('h3', null, 'How the node could support'));
       const tg = h('div', 'tags'); D.areas.forEach(a => tg.append(areaPill(a.id))); panel.append(tg);
@@ -765,10 +780,12 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       panel.append(h('h2', null, o.name));
       const tg = h('div', 'tags'); const c = h('span', 'pill', catLabel(o.cat)); tg.append(statusPill(o.status), c);
       if (o.city) { const cp = h('span', 'pill', '\u{1F4CD} ' + o.city); cp.title = 'Location'; tg.append(cp); }
-      if (HASM && o.member) { const mp = h('span', 'pill mpill'); mp.append(memberIcon(), MB.label); tg.append(mp); }
+      if (cKey(o) === 'member') { const mp = h('span', 'pill mpill'); mp.append(memberIcon(), MB.label); tg.append(mp); }
+      else if (cKey(o) === 'engaged') { const ep = h('span', 'pill mpill'); ep.append(engagedIcon(), CLABEL.engaged); tg.append(ep); }
       panel.append(tg);
+      if (!HASM && cKey(o) === 'engaged' && CN.engagedText) panel.append(h('p', 'mline', CN.engagedText));
       if (HASM) {
-        const ml = h('p', 'mline' + (o.member ? '' : ' no'), o.member ? MB.yes : MB.no);
+        const ml = h('p', 'mline' + (o.member ? '' : ' no'), o.member ? MB.yes : (isEng(o) && CN.engagedNoMemberText) ? CN.engagedNoMemberText : MB.no);
         if (!o.member) { const row = rowLink(o.verify, 'L'); if (row || SHEET) { const a = h('a', 'fb-inline', 'Tell us in its row of the feedback sheet \u2197'); a.href = row || SHEET; a.target = '_blank'; a.rel = 'noopener'; ml.append(' ', a); } }
         panel.append(ml);
       }
@@ -868,19 +885,19 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     sm.addEventListener('input', () => { upd(); applyFilters(); });
     upd();
   }
-  if (HASM) {
-    $id('memberRow').hidden = false; $id('memberRowLabel').textContent = MB.label;
+  if (HASC) {
+    $id('memberRow').hidden = false; $id('memberRowLabel').textContent = CN.label || ('Connection with ' + CFG.hub.label);
     const mChips = $id('memberChips');
-    toggleChip(mChips, state.member, 'yes', memberIcon(), MB.chipYes || 'Yes', D.orgs.filter(o => o.member).length);
     const noIc = document.createElementNS(NS, 'svg'); noIc.setAttribute('width', 16); noIc.setAttribute('height', 16); noIc.setAttribute('viewBox', '-8 -8 16 16'); el('circle', { r: 4, fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.2, 'stroke-dasharray': '2 2' }, noIc);
-    toggleChip(mChips, state.member, 'no', noIc, MB.chipNo || 'Not yet', D.orgs.filter(o => !o.member).length);
+    const icons = { member: memberIcon(), engaged: engagedIcon(), none: noIc };
+    CKEYS.forEach(k => toggleChip(mChips, state.member, k, icons[k], CLABEL[k], D.orgs.filter(o => cKey(o) === k).length));
   }
   const linkChips = document.getElementById('linkChips');
   const linkIcon = solid => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 22); s.setAttribute('height', 12); s.setAttribute('viewBox', '0 0 22 12'); el('line', { x1: 1, y1: 6, x2: 21, y2: 6, stroke: 'var(--muted)', 'stroke-width': 2, 'stroke-dasharray': solid ? '' : '2 3' }, s); return s; };
   toggleChip(linkChips, state.orgLink, 'in', linkIcon(true), 'In an initiative', D.orgs.filter(o => linked(o)).length);
   toggleChip(linkChips, state.orgLink, 'out', linkIcon(false), 'Not in an initiative yet', D.orgs.filter(o => !linked(o)).length);
   document.getElementById('showAll').addEventListener('click', () => {
-    D.areas.forEach(a => state.areas.add(a.id)); D.orgs.forEach(o => state.orgStatus.add(o.status)); state.orgLink.add('in'); state.orgLink.add('out'); VORDER.forEach(k => state.verify.add(k)); Object.keys(PHASE).forEach(k => state.phase.add(k)); state.member.add('yes'); state.member.add('no'); state.minScore = 0; const sm = $id('scoreMin'); if (sm) { sm.value = 0; sm.dispatchEvent(new Event('input')); }
+    D.areas.forEach(a => state.areas.add(a.id)); D.orgs.forEach(o => state.orgStatus.add(o.status)); state.orgLink.add('in'); state.orgLink.add('out'); VORDER.forEach(k => state.verify.add(k)); Object.keys(PHASE).forEach(k => state.phase.add(k)); CKEYS.forEach(k => state.member.add(k)); state.minScore = 0; const sm = $id('scoreMin'); if (sm) { sm.value = 0; sm.dispatchEvent(new Event('input')); }
     document.querySelectorAll('.filterbar .chip').forEach(b => b.setAttribute('aria-pressed', 'true'));
     applyFilters();
   });
@@ -959,7 +976,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const list = (title, sub, os) => { const d = h('div'); d.append(h('h3', null, title + ' (' + os.length + ')'), h('p', 'sub', sub)); const p = h('p'); os.forEach((o, i) => { if (i) p.append(' \u00b7 '); p.append(goOrg(o)); }); d.append(p); return d; };
     const known = o => ['lead', 'active', 'planned'].includes(o.status);
     const lists = h('div', 'reachlists');
-    lists.append(list('A member, but no known OMOP work', 'Quickest to ask what is really going on there.', mOrgs.filter(o => !known(o) && o.status !== 'engaged')));
+    lists.append(list('A member, but no known OMOP work', 'Quickest to ask what is really going on there.', mOrgs.filter(o => !known(o))));
     lists.append(list('Known OMOP work, no member yet', 'The gaps: where an introduction would help most.', D.orgs.filter(o => known(o) && !o.member)));
     box.append(lists);
   }

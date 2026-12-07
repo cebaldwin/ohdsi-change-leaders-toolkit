@@ -76,7 +76,8 @@ Dutch example).
 | --- | --- |
 | `categories[].short` | Short label written on the rim (one or two words) |
 | `areas[].id` | Exactly these four: `aware`, `etl`, `study`, `bridge` (each has a fixed colour). You may change the labels. Organisations not in any initiative get `aware` |
-| `orgs[].status` | `lead`, `active` (known OMOP work), `planned`, `engaged` (with the node), `declined`, `none` (no known OMOP activity) |
+| `orgs[].status` | How far the organisation is with OMOP: `lead`, `active` (known OMOP work), `planned`, `declined`, `none` (no known OMOP activity). (`engaged` still works for older data, but use the `engaged` flag below instead) |
+| `orgs[].engaged` | Optional `true`: connected with the node (meetings, projects) whatever its OMOP status. Shown as a pink ring beside it and in the "Connection with the node" filter; a node member there (`member`) counts as connected too |
 | `orgs[].label` / `name` | Short name on the map / full name in the panel |
 | `orgs[].facts` | Short sentences, each ending with its source in brackets where possible |
 | `orgs[].ideas` | Optional `{ "type": "...", "text": "..." }` collaboration ideas (shown as not verified) |
