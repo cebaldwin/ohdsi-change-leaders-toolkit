@@ -95,7 +95,9 @@ See [`regions/_starter/region.json`](regions/_starter/region.json) for every fie
 - `hub`: `label` (the node's short name, written in the centre), `logo` (file name or `null`) and
   optionally `logoBox` (`[x, y, width, height]` around the centre, default `[-37, -37, 74, 74]`) to nudge the logo.
 - `feedback`: links to a feedback sheet for organisations (`sheet`) and initiatives
-  (`initiativesSheet`); `null` hides the feedback links in the panel.
+  (`initiativesSheet`); `null` hides the feedback links in the panel. Optional `questionsSheet`: a sheet
+  tab with one open question per row, in map order from row 2, answers in column D; each open question then gets an
+  "Answer" link to its row.
 - `statusLabels`, `verify` and `texts`: wording that names your node.
 - `extraQuestions`: `[["Topic", "question"]]` added to the open questions.
 - `battleCards`: `cards` (`"07": {"label": ..., "url": "https://...", "local": true}`; `local`

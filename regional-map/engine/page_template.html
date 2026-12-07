@@ -56,6 +56,7 @@ details.howworks[open] > summary { margin-bottom: 4px; }
 .fb { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 8px 14px; border-radius: 999px; background: var(--navy); color: var(--surface); font-weight: 600; font-size: 14px; text-decoration: none; }
 .fb:hover, .fb:focus-visible { filter: brightness(1.1); text-decoration: underline; }
 .fb-inline { color: var(--navy); font-weight: 600; font-size: 14px; }
+.qans { font-size: 13px; white-space: nowrap; }
 .fbgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
 .fbcard { display: grid; gap: 4px; padding: 12px 16px; border-radius: 10px; background: var(--navy); color: var(--surface); text-decoration: none; }
 .fbcard b { font-size: 15px; font-weight: 600; }
@@ -855,8 +856,11 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   cardsMore.addEventListener('click', () => { cardsOpen = !cardsOpen; onCardsFiltered(); if (!cardsOpen) cards.scrollIntoView({ block: 'nearest' }); });
   onCardsFiltered();
   const qs = $id('questions');
-  D.initiatives.filter(it => it.open).forEach(it => { const li = h('li'); const b = h('b', null, it.label + ': '); li.append(b, it.open); qs.append(li); });
-  (CFG.extraQuestions || []).forEach(([k, t]) => { const li = h('li'); li.append(h('b', null, k + ': '), t); qs.append(li); });
+  // With feedback.questionsSheet set, each question links to its own row there (row n+1, answer in column D).
+  const QSHEET = FB.questionsSheet; let qn = 0;
+  const qAnswer = li => { qn++; if (!QSHEET) return; const a = h('a', 'fb-inline qans', 'Answer \u2197'); a.href = QSHEET + '&range=D' + (qn + 1); a.target = '_blank'; a.rel = 'noopener'; a.title = 'Answer question ' + qn + ' in the feedback sheet'; li.append(' ', a); };
+  D.initiatives.filter(it => it.open).forEach(it => { const li = h('li'); const b = h('b', null, it.label + ': '); li.append(b, it.open); qAnswer(li); qs.append(li); });
+  (CFG.extraQuestions || []).forEach(([k, t]) => { const li = h('li'); li.append(h('b', null, k + ': '), t); qAnswer(li); qs.append(li); });
   // Show the first few open questions; a button opens the rest.
   const QS_SHOWN = 3, qItems = [...qs.children];
   if (qItems.length > QS_SHOWN + 1) {

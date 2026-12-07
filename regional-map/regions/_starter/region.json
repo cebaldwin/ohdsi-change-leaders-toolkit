@@ -12,7 +12,8 @@
   },
   "feedback": {
     "sheet": null,
-    "initiativesSheet": null
+    "initiativesSheet": null,
+    "questionsSheet": null
   },
   "statusLabels": {
     "lead": "Leads the node",
