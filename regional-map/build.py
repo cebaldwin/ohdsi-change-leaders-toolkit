@@ -25,6 +25,7 @@ A region folder holds:
     region.json     titles, labels, hub (node name and logo), OHDSI Battle Card links
     data.json       categories, support areas, organisations and initiatives
     intro.html      text under the title (why the map, how to use it, feedback links)
+    undermap.html   optional: shown directly under the map, above everything else
     sections.html   sections below the map (cards per sector, initiatives, open questions, ...)
     footer.html     sources
     logo.svg        optional: the node's logo, shown faintly in the centre of the map
@@ -198,6 +199,7 @@ def build(region_dir, out=None, overlay=None):
         "{{SEARCH_PLACEHOLDER}}": html.escape(cfg.get("searchPlaceholder", "Organisation, initiative or keyword"), quote=True),
         "{{HUB_LABEL}}": html.escape(hub["label"]),
         "{{INTRO}}": part("intro.html").rstrip(),
+        "{{UNDER_MAP}}": part("undermap.html").rstrip(),
         "{{SECTIONS}}": part("sections.html").rstrip(),
         "{{FOOTER}}": part("footer.html").rstrip(),
     }
