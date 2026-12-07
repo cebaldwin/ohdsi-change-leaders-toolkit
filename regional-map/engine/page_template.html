@@ -162,6 +162,8 @@ h1 { font: 700 clamp(26px, 4vw, 36px)/1.15 var(--font-body); margin: 0; text-wra
 .vkey { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; }
 .vkey span { display: inline-flex; align-items: center; gap: 5px; }
 .vkey i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.vkey span[title] { cursor: help; }
+.vkeyhelp { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--navy); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }
 .idea { display: grid; gap: 2px; padding: 8px 10px; border-radius: 6px; background: var(--faint); font-size: 13.5px; }
@@ -621,8 +623,10 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const p = h('div'); p.append(h('b', null, cnt.confirmed + ' of ' + n), ' organisations and initiatives confirmed by people involved; ', h('b', null, String(cnt.toconfirm)), ' have a key point still to confirm.'); const nApp = all.filter(x => x.verify.approved).length; if (nApp) p.append(' ', h('b', null, String(nApp)), ' initiatives have high confidence from their sources.');
     const bar = h('div', 'vbar'); bar.setAttribute('aria-hidden', 'true');
     VORDER.forEach(k => { const sp = document.createElement('span'); sp.style.width = (100 * cnt[k] / n) + '%'; sp.style.background = VERIFY[k].c; if (!VERIFY[k].fill) sp.style.background = 'repeating-linear-gradient(45deg,' + VERIFY[k].c + ' 0 3px,transparent 3px 6px)'; bar.append(sp); });
-    const key = h('div', 'vkey'); VORDER.forEach(k => { const sp = h('span'); sp.append(vDot(k), VERIFY[k].short + ' ' + cnt[k]); key.append(sp); });
-    box.append(p, bar, key);
+    const VHELP = { confirmed: 'Someone who works on it has checked it, for example in the feedback sheet.', node: CFG.verify.nodeText, public: 'Taken from public sources such as project websites, CORDIS or papers; nobody involved has checked it yet.', toconfirm: 'A key point is still open and needs someone involved to confirm it.' };
+    const key = h('div', 'vkey'); VORDER.forEach(k => { const sp = h('span'); sp.title = VHELP[k]; sp.append(vDot(k), h('b', null, String(cnt[k])), ' ' + VERIFY[k].label.charAt(0).toLowerCase() + VERIFY[k].label.slice(1)); key.append(sp); });
+    const kh = h('p', 'vkeyhelp', 'The bar splits all ' + n + ' organisations and initiatives by how their entry on the map was checked. Hover over a label for what it means.');
+    box.append(p, bar, key, kh);
   }
 
   // ---- panel
