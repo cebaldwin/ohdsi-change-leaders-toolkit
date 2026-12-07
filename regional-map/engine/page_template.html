@@ -65,7 +65,9 @@ details.howworks[open] > summary { margin-bottom: 4px; }
 .fbhead h3 { font: 600 17px/1.3 var(--font-body); margin: 4px 0 2px; }
 .fbhead p { margin: 0; font-size: 14px; line-height: 1.5; }
 .verifybox { display: grid; gap: 10px; }
-.verifybox .fbhead h3 { margin-top: 0; }
+.verifybox .fbhead:first-child h3 { margin-top: 0; }
+.verifybox .fbhead + .fbgrid { margin-top: -2px; }
+.verifybox p.lede + .fbhead { margin-top: 8px; }
 .verifybox p.lede { margin: 0; }
 .fbgrid.fbsingle { grid-template-columns: minmax(240px, 400px); }
 .changelog { margin-top: 8px; }
