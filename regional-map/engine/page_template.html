@@ -851,6 +851,15 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   const qs = $id('questions');
   D.initiatives.filter(it => it.open).forEach(it => { const li = h('li'); const b = h('b', null, it.label + ': '); li.append(b, it.open); qs.append(li); });
   (CFG.extraQuestions || []).forEach(([k, t]) => { const li = h('li'); li.append(h('b', null, k + ': '), t); qs.append(li); });
+  // Show the first few open questions; a button opens the rest.
+  const QS_SHOWN = 3, qItems = [...qs.children];
+  if (qItems.length > QS_SHOWN + 1) {
+    let qsOpen = false;
+    const qsMore = h('button', 'cardsmore'); qsMore.type = 'button'; qsMore.setAttribute('aria-controls', 'questions');
+    const qsSet = () => { qItems.forEach((li, i) => { li.hidden = !qsOpen && i >= QS_SHOWN; }); qsMore.textContent = qsOpen ? 'Show fewer questions' : 'Show all ' + qItems.length + ' open questions'; qsMore.setAttribute('aria-expanded', String(qsOpen)); };
+    qsMore.addEventListener('click', () => { qsOpen = !qsOpen; qsSet(); });
+    qs.after(qsMore); qsSet();
+  }
 
   const bcRows = $id('bcRows');
   D.categories.forEach(c => {
