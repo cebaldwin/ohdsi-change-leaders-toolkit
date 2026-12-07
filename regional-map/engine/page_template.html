@@ -8,7 +8,7 @@
 /* Layout: header band, then a radial map (organisations on the rim, initiatives inside, the node at the hub) beside a detail panel; initiative cards and open questions below. */
 :root {
   --bg: #F4F7F9; --surface: #FFFFFF; --ink: #142C3B; --muted: #5A6B78; --line: #D6DFE6; --faint: #E9EEF2;
-  --navy: #20425A; --orange: #D9821A; --member: #B5307A;
+  --navy: #20425A; --orange: #D9821A; --member: #B5307A; --reach-yes: #B7E1B0; --reach-no: #F4C7C3;
   --a-aware: #D9821A; --a-etl: #1B8780; --a-study: #6E54A8; --a-bridge: #2C6FC4;
   --st-engaged: #8FA7BA; --st-none: #B9C6D1; --st-declined: #C0461B;
   --halo: #FFFFFF;
@@ -18,14 +18,14 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #0F1B23; --surface: #162630; --ink: #E4ECF1; --muted: #9AABB7; --line: #2C404D; --faint: #1E313C;
-  --navy: #8DB7D4; --orange: #F0A44A; --member: #E77DB9;
+  --navy: #8DB7D4; --orange: #F0A44A; --member: #E77DB9; --reach-yes: #3F7A47; --reach-no: #7A3A36;
   --a-aware: #F0A44A; --a-etl: #3FB8AE; --a-study: #A58BE0; --a-bridge: #6AA4EE;
   --st-engaged: #6E879A; --st-none: #44596A; --st-declined: #F07A4A;
   --v-ok: #5FBF85; --v-todo: #E8A64A;
   --halo: #162630; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #0F1B23; --surface: #162630; --ink: #E4ECF1; --muted: #9AABB7; --line: #2C404D; --faint: #1E313C;
-  --navy: #8DB7D4; --orange: #F0A44A; --member: #E77DB9;
+  --navy: #8DB7D4; --orange: #F0A44A; --member: #E77DB9; --reach-yes: #3F7A47; --reach-no: #7A3A36;
   --a-aware: #F0A44A; --a-etl: #3FB8AE; --a-study: #A58BE0; --a-bridge: #6AA4EE;
   --st-engaged: #6E879A; --st-none: #44596A; --st-declined: #F07A4A;
   --v-ok: #5FBF85; --v-todo: #E8A64A;
@@ -210,8 +210,10 @@ details.more[open] > summary { margin-bottom: 10px; }
 .reach h2 { margin-top: 0; }
 .reachgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 18px; margin: 10px 0 4px; font-size: 14px; }
 .reachrow { display: grid; grid-template-columns: minmax(0, 1fr) 70px 44px; gap: 8px; align-items: center; }
-.reachrow .bar { height: 8px; border-radius: 4px; background: var(--faint); overflow: hidden; }
-.reachrow .bar span { display: block; height: 100%; background: var(--member); }
+.reachrow .bar { height: 10px; border-radius: 5px; background: var(--reach-no); overflow: hidden; }
+.reachrow .bar span { display: block; height: 100%; background: var(--reach-yes); }
+.reachkey { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.reachkey i { display: inline-block; width: 12px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .reachrow .n { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; text-align: right; }
 .reachlists { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 24px; margin-top: 12px; }
 .reachlists h3 { font-size: 15px; margin: 0 0 4px; }
@@ -949,7 +951,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       const r = h('div', 'reachrow'); const bar = h('span', 'bar'); const f = h('span'); f.style.width = (100 * m / os.length) + '%'; bar.append(f); bar.setAttribute('aria-hidden', 'true');
       r.append(h('span', null, c.short || c.label), bar, h('span', 'n', m + '/' + os.length)); r.title = c.label + ': ' + m + ' of ' + os.length + ' organisations have a member'; grid.append(r);
     });
-    box.append(grid);
+    const key = h('p', 'reachkey'); const k1 = h('span'); const i1 = document.createElement('i'); i1.style.background = 'var(--reach-yes)'; k1.append(i1, 'With an ' + MB.label); const k2 = h('span'); const i2 = document.createElement('i'); i2.style.background = 'var(--reach-no)'; k2.append(i2, 'No member yet'); key.append(k1, k2);
+    box.append(key, grid);
     const goOrg = o => { const b = h('button', 'linkish', o.label); b.type = 'button'; b.addEventListener('click', () => { select({ kind: 'org', id: o.id }); svg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }); return b; };
     const list = (title, sub, os) => { const d = h('div'); d.append(h('h3', null, title + ' (' + os.length + ')'), h('p', 'sub', sub)); const p = h('p'); os.forEach((o, i) => { if (i) p.append(' \u00b7 '); p.append(goOrg(o)); }); d.append(p); return d; };
     const known = o => ['lead', 'active', 'planned'].includes(o.status);
