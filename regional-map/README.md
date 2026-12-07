@@ -79,6 +79,7 @@ Dutch example).
 | `orgs[].label` / `name` | Short name on the map / full name in the panel |
 | `orgs[].facts` | Short sentences, each ending with its source in brackets where possible |
 | `orgs[].ideas` | Optional `{ "type": "...", "text": "..." }` collaboration ideas (shown as not verified) |
+| `orgs[].city` | Optional: where the organisation is based, e.g. `"Rotterdam"` or `"Arnhem and Nijmegen"`. Shown in its side panel and found by search |
 | `orgs[].member` | Optional `true`: the node has at least one member in this organisation (needs `members` in `region.json`). Usually set from a private overlay, see below |
 | `initiatives[].status` | Free text shown on the initiative card, e.g. "Running (test)" |
 | `initiatives[].phase` | `running`, `planned` or `ended` (drives the phase filter and the dashed outline) |

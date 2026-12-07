@@ -83,6 +83,8 @@ def check(data, cfg):
             errs.append(f"{where}: verify.level must be one of {sorted(LEVELS)}")
         if "member" in o and not isinstance(o["member"], bool):
             errs.append(f"{where}: member must be true or false")
+        if "city" in o and not (isinstance(o["city"], str) and o["city"].strip()):
+            errs.append(f"{where}: city must be a non-empty string")
     inits = set()
     for it in data.get("initiatives", []):
         where = f"initiative {it.get('id')!r}"
