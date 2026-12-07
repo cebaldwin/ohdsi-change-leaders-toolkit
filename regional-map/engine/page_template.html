@@ -213,6 +213,9 @@ section h2 { font: 600 20px/1.25 var(--font-body); margin: 0 0 12px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .card:hover { border-color: var(--navy); }
+.card:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.card .cfb { font-size: 13px; }
+.card .cfb a, .card .q a { font-size: 13px; }
 .card h3 { margin: 0; font: 600 16px/1.3 var(--font-body); }
 .card .who { font: 500 13px/1.4 var(--font-label); color: var(--muted); }
 .card p { margin: 0; font-size: 14px; }
@@ -671,7 +674,12 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   }
   function areaPill(a) { const p = h('span', 'pill'); const i = document.createElement('i'); i.style.background = areaVar(a); p.append(i, areaLabel(a)); return p; }
   const FB = CFG.feedback || {}, SHEET = FB.sheet, SHEET_INITS = FB.initiativesSheet || FB.sheet;
-  function fbLink(name, isInit) { if (!SHEET) return document.createTextNode(''); const p = h('p', 'sub'); const a = h('a', 'fb-inline', isInit ? 'Something wrong or missing about ' + name + '? Fix its stakeholders and colours in the feedback sheet ↗' : 'Something wrong about ' + name + '? Correct it in the feedback sheet, where every item has its own row ↗'); a.href = isInit ? SHEET_INITS : SHEET; a.target = '_blank'; a.rel = 'noopener'; p.append(a); return p; }
+  // A link to the item's own row (verify.sheet, column K) jumps to the column that fits: stakeholders (M) for an
+  // initiative, the correction (L) for an organisation. Without a row link it opens the tab.
+  const rowLink = (v, col) => (v && v.sheet) ? (/&range=[A-Z]+\d+$/.test(v.sheet) ? v.sheet.replace(/&range=[A-Z]+(\d+)$/, '&range=' + col + '$1') : v.sheet) : null;
+  function fbLink(name, isInit, v) { const row = rowLink(v, isInit ? 'M' : 'L'); if (!SHEET && !row) return document.createTextNode(''); const p = h('p', 'sub'); const a = h('a', 'fb-inline', isInit ? 'Something wrong or missing about ' + name + '? Fix its stakeholders and colours in its row of the feedback sheet ↗' : 'Something wrong about ' + name + '? Correct it in its row of the feedback sheet ↗'); a.href = row || (isInit ? SHEET_INITS : SHEET); a.target = '_blank'; a.rel = 'noopener'; p.append(a); return p; }
+  // The open-questions tab lists questions in map order from row 2; this finds an initiative's row there.
+  function qAnswerLink(it) { if (!FB.questionsSheet) return null; const n = D.initiatives.filter(x => x.open).indexOf(it) + 1; if (!n) return null; const a = h('a', 'fb-inline qans', 'Answer \u2197'); a.href = FB.questionsSheet + '&range=D' + (n + 1); a.target = '_blank'; a.rel = 'noopener'; a.title = 'Answer this question in the feedback sheet'; return a; }
   function clearBtn() { const b = h('button', 'linkish clear', state.hits ? 'Back to search results' : 'Back to overview'); b.type = 'button'; b.addEventListener('click', () => select(null)); return b; }
 
   function legendSvg(status) { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 22); s.setAttribute('height', 22); s.setAttribute('viewBox', '-11 -11 22 22'); const g = el('g', {}, s); drawStatus(g, status, STATUS[status].r); return s; }
@@ -748,7 +756,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
         panel.append(h('h3', null, 'Ideas from map v1 (not verified)'));
         o.ideas.forEach(i => { const d = h('div', 'idea'); d.append(h('span', null, i.type), h('div', null, i.text)); panel.append(d); });
       }
-      panel.append(fbLink(o.label));
+      panel.append(fbLink(o.label, false, o.verify));
       panel.append(clearBtn());
       return;
     }
@@ -759,9 +767,9 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     panel.append(h('p', null, it.desc));
     panel.append(h('h3', null, 'Organisations'));
     const ul = h('ul'); it.members.forEach(m => { const li = h('li'); const b = h('button', 'linkish', orgById[m].name); b.type = 'button'; b.addEventListener('click', () => select({ kind: 'org', id: m })); li.append(b); ul.append(li); }); panel.append(ul);
-    if (it.open) { panel.append(h('h3', null, 'Open question')); panel.append(h('p', null, it.open)); }
+    if (it.open) { panel.append(h('h3', null, 'Open question')); const qp = h('p', null, it.open); const qa = qAnswerLink(it); if (qa) qp.append(' ', qa); panel.append(qp); }
     panel.append(h('p', 'sub', 'Source: ' + it.source));
-    panel.append(fbLink(it.label, true));
+    panel.append(fbLink(it.label, true, it.verify));
     panel.append(clearBtn());
   }
 
@@ -828,7 +836,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   // Cards run from high to low confidence score (unscored last); ties keep data order.
   const scoreOf = it => (typeof it.verify.score === 'number' ? it.verify.score : -1);
   [...D.initiatives].sort((x, y) => scoreOf(y) - scoreOf(x)).forEach(it => {
-    const c = h('button', 'card'); c.type = 'button'; c.dataset.id = it.id;
+    // A div acting as a button, so the card can hold real links (a link may not sit inside a <button>).
+    const c = h('div', 'card'); c.tabIndex = 0; c.setAttribute('role', 'button'); c.dataset.id = it.id;
     const tg = h('div', 'tags'); tg.append(h('span', 'pill', it.status)); it.areas.forEach(a => tg.append(areaPill(a))); tg.append(verifyPill(it.verify.level)); if (it.verify.approved) tg.append(approvedPill(it.verify.approved));
     let cs = null;
     if (typeof it.verify.score === 'number') {
@@ -837,8 +846,13 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       cs.append(h('span', null, 'Confidence score '), h('b', null, it.verify.score + '%'), bar);
     }
     c.append(h('h3', null, it.label)); if (cs) c.append(cs); c.append(h('div', 'who', it.members.map(m => orgById[m].label).join(' · ')), tg, h('p', null, it.desc));
-    if (it.open) { const q = h('p', 'q'); const b = h('b', null, 'Open: '); q.append(b, it.open); c.append(q); }
-    c.addEventListener('click', () => { select({ kind: 'init', id: it.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    if (it.open) { const q = h('p', 'q'); const b = h('b', null, 'Open: '); q.append(b, it.open); const qa = qAnswerLink(it); if (qa) q.append(' ', qa); c.append(q); }
+    const row = rowLink(it.verify, 'K');
+    if (row) { const fp = h('p', 'cfb'); const a = h('a', 'fb-inline', 'Verify or correct it in its row of the feedback sheet \u2197'); a.href = row; a.target = '_blank'; a.rel = 'noopener'; fp.append(a); c.append(fp); }
+    c.querySelectorAll('a').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
+    const open = () => { select({ kind: 'init', id: it.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    c.addEventListener('click', open);
+    c.addEventListener('keydown', e => { if (e.target !== c) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     cards.append(c);
   });
   // Show only the first few initiative cards until the reader asks for all (counts what the filters leave).
