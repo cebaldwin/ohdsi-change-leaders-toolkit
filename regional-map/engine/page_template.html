@@ -45,6 +45,12 @@ h1 { font: 700 clamp(26px, 4vw, 36px)/1.15 var(--font-body); margin: 0; text-wra
 .howto { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.5; }
 .howto h3 { font: 600 15px/1.3 var(--font-body); margin: 0 0 4px; }
 .howworks p { margin: 4px 0; }
+details.howworks > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
+details.howworks > summary::-webkit-details-marker { display: none; }
+details.howworks > summary::before { content: "\25B8"; color: var(--muted); transition: transform .15s; }
+details.howworks[open] > summary::before { transform: rotate(90deg); }
+details.howworks > summary h3 { margin: 0; }
+details.howworks[open] > summary { margin-bottom: 4px; }
 .howto ol { margin: 0; padding-left: 20px; }
 .howto li + li { margin-top: 2px; }
 .fb { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 8px 14px; border-radius: 999px; background: var(--navy); color: var(--surface); font-weight: 600; font-size: 14px; text-decoration: none; }
