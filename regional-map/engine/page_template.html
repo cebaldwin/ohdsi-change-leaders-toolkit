@@ -162,7 +162,10 @@ h1 { font: 700 clamp(26px, 4vw, 36px)/1.15 var(--font-body); margin: 0; text-wra
 .vkey { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; }
 .vkey span { display: inline-flex; align-items: center; gap: 5px; }
 .vkey i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-.vkey span[title] { cursor: help; }
+.vkey span[data-tip] { position: relative; cursor: default; border-bottom: 1px dotted var(--muted); }
+.vkey span[data-tip]:hover::after, .vkey span[data-tip]:focus::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; width: max-content; max-width: 260px; padding: 7px 10px; border-radius: 6px; background: var(--ink); color: var(--surface); font-size: 12px; font-weight: 400; line-height: 1.4; white-space: normal; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.vkey span[data-tip]:last-child::after { left: auto; right: 0; }
+.vkey span[data-tip]:focus { outline: 2px solid var(--navy); outline-offset: 2px; }
 .vkeyhelp { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--navy); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }
@@ -624,8 +627,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const bar = h('div', 'vbar'); bar.setAttribute('aria-hidden', 'true');
     VORDER.forEach(k => { const sp = document.createElement('span'); sp.style.width = (100 * cnt[k] / n) + '%'; sp.style.background = VERIFY[k].c; if (!VERIFY[k].fill) sp.style.background = 'repeating-linear-gradient(45deg,' + VERIFY[k].c + ' 0 3px,transparent 3px 6px)'; bar.append(sp); });
     const VHELP = { confirmed: 'Someone who works on it has checked it, for example in the feedback sheet.', node: CFG.verify.nodeText, public: 'Taken from public sources such as project websites, CORDIS or papers; nobody involved has checked it yet.', toconfirm: 'A key point is still open and needs someone involved to confirm it.' };
-    const key = h('div', 'vkey'); VORDER.forEach(k => { const sp = h('span'); sp.title = VHELP[k]; sp.append(vDot(k), h('b', null, String(cnt[k])), ' ' + VERIFY[k].label.charAt(0).toLowerCase() + VERIFY[k].label.slice(1)); key.append(sp); });
-    const kh = h('p', 'vkeyhelp', 'The bar splits all ' + n + ' organisations and initiatives by how their entry on the map was checked. Hover over a label for what it means.');
+    const key = h('div', 'vkey'); VORDER.forEach(k => { const sp = h('span'); sp.dataset.tip = VHELP[k]; sp.tabIndex = 0; sp.setAttribute('aria-label', cnt[k] + ' ' + VERIFY[k].label + '. ' + VHELP[k]); sp.append(vDot(k), h('b', null, String(cnt[k])), ' ' + VERIFY[k].label.charAt(0).toLowerCase() + VERIFY[k].label.slice(1)); key.append(sp); });
+    const kh = h('p', 'vkeyhelp', 'The bar splits all ' + n + ' organisations and initiatives by how their entry on the map was checked. Hover over or tap a label for what it means.');
     box.append(p, bar, key, kh);
   }
 
