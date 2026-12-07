@@ -103,7 +103,8 @@ See [`regions/_starter/region.json`](regions/_starter/region.json) for every fie
 - `extraQuestions`: `[["Topic", "question"]]` added to the open questions.
 - `members` (optional): turns on the member layer when some organisations have `"member": true`. Keys:
   `label` (e.g. "OHDSI NL member"), `yes` and `no` (the line in an organisation's panel), `chipYes`
-  and `chipNo` (the filter options) and `source` (shown under "Where … has members"). The layer adds a pink
+  and `chipNo` (the filter options), `source` (shown under "Where … has members"), and optionally `initPill`
+  and `initNo` (an initiative's panel: the pill when members are involved, the line when none are). The layer adds a pink
   dot beside member organisations, a filter row, a line in the panel and a coverage section below the map
   (members per sector, members without known OMOP work, OMOP work without a member). Without it, nothing shows.
 - `battleCards`: `cards` (`"07": {"label": ..., "url": "https://...", "local": true}`; `local`

@@ -794,11 +794,22 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     }
     const it = initById[ref.id];
     panel.append(h('h2', null, it.label));
-    const tg = h('div', 'tags'); tg.append(h('span', 'pill', it.status)); it.areas.forEach(a => tg.append(areaPill(a))); panel.append(tg);
+    const tg = h('div', 'tags'); tg.append(h('span', 'pill', it.status)); it.areas.forEach(a => tg.append(areaPill(a)));
+    const mIn = HASM ? it.members.filter(m => orgById[m].member) : [];
+    if (mIn.length) { const mp = h('span', 'pill mpill'); mp.append(memberIcon(), MB.initPill || (MB.label + 's involved')); tg.append(mp); }
+    panel.append(tg);
+    if (HASM) {
+      const n = it.members.length;
+      const ml = h('p', 'mline' + (mIn.length ? '' : ' no'));
+      if (mIn.length) { ml.append(h('b', null, (MB.label + 's are involved') + ' through ' + mIn.length + ' of ' + n + ' organisation' + (n === 1 ? '' : 's') + ': '), mIn.map(m => orgById[m].label).join(', ') + '.'); }
+      else ml.textContent = (MB.initNo || 'No ' + MB.label + ' is involved yet through these organisations.');
+      panel.append(ml);
+    }
     panel.append(verifyBox(it.verify, it.label));
     panel.append(h('p', null, it.desc));
     panel.append(h('h3', null, 'Organisations'));
-    const ul = h('ul'); it.members.forEach(m => { const li = h('li'); const b = h('button', 'linkish', orgById[m].name); b.type = 'button'; b.addEventListener('click', () => select({ kind: 'org', id: m })); li.append(b); ul.append(li); }); panel.append(ul);
+    const ul = h('ul'); it.members.forEach(m => { const li = h('li'); const b = h('button', 'linkish', orgById[m].name); b.type = 'button'; b.addEventListener('click', () => select({ kind: 'org', id: m })); li.append(b); if (HASM && orgById[m].member) { const ic = memberIcon(); ic.setAttribute('aria-label', MB.label); ic.setAttribute('role', 'img'); ic.style.verticalAlign = 'middle'; ic.style.marginLeft = '4px'; li.append(ic); } ul.append(li); }); panel.append(ul);
+    if (mIn.length) panel.append(h('p', 'sub', 'The pink dot marks organisations with an ' + MB.label + '.'));
     if (it.open) { panel.append(h('h3', null, 'Open question')); const qp = h('p', null, it.open); const qa = qAnswerLink(it); if (qa) qp.append(' ', qa); panel.append(qp); }
     panel.append(h('p', 'sub', 'Source: ' + it.source));
     panel.append(fbLink(it.label, true, it.verify));
