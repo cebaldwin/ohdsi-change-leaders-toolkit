@@ -187,6 +187,10 @@ details.more[open] > summary { margin-bottom: 10px; }
 .clear { justify-self: start; }
 
 section h2 { font: 600 20px/1.25 var(--font-body); margin: 0 0 12px; }
+.card.collapsed { display: none; }
+.cardsmore { margin-top: 12px; background: none; border: 0; padding: 6px 0; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font: 600 14px/1.3 var(--font-body); color: var(--navy); }
+.cardsmore::before { content: "\25B8"; transition: transform .15s; }
+.cardsmore[aria-expanded="true"]::before { transform: rotate(-90deg); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .card:hover { border-color: var(--navy); }
@@ -587,6 +591,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     });
     D.areas.forEach(a => document.querySelectorAll('#map .sr-' + a.id).forEach(e => { e.style.display = state.areas.has(a.id) ? '' : 'none'; }));
     document.querySelectorAll('.card').forEach(c => { c.hidden = !initVisible(initById[c.dataset.id]); });
+    if (onCardsFiltered) onCardsFiltered();
     const no = D.orgs.filter(orgVisible).length, ni = D.initiatives.filter(initVisible).length;
     const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3 && state.minScore === 0;
     document.getElementById('showing').textContent = all ? `Showing everything: ${no} organisations, ${ni} initiatives.` : `Showing ${no} of ${D.orgs.length} organisations and ${ni} of ${D.initiatives.length} initiatives.`;
@@ -799,8 +804,11 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     applyFilters();
   });
 
+  var onCardsFiltered = null;
   const cards = $id('cards');
-  D.initiatives.forEach(it => {
+  // Cards run from high to low confidence score (unscored last); ties keep data order.
+  const scoreOf = it => (typeof it.verify.score === 'number' ? it.verify.score : -1);
+  [...D.initiatives].sort((x, y) => scoreOf(y) - scoreOf(x)).forEach(it => {
     const c = h('button', 'card'); c.type = 'button'; c.dataset.id = it.id;
     const tg = h('div', 'tags'); tg.append(h('span', 'pill', it.status)); it.areas.forEach(a => tg.append(areaPill(a))); tg.append(verifyPill(it.verify.level)); if (it.verify.approved) tg.append(approvedPill(it.verify.approved));
     c.append(h('h3', null, it.label), h('div', 'who', it.members.map(m => orgById[m].label).join(' · ')), tg, h('p', null, it.desc));
@@ -808,6 +816,20 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     c.addEventListener('click', () => { select({ kind: 'init', id: it.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
     cards.append(c);
   });
+  // Show only the first few initiative cards until the reader asks for all (counts what the filters leave).
+  let cardsOpen = false; const CARDS_SHOWN = 8;
+  const cardsMore = h('button', 'cardsmore'); cardsMore.type = 'button'; cardsMore.setAttribute('aria-controls', 'cards');
+  cards.after(cardsMore);
+  onCardsFiltered = () => {
+    const all = [...cards.children], vis = all.filter(c => !c.hidden);
+    all.forEach(c => c.classList.remove('collapsed'));
+    if (!cardsOpen) vis.slice(CARDS_SHOWN).forEach(c => c.classList.add('collapsed'));
+    cardsMore.hidden = vis.length <= CARDS_SHOWN;
+    cardsMore.textContent = cardsOpen ? 'Show fewer initiatives' : 'Show all ' + vis.length + ' initiatives';
+    cardsMore.setAttribute('aria-expanded', String(cardsOpen));
+  };
+  cardsMore.addEventListener('click', () => { cardsOpen = !cardsOpen; onCardsFiltered(); if (!cardsOpen) cards.scrollIntoView({ block: 'nearest' }); });
+  onCardsFiltered();
   const qs = $id('questions');
   D.initiatives.filter(it => it.open).forEach(it => { const li = h('li'); const b = h('b', null, it.label + ': '); li.append(b, it.open); qs.append(li); });
   (CFG.extraQuestions || []).forEach(([k, t]) => { const li = h('li'); li.append(h('b', null, k + ': '), t); qs.append(li); });
