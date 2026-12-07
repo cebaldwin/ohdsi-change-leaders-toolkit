@@ -626,7 +626,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     d.append(h('p', null, txt));
     if (typeof v.score === 'number') {
       const sc = h('div', 'vscore' + (v.score >= 95 ? ' hi' : ''));
-      const t = h('p'); t.append(h('b', null, 'Chance it is shown correctly: ' + v.score + '%'));
+      const t = h('p'); t.append(h('b', null, 'Confidence score: ' + v.score + '%'));
       t.title = 'Estimated by the OKR 1 team from the quality of the sources and how many agree; a judgement, not a measured value. 95% or higher, with an official or peer-reviewed source and nothing left to confirm, is marked High confidence. Separate from Confirmed, which means people involved have checked it.';
       const bar = h('div', 'bar'); const fill = h('span'); fill.style.width = v.score + '%'; bar.append(fill); bar.setAttribute('aria-hidden', 'true');
       sc.append(t, bar); if (v.scoreWhy) sc.append(h('p', 'sub', v.scoreWhy)); d.append(sc);
