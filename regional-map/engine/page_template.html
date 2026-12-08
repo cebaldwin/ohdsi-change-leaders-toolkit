@@ -167,6 +167,12 @@ details.more[open] > summary { margin-bottom: 10px; }
 .vbtn { border: 1px solid var(--navy); background: var(--surface); color: var(--navy); border-radius: 999px; padding: 7px 16px; font: 600 14px/1.2 var(--font-body); cursor: pointer; }
 .vbtn[aria-pressed="true"] { background: var(--navy); color: var(--surface); }
 .vbtn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.vbtn { position: relative; }
+.newbadge { position: absolute; top: -9px; right: -10px; background: var(--orange); color: #fff; font: 700 10px/1 var(--font-label); letter-spacing: .05em; text-transform: uppercase; padding: 3px 6px; border-radius: 999px; box-shadow: 0 1px 3px rgba(0,0,0,.25); transform: rotate(6deg); pointer-events: none; animation: newpulse 2.4s ease-in-out infinite; }
+@keyframes newpulse { 0%, 100% { transform: rotate(6deg) scale(1); } 50% { transform: rotate(6deg) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .newbadge { animation: none; } }
+.newnote { font-size: 13px; color: var(--ink); margin-left: 6px; }
+.newnote b { color: var(--orange); }
 body:not(.dbview) .dbrow { display: none !important; }
 body.dbview .initrow { display: none !important; }
 svg:not(.dbv) .dbonly { display: none; }
@@ -1146,6 +1152,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const lc = $id('dbLevelChips'); DBORDER.forEach(k => toggleChip(lc, state.dbLevel, k, dbIcon(k), DBLEVEL[k].label, DBS.filter(x => x.level === k).length));
     const sc = $id('dbSrcChips'); SRCKEYS.forEach(k => toggleChip(sc, state.dbSrc, k, srcDot(k), SRC[k].label, DBS.filter(x => x.sources.includes(k)).length));
     document.querySelectorAll('#viewSwitch .vbtn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+    if (CFG.dbNewBadge) { const b = document.querySelector('#viewSwitch .vbtn[data-view="db"]'); const t = h('span', 'newbadge', CFG.dbNewBadge); t.setAttribute('aria-hidden', 'true'); b.append(t); b.setAttribute('aria-label', 'OMOP databases (' + CFG.dbNewBadge + ')'); }
+    if (CFG.dbNewNote) { const n = h('span', 'newnote'); n.append(h('b', null, '\u2190 ' + (CFG.dbNewBadge || 'New') + ' ')); n.append(document.createTextNode(CFG.dbNewNote)); $id('viewSwitch').append(n); }
   }
   function setView(v) {
     state.view = v; svg.classList.toggle('dbv', v === 'db'); document.body.classList.toggle('dbview', v === 'db');
