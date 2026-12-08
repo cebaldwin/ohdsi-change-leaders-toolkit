@@ -85,6 +85,7 @@ Dutch example).
 | `orgs[].member` | Optional `true`: the node has at least one member in this organisation (needs `members` in `region.json`). Usually set from a private overlay, see below |
 | `initiatives[].status` | Free text shown on the initiative card, e.g. "Running (test)" |
 | `initiatives[].phase` | `running`, `planned` or `ended` (drives the phase filter and the dashed outline) |
+| `initiatives[].network` | Optional `true`: a data network such as EHDEN or DARWIN EU. Its organisations count as "In a data network" in the "Study partners" filter and side-panel box for researchers; organisations in an initiative with the `study` area count as "In an initiative with OMOP studies". Texts can be changed under `partners` in `region.json` |
 | `verify.level` | `confirmed` (checked by someone involved; put who and when in `note`), `node` (from node meetings or notes), `public` (from public sources), `toconfirm` (put what is open in `note`) |
 | `verify.sheet` | Optional link to this item's row in a feedback sheet |
 

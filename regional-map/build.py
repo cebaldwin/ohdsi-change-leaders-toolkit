@@ -91,6 +91,8 @@ def check(data, cfg):
     inits = set()
     for it in data.get("initiatives", []):
         where = f"initiative {it.get('id')!r}"
+        if "network" in it and not isinstance(it["network"], bool):
+            errs.append(f"{where}: network must be true or false")
         for k in ("id", "label", "members", "areas", "status", "desc", "phase", "verify"):
             if k not in it:
                 errs.append(f"{where}: missing '{k}'")
