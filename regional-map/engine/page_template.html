@@ -149,7 +149,7 @@ details.more[open] > summary { margin-bottom: 10px; }
 .ftag { display: inline-block; min-width: 1.4em; padding: 0 4px; border-radius: 4px; font: 700 11px/1.5 inherit; font-family: inherit; text-align: center; color: #fff; vertical-align: 1px; cursor: help; }
 .gsrc { margin: 0; padding-left: 0; list-style: none; } .gsrc li { margin: 2px 0; }
 .tpill .ftag { margin-right: 2px; }
-.ftag.gA { background: #2e7d4f; } .ftag.gB { background: #3f6e9e; } .ftag.gN { background: #1f3a52; } .ftag.gC { background: #b26a00; } .ftag.gU { background: #8a8f96; } .ftag.gQ { background: #b0b4b9; }
+.ftag.gA { background: #2e7d4f; } .ftag.gB { background: #3f6e9e; } .ftag.gC { background: #1f3a52; } .ftag.gD { background: #b26a00; } .ftag.gE { background: #8a8f96; } .ftag.gQ { background: #b0b4b9; }
 li.weakfact { color: var(--muted); }
 .pill.npill { background: transparent; border: 1.5px dashed var(--muted); color: var(--muted); }
 .filterbar:not(.open) > .more { display: none !important; }
@@ -368,7 +368,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   </div>
   <div class="filterbar" id="filterBar">
   <div class="controls" role="group" aria-labelledby="gradeRowLabel" id="gradeRow" hidden>
-    <span class="label" id="gradeRowLabel" tabindex="0" data-tip="How much we trust the best source behind each initiative or database. A: official record or peer-reviewed paper. B: official website or public scientific output. N: the node's own records only. C: low-trust public page. U: undated internal list. Organisations are not filtered by this; the grade of each fact is in their side panel.">Source trust</span>
+    <span class="label" id="gradeRowLabel" tabindex="0" data-tip="How much we trust the best source behind each initiative or database. A: official record or peer-reviewed paper. B: official website or public scientific output. C: the node's own records only. D: low-trust public page. E: undated internal list. Organisations are not filtered by this; the grade of each fact is in their side panel.">Source trust</span>
     <span id="gradeChips" class="controls"></span>
     <span class="scorehelp" id="gradeHelp" hidden></span>
   </div>
@@ -776,7 +776,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   document.addEventListener('keydown', e => { if (e.key === 'Escape') select(null); });
 
   // Source trust grade (optional): it.verify.grade and x.grade are the grade of the best source. Items without one always show.
-  const GKEYS = ['A', 'B', 'N', 'C', 'U'];
+  const GKEYS = ['A', 'B', 'C', 'D', 'E'];
   const gradeOk = g => !g || state.grade.has(g);
   GKEYS.forEach(k => state.grade.add(k));
   const initVisible = it => it.areas.some(a => state.areas.has(a)) && state.verify.has(it.verify.level) && state.phase.has(it.phase) && gradeOk(it.verify.grade);
@@ -904,9 +904,9 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   const FG = Object.assign({
     A: { t: 'Official record or peer-reviewed source' },
     B: { t: 'Official website or public scientific output' },
-    C: { t: 'Low-trust public source (blog, vendor page)', weak: true },
-    N: { t: 'Internal record of the node only; not published', weak: true },
-    U: { t: 'Undated internal list only', weak: true },
+    C: { t: 'Internal record of the node only; not published', weak: true },
+    D: { t: 'Low-trust public source (blog, vendor page)', weak: true },
+    E: { t: 'Undated internal list only', weak: true },
     '?': { t: 'Source not cited here yet', weak: true }
   }, CFG.factGrades || {});
   function gradeTag(g) { const t = h('span', 'ftag g' + (g === '?' ? 'Q' : g) + (FG[g] && FG[g].weak ? ' weak' : ''), g); t.title = (FG[g] || {}).t || ''; t.setAttribute('aria-label', 'Source grade ' + g + ': ' + t.title); return t; }
@@ -1195,7 +1195,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   if (HASG) {
     $id('gradeRow').hidden = false;
     if (CFG.gradeHelp) { const gh = $id('gradeHelp'); gh.textContent = CFG.gradeHelp; gh.hidden = false; }
-    const GL = Object.assign({ A: 'Official or peer-reviewed', B: 'Official site or public output', N: 'Node records only', C: 'Low-trust public page', U: 'Undated internal list' }, CFG.gradeLabels || {});
+    const GL = Object.assign({ A: 'Official or peer-reviewed', B: 'Official site or public output', C: 'Node records only', D: 'Low-trust public page', E: 'Undated internal list' }, CFG.gradeLabels || {});
     if (Array.isArray(CFG.gradeDefault)) { state.grade.clear(); CFG.gradeDefault.forEach(k => state.grade.add(k)); }
     const gc = $id('gradeChips');
     const gb = GKEYS.map(k => { const b = toggleChip(gc, state.grade, k, gradeTag(k), GL[k], 0); b.setAttribute('aria-pressed', String(state.grade.has(k))); return b; });
