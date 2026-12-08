@@ -1176,7 +1176,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     parent.append(b); return b;
   }
   const statusChips = document.getElementById('statusChips');
-  Object.keys(STATUS).filter(s => D.orgs.some(o => o.status === s)).forEach(s => {
+  // region.json hideStatusChips (e.g. ["lead"]) leaves those statuses out of the filter row; they always show.
+  Object.keys(STATUS).filter(s => D.orgs.some(o => o.status === s) && !(CFG.hideStatusChips || []).includes(s)).forEach(s => {
     const ic = legendSvg(s); ic.setAttribute('width', 16); ic.setAttribute('height', 16);
     toggleChip(statusChips, state.orgStatus, s, ic, STATUS[s].label, D.orgs.filter(o => o.status === s).length);
   });
