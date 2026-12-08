@@ -159,8 +159,11 @@ li.weakfact { color: var(--muted); }
 .morebtn:hover { background: var(--navy); color: var(--surface); }
 .morebtn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .filterbar .controls > .label { min-width: 104px; }
-.viewswitch { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: fit-content; max-width: 100%; box-sizing: border-box; padding: 10px 16px; background: color-mix(in srgb, var(--navy) 12%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--navy) 50%, var(--surface)); border-left: 5px solid var(--orange); border-radius: 14px; }
-.viewswitch .label { font: 700 13px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--navy); min-width: 92px; }
+.viewswitch { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.vbox { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; background: color-mix(in srgb, var(--navy) 12%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--navy) 50%, var(--surface)); border-left: 5px solid var(--orange); border-radius: 14px; }
+.viewswitch .label { font: 700 12px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--navy); }
+.viewswitch .label, .search label { min-width: 112px; }
+@media (max-width: 600px) { .viewswitch .label, .search label { min-width: 0; width: 100%; } }
 .sectbar { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
 .jumpnav { margin-right: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 13px; }
 .jumpnav .jl { font: 600 11px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -360,8 +363,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   <div style="display: grid; gap: 10px;">
   <div class="viewswitch" id="viewSwitch" role="group" aria-labelledby="viewLabel" hidden>
     <span class="label" id="viewLabel">Map view</span>
-    <button type="button" class="vbtn" data-view="init" aria-pressed="true">OMOP initiatives</button>
-    <button type="button" class="vbtn" data-view="db" aria-pressed="false">OMOP databases</button>
+    <span class="vbox"><button type="button" class="vbtn" data-view="init" aria-pressed="true">OMOP initiatives</button>
+    <button type="button" class="vbtn" data-view="db" aria-pressed="false">OMOP databases</button></span>
   </div>
   <div class="search" role="search" id="mapTools">
     <label for="q">Search the map</label>
