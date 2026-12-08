@@ -392,6 +392,10 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <span class="label" tabindex="0" data-tip="How far each organisation is with OMOP: leads the node, known OMOP work, planning it, or no known OMOP activity yet. Its link with the node is a separate filter.">OMOP status</span>
     <span id="statusChips" class="controls"></span>
   </div>
+  <div class="controls initrow" role="group" aria-label="Show organisations by whether they are in an initiative">
+    <span class="label" tabindex="0" data-tip="Whether an organisation takes part in at least one initiative on the map (solid line) or not yet (dotted line).">Organisations</span>
+    <span id="linkChips" class="controls"></span>
+  </div>
   <div class="controls more" role="group" aria-labelledby="memberRowLabel" id="memberRow" hidden>
     <span class="label" id="memberRowLabel" tabindex="0" data-tip="How each organisation is connected with the node: through a member, engaged through meetings and projects without a member yet, or not connected yet."></span>
     <span id="memberChips" class="controls"></span>
@@ -399,10 +403,6 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   <div class="controls more" role="group" aria-labelledby="partnerRowLabel" id="partnerRow" hidden>
     <span class="label" id="partnerRowLabel" tabindex="0" data-tip="For researchers looking for OMOP study partners: whether an organisation is in a data network such as EHDEN or DARWIN EU, takes part in an initiative with OMOP studies, or has no study experience known yet. Each organisation&rsquo;s side panel says how to approach it."></span>
     <span id="partnerChips" class="controls"></span>
-  </div>
-  <div class="controls initrow" role="group" aria-label="Show organisations by whether they are in an initiative">
-    <span class="label" tabindex="0" data-tip="Whether an organisation takes part in at least one initiative on the map (solid line) or not yet (dotted line).">Organisations</span>
-    <span id="linkChips" class="controls"></span>
   </div>
   <div class="controls more" role="group" aria-label="Show organisations and initiatives by how they were checked">
     <span class="label" tabindex="0" data-tip="How each item was checked: confirmed by people involved, from the node, from public sources only, or still to confirm.">Source verification</span>
