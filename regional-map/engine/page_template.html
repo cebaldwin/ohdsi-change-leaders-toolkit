@@ -139,6 +139,12 @@ details.more[open] > summary { margin-bottom: 10px; }
 @media (max-width: 600px) { .scorehelp { margin-left: 0; } }
 .chip svg { flex: none; }
 .filterbar { display: grid; gap: 8px; }
+.filterbar:not(.open) > .more { display: none !important; }
+.morebtn { font: 600 13px/1 inherit; font-family: inherit; color: var(--navy); background: var(--surface); border: 1.5px solid var(--navy); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.morebtn::after { content: " \25BE"; }
+.morebtn[aria-expanded="true"]::after { content: " \25B4"; }
+.morebtn:hover { background: var(--navy); color: var(--surface); }
+.morebtn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .filterbar .controls > .label { min-width: 104px; }
 .viewswitch { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .viewswitch .label { font: 600 12px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); min-width: 104px; }
@@ -347,12 +353,12 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <button type="button" class="vbtn" data-view="init" aria-pressed="true">Initiatives</button>
     <button type="button" class="vbtn" data-view="db" aria-pressed="false">OMOP databases</button>
   </div>
-  <div class="filterbar">
+  <div class="filterbar" id="filterBar">
   <div class="controls dbrow" role="group" aria-labelledby="dbLevelLabel">
     <span class="label" id="dbLevelLabel" tabindex="0" data-tip="How far each database is with OMOP: planned (conversion planned or under way), mapped (data in the OMOP CDM), in a network (reachable by a federated OMOP network such as EHDEN or DARWIN EU), or study-proven (has taken part in an OMOP network study with results). The more mature, the closer to the centre.">Maturity</span>
     <span id="dbLevelChips" class="controls"></span>
   </div>
-  <div class="controls dbrow" role="group" aria-labelledby="dbSrcLabel">
+  <div class="controls dbrow more" role="group" aria-labelledby="dbSrcLabel">
     <span class="label" id="dbSrcLabel" tabindex="0" data-tip="What kind of data each database holds: hospital or GP records, ICU data, claims, pharmacy, labs, registries, cohorts, trials, patient-reported outcomes or genomics. The colour of a database is its main source; a ring shows a second one.">Source data</span>
     <span id="dbSrcChips" class="controls"></span>
   </div>
@@ -360,36 +366,37 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <span class="label" tabindex="0" data-tip="Where the node could help each initiative: awareness and education, mapping and ETL, studies, or primary–secondary data use. It sets the colour of an initiative on the map.">Proposed support area</span>
     <span id="areaChips" class="controls"></span>
   </div>
-  <div class="controls initrow" role="group" aria-label="Show initiatives by phase">
+  <div class="controls initrow more" role="group" aria-label="Show initiatives by phase">
     <span class="label" tabindex="0" data-tip="Whether an initiative is running, planned or starting, or completed or ended.">Initiative phase</span>
     <span id="phaseChips" class="controls"></span>
   </div>
-  <div class="controls" role="group" aria-label="Show organisations by OMOP status">
+  <div class="controls more" role="group" aria-label="Show organisations by OMOP status">
     <span class="label" tabindex="0" data-tip="How far each organisation is with OMOP: leads the node, known OMOP work, planning it, or no known OMOP activity yet. Its link with the node is a separate filter.">OMOP status</span>
     <span id="statusChips" class="controls"></span>
   </div>
-  <div class="controls" role="group" aria-labelledby="memberRowLabel" id="memberRow" hidden>
+  <div class="controls more" role="group" aria-labelledby="memberRowLabel" id="memberRow" hidden>
     <span class="label" id="memberRowLabel" tabindex="0" data-tip="How each organisation is connected with the node: through a member, engaged through meetings and projects without a member yet, or not connected yet."></span>
     <span id="memberChips" class="controls"></span>
   </div>
-  <div class="controls" role="group" aria-labelledby="partnerRowLabel" id="partnerRow" hidden>
+  <div class="controls more" role="group" aria-labelledby="partnerRowLabel" id="partnerRow" hidden>
     <span class="label" id="partnerRowLabel" tabindex="0" data-tip="For researchers looking for OMOP study partners: whether an organisation is in a data network such as EHDEN or DARWIN EU, takes part in an initiative with OMOP studies, or has no study experience known yet. Each organisation&rsquo;s side panel says how to approach it."></span>
     <span id="partnerChips" class="controls"></span>
   </div>
-  <div class="controls initrow" role="group" aria-label="Show organisations by whether they are in an initiative">
+  <div class="controls initrow more" role="group" aria-label="Show organisations by whether they are in an initiative">
     <span class="label" tabindex="0" data-tip="Whether an organisation takes part in at least one initiative on the map (solid line) or not yet (dotted line).">Organisations</span>
     <span id="linkChips" class="controls"></span>
   </div>
-  <div class="controls" role="group" aria-label="Show organisations and initiatives by how they were checked">
+  <div class="controls more" role="group" aria-label="Show organisations and initiatives by how they were checked">
     <span class="label" tabindex="0" data-tip="How each item was checked: confirmed by people involved, from the node, from public sources only, or still to confirm.">Source verification</span>
     <span id="verifyChips" class="controls"></span>
   </div>
-  <div class="controls initrow" role="group" aria-label="Show initiatives by their probability score" id="scoreRow" hidden>
+  <div class="controls initrow more" role="group" aria-label="Show initiatives by their probability score" id="scoreRow" hidden>
     <span class="label" tabindex="0" data-tip="How likely an initiative is shown correctly, judged from the quality of its sources. An estimate, not a measurement.">Confidence score</span>
     <label class="scoreslider"><span class="end">Low</span><input type="range" id="scoreMin" min="0" max="100" step="5" value="0" aria-label="Minimum score" aria-describedby="scoreMinOut scoreHelp"><span class="end">High</span><span class="at">at least <output id="scoreMinOut">0%</output></span><span class="n" id="scoreMinN"></span></label>
     <span class="scorehelp" id="scoreHelp">Drag the slider to the right to show only initiatives with at least that confidence score; drag it fully left to show them all. The confidence score is how likely an initiative is shown correctly on the map, judged from its sources: official records and papers score high, a single meeting note scores low. An estimate, not a measurement. 95% or higher is marked High confidence; each initiative&rsquo;s score and reason are in its side panel.</span>
   </div>
   </div>
+  <div><button type="button" class="morebtn" id="moreBtn" aria-expanded="false" aria-controls="filterBar">More filters</button></div>
   <div class="vprogress" id="vprogress" aria-live="polite"></div>
   <div class="filterhint"><span>In the filters above, click an option to show only that one; click more to add them back. Crossed-out options are hidden. Click {{HUB_LABEL}} in the centre of the map to show everything again.</span><span id="showing" aria-live="polite"></span><button type="button" class="linkish" id="showAll" hidden>Show all</button></div>
   </div>
@@ -1105,6 +1112,17 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     b.addEventListener('click', () => rowClick(chips, state.areas, a.id));
     chips.append(b);
   });
+  (function moreFilters() {
+    const bar = $id('filterBar'), btn = $id('moreBtn');
+    const label = () => {
+      const used = [...bar.querySelectorAll(':scope > .more')].filter(r => !r.hidden && (r.querySelector('.chip[aria-pressed="false"]') || (r.querySelector('input[type=range]') || {}).value > 0)).length;
+      const open = bar.classList.contains('open');
+      btn.textContent = (open ? 'Fewer filters' : 'More filters') + (used ? ' (' + used + ' in use)' : '');
+    };
+    btn.addEventListener('click', () => { const o = bar.classList.toggle('open'); btn.setAttribute('aria-expanded', String(o)); label(); });
+    document.addEventListener('click', () => setTimeout(label, 0));
+    bar.addEventListener('input', label);
+  })();
   function toggleChip(parent, set, key, icon, label, n) {
     const b = h('button', 'chip'); b.type = 'button'; b.dataset.key = key; b.setAttribute('aria-pressed', 'true');
     b.append(icon, label + ' ', h('span', 'n', '(' + n + ')'));
