@@ -1381,7 +1381,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   const clLink = document.querySelector('.draft a[href="#changelog"]');
   if (clLink) clLink.addEventListener('click', () => { const w = document.getElementById('clAll'); if (w) w.open = true; const d = document.querySelector('#changelog details.cl'); if (d) d.open = true; });
 
-  renderProgress();
+  // region.json hideProgress: true drops the checking bar above the map.
+  if (CFG.hideProgress) $id('vprogress').remove(); else renderProgress();
   applyFilters();
   renderPanel();
   // ---- expand / collapse all sections: "Expand all" opens the top-level sections (details.howworks) and unfolds the
