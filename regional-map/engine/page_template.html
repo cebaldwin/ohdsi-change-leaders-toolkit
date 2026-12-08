@@ -142,6 +142,10 @@ details.more[open] > summary { margin-bottom: 10px; }
 .filterbar .controls > .label { min-width: 104px; }
 .viewswitch { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .viewswitch .label { font: 600 12px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); min-width: 104px; }
+.sectbar { display: flex; justify-content: flex-end; gap: 6px; margin: 2px 0 6px; }
+.sectbtn { border: 1px solid var(--line); background: var(--surface); color: var(--navy); border-radius: 999px; padding: 4px 12px; font: 600 12px/1.2 var(--font-body); cursor: pointer; }
+.sectbtn:hover { border-color: var(--navy); }
+.sectbtn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .vbtn { border: 1px solid var(--navy); background: var(--surface); color: var(--navy); border-radius: 999px; padding: 7px 16px; font: 600 14px/1.2 var(--font-body); cursor: pointer; }
 .vbtn[aria-pressed="true"] { background: var(--navy); color: var(--surface); }
 .vbtn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
@@ -1241,6 +1245,18 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   renderProgress();
   applyFilters();
   renderPanel();
+  // ---- expand / collapse all sections: "Expand all" opens only the top-level sections (details.howworks);
+  // "Show more" parts (details.more) and change log days stay closed. "Collapse all" closes every section and part.
+  (function () {
+    const tops = [...document.querySelectorAll('details.howworks')];
+    if (tops.length < 2) return;
+    const bar = h('div', 'sectbar'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'All sections');
+    const mk = (label, fn) => { const b = h('button', 'sectbtn', label); b.type = 'button'; b.addEventListener('click', fn); bar.append(b); };
+    mk('Expand all sections', () => tops.forEach(d => { d.open = true; }));
+    mk('Collapse all sections', () => document.querySelectorAll('details').forEach(d => { d.open = false; }));
+    const first = tops[0], anchor = first.closest('section') || first;
+    anchor.parentNode.insertBefore(bar, anchor);
+  })();
 })();
 </script>
 
