@@ -411,7 +411,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   </div>
   <div><button type="button" class="morebtn" id="moreBtn" aria-expanded="false" aria-controls="filterBar">Show more filters</button></div>
   <div class="vprogress" id="vprogress" aria-live="polite"></div>
-  <div class="filterhint"><span>In the filters above, click an option to show only that one; click more to add them back. Crossed-out options are hidden. Click {{HUB_LABEL}} in the centre of the map to show everything again.</span><span id="showing" aria-live="polite"></span><button type="button" class="linkish" id="showAll" hidden>Show all</button></div>
+  <div class="filterhint"><span id="filterHint">In the filters above, click an option to show only that one; click more to add them back. Crossed-out options are hidden. Click {{HUB_LABEL}} in the centre of the map to show everything again.</span><span id="showing" aria-live="polite"></span><button type="button" class="linkish" id="showAll" hidden>Show all</button></div>
   </div>
 
   <div class="main">
@@ -1383,6 +1383,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
 
   // region.json hideProgress: true drops the checking bar above the map.
   if (CFG.hideProgress) $id('vprogress').remove(); else renderProgress();
+  // region.json hideFilterHint: true drops the how-to-filter line under the filters (when the intro already explains it).
+  if (CFG.hideFilterHint) $id('filterHint').remove();
   applyFilters();
   renderPanel();
   // ---- expand / collapse all sections: "Expand all" opens the top-level sections (details.howworks) and unfolds the
