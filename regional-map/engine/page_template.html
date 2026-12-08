@@ -159,8 +159,8 @@ li.weakfact { color: var(--muted); }
 .morebtn:hover { background: var(--navy); color: var(--surface); }
 .morebtn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .filterbar .controls > .label { min-width: 104px; }
-.viewswitch { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.viewswitch .label { font: 600 12px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); min-width: 104px; }
+.viewswitch { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: fit-content; max-width: 100%; box-sizing: border-box; padding: 10px 16px; background: color-mix(in srgb, var(--navy) 12%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--navy) 50%, var(--surface)); border-left: 5px solid var(--orange); border-radius: 14px; }
+.viewswitch .label { font: 700 13px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--navy); min-width: 92px; }
 .sectbar { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
 .jumpnav { margin-right: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 13px; }
 .jumpnav .jl { font: 600 11px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -183,8 +183,10 @@ li.weakfact { color: var(--muted); }
 .foldhead[aria-expanded="true"]::before { transform: rotate(90deg); }
 .foldhead:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .sectbtn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-.vbtn { border: 1px solid var(--navy); background: var(--surface); color: var(--navy); border-radius: 999px; padding: 7px 16px; font: 600 14px/1.2 var(--font-body); cursor: pointer; }
-.vbtn[aria-pressed="true"] { background: var(--navy); color: var(--surface); }
+.vbtn { border: 2px solid var(--navy); background: var(--surface); color: var(--navy); border-radius: 999px; padding: 9px 22px; font: 700 15px/1.2 var(--font-body); cursor: pointer; transition: background .15s, box-shadow .15s; }
+.vbtn:hover { background: color-mix(in srgb, var(--navy) 12%, var(--surface)); }
+.vbtn[aria-pressed="true"] { background: var(--navy); color: var(--surface); box-shadow: 0 2px 6px color-mix(in srgb, var(--navy) 35%, transparent); }
+.vbtn[aria-pressed="true"]::before { content: '\2713\00a0'; }
 .vbtn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .vbtn { position: relative; }
 .newbadge { position: absolute; top: -9px; right: -10px; background: var(--orange); color: #fff; font: 700 10px/1 var(--font-label); letter-spacing: .05em; text-transform: uppercase; padding: 3px 6px; border-radius: 999px; box-shadow: 0 1px 3px rgba(0,0,0,.25); transform: rotate(6deg); pointer-events: none; animation: newpulse 2.4s ease-in-out infinite; }
