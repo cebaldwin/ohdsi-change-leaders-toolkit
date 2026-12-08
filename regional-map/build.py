@@ -88,6 +88,26 @@ def check(data, cfg):
             errs.append(f"{where}: engaged must be true or false")
         if "city" in o and not (isinstance(o["city"], str) and o["city"].strip()):
             errs.append(f"{where}: city must be a non-empty string")
+    dbs = set()
+    DBLEVELS = {"study", "network", "mapped", "planned"}
+    SOURCES = {"ehr_hosp", "ehr_gp", "icu", "claims", "pharmacy", "labs", "registry", "cohort", "trial", "proms", "genomics"}
+    for x in data.get("databases", []):
+        where = f"database {x.get('id')!r}"
+        for k in ("id", "label", "name", "holders", "level", "sources"):
+            if k not in x:
+                errs.append(f"{where}: missing '{k}'")
+        if x.get("id") in dbs:
+            errs.append(f"{where}: duplicate id")
+        dbs.add(x.get("id"))
+        for m in x.get("holders", []):
+            if m not in orgs:
+                errs.append(f"{where}: holder {m!r} is not an organisation id")
+        if not x.get("holders") and not x.get("holderText"):
+            errs.append(f"{where}: needs holders or holderText")
+        if x.get("level") not in DBLEVELS:
+            errs.append(f"{where}: level must be one of {sorted(DBLEVELS)}")
+        if not x.get("sources") or any(k not in SOURCES for k in x.get("sources", [])):
+            errs.append(f"{where}: sources must be a non-empty list from {sorted(SOURCES)}")
     inits = set()
     for it in data.get("initiatives", []):
         where = f"initiative {it.get('id')!r}"

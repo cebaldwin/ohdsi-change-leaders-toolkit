@@ -86,6 +86,9 @@ Dutch example).
 | `initiatives[].status` | Free text shown on the initiative card, e.g. "Running (test)" |
 | `initiatives[].phase` | `running`, `planned` or `ended` (drives the phase filter and the dashed outline) |
 | `initiatives[].network` | Optional `true`: a data network such as EHDEN or DARWIN EU. Its organisations count as "In a data network" in the "Study partners" filter and side-panel box for researchers; organisations in an initiative with the `study` area count as "In an initiative with OMOP studies". Texts can be changed under `partners` in `region.json` |
+| `databases[]` | Optional. Fills a second map view, "OMOP databases": one item per OMOP instance (a database, not a project), placed on a ring by maturity and linked to the organisations that hold it. Fields: `id`, `label` (short, on the map), `name`, `holders` (organisation ids; may be empty if `holderText` is set), `holderText` (holder not on the map yet), `level`, `sources`, and optional texts `size`, `cdm`, `networks`, `studies`, `access`, `note`, `ref` shown in the side panel. Use public sources only |
+| `databases[].level` | `study` (study-proven: took part in an OMOP network study with results), `network` (reachable by a federated OMOP network such as EHDEN or DARWIN EU), `mapped` (data in the OMOP CDM), `planned` (planned or under way). The more mature, the closer to the centre |
+| `databases[].sources` | Source data types, main one first (it sets the colour; the second sets the outer ring): `ehr_hosp`, `ehr_gp`, `icu`, `claims`, `pharmacy`, `labs`, `registry`, `cohort`, `trial`, `proms`, `genomics` |
 | `verify.level` | `confirmed` (checked by someone involved; put who and when in `note`), `node` (from node meetings or notes), `public` (from public sources), `toconfirm` (put what is open in `note`) |
 | `verify.sheet` | Optional link to this item's row in a feedback sheet |
 
