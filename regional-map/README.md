@@ -107,7 +107,8 @@ See [`regions/_starter/region.json`](regions/_starter/region.json) for every fie
 - `feedback`: links to a feedback sheet for organisations (`sheet`) and initiatives
   (`initiativesSheet`); `null` hides the feedback links in the panel. Optional `questionsSheet`: a sheet
   tab with one open question per row, in map order from row 2, answers in column D; each open question then gets an
-  "Answer" link to its row.
+  "Answer" link to its row. Optional `databasesSheet`: a sheet tab with one OMOP database per row, in data.json order
+  from row 2, with "Is this correct?" in column K; each database card and side panel then links to its row.
 - `statusLabels`, `verify` and `texts`: wording that names your node.
 - `extraQuestions`: `[["Topic", "question"]]` added to the open questions.
 - `members` (optional): turns on the member layer when some organisations have `"member": true`. Keys:

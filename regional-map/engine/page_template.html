@@ -60,7 +60,7 @@ details.howworks[open] > summary { margin-bottom: 4px; }
 .fb:hover, .fb:focus-visible { filter: brightness(1.1); text-decoration: underline; }
 .fb-inline { color: var(--navy); font-weight: 600; font-size: 14px; }
 .qans { font-size: 13px; white-space: nowrap; }
-.fbgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.fbgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
 .fbcard { display: grid; gap: 4px; padding: 12px 16px; border-radius: 10px; background: var(--navy); color: var(--surface); text-decoration: none; }
 .fbcard b { font-size: 15px; font-weight: 600; }
 .fbcard span { font-size: 13px; line-height: 1.4; opacity: .9; }
@@ -917,6 +917,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   }
   function areaPill(a) { const p = h('span', 'pill'); const i = document.createElement('i'); i.style.background = areaVar(a); p.append(i, areaLabel(a)); return p; }
   const FB = CFG.feedback || {}, SHEET = FB.sheet, SHEET_INITS = FB.initiativesSheet || FB.sheet;
+  // feedback.databasesSheet: one row per database, in data.json order (row 2 = first database); links go to its "Is this correct?" cell (column K).
+  const dbRowLink = x => FB.databasesSheet ? FB.databasesSheet + '&range=K' + (DBS.indexOf(x) + 2) : null;
   // A link to the item's own row (verify.sheet, column K) jumps to the column that fits: stakeholders (M) for an
   // initiative, the correction (L) for an organisation. Without a row link it opens the tab.
   const rowLink = (v, col) => (v && v.sheet) ? (/&range=[A-Z]+\d+$/.test(v.sheet) ? v.sheet.replace(/&range=[A-Z]+(\d+)$/, '&range=' + col + '$1') : v.sheet) : null;
@@ -951,7 +953,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     row('Source data', x.sources.map(k => SRC[k].label).join(', '));
     row('Size and years', x.size); row('CDM version', x.cdm); row('Networks', x.networks); row('Studies with results', x.studies); row('How to approach', x.access); row('Note', x.note); row('Sources', x.ref);
     panel.append(dl);
-    if (SHEET) { const p = h('p', 'sub'); const a = h('a', 'fb-inline', 'Know ' + x.label + '? Correct or add its details in the feedback sheet \u2197'); a.href = SHEET; a.target = '_blank'; a.rel = 'noopener'; p.append(a); panel.append(p); }
+    const dbRow = dbRowLink(x) || SHEET;
+    if (dbRow) { const p = h('p', 'sub'); const a = h('a', 'fb-inline', 'Know ' + x.label + '? ' + (FB.databasesSheet ? 'Verify or correct it in its row of the feedback sheet' : 'Correct or add its details in the feedback sheet') + ' \u2197'); a.href = dbRow; a.target = '_blank'; a.rel = 'noopener'; p.append(a); panel.append(p); }
     panel.append(clearBtn());
   }
   function clearBtn() { const b = h('button', 'linkish clear', state.hits ? 'Back to search results' : 'Back to overview'); b.type = 'button'; b.addEventListener('click', () => select(null)); return b; }
@@ -1222,6 +1225,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       if (x.name && x.name !== x.label) c.append(h('p', null, x.name));
       const fact = (k, v) => { if (!v) return; const q = h('p', 'q'); q.append(h('b', null, k + ': '), v); c.append(q); };
       fact('Size', x.size); fact('Networks', x.networks); fact('Studies with results', x.studies);
+      const row = dbRowLink(x);
+      if (row) { const fp = h('p', 'cfb'); const a = h('a', 'fb-inline', 'Verify or correct it in its row of the feedback sheet \u2197'); a.href = row; a.target = '_blank'; a.rel = 'noopener'; a.addEventListener('click', e => e.stopPropagation()); fp.append(a); c.append(fp); }
       const open = () => { if (state.view !== 'db') setView('db'); select({ kind: 'db', id: x.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
       c.addEventListener('click', open);
       c.addEventListener('keydown', e => { if (e.target !== c) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
