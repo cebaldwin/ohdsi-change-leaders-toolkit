@@ -356,15 +356,15 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
 
 
   <div style="display: grid; gap: 10px;">
-  <div class="search" role="search" id="mapTools">
-    <label for="q">Search the map</label>
-    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="{{SEARCH_PLACEHOLDER}}" aria-describedby="qCount">
-    <span class="count" id="qCount" aria-live="polite"></span>
-  </div>
   <div class="viewswitch" id="viewSwitch" role="group" aria-labelledby="viewLabel" hidden>
     <span class="label" id="viewLabel">Map view</span>
     <button type="button" class="vbtn" data-view="init" aria-pressed="true">OMOP initiatives</button>
     <button type="button" class="vbtn" data-view="db" aria-pressed="false">OMOP databases</button>
+  </div>
+  <div class="search" role="search" id="mapTools">
+    <label for="q">Search the map</label>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="{{SEARCH_PLACEHOLDER}}" aria-describedby="qCount">
+    <span class="count" id="qCount" aria-live="polite"></span>
   </div>
   <div class="filterbar" id="filterBar">
   <div class="controls" role="group" aria-labelledby="gradeRowLabel" id="gradeRow" hidden>
