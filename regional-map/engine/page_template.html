@@ -380,8 +380,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <span class="label" id="dbSrcLabel" tabindex="0" data-tip="What kind of data each database holds: hospital or GP records, ICU data, claims, pharmacy, labs, registries, cohorts, trials, patient-reported outcomes or genomics. The colour of a database is its main source; a ring shows a second one.">Source data</span>
     <span id="dbSrcChips" class="controls"></span>
   </div>
-  <div class="controls initrow" role="group" aria-label="Show initiatives by proposed support area">
-    <span class="label" tabindex="0" data-tip="Where the node could help each initiative: awareness and education, mapping and ETL, studies, or primary–secondary data use. It sets the colour of an initiative on the map.">Proposed support area</span>
+  <div class="controls initrow" role="group" aria-label="Show initiatives by support area">
+    <span class="label" tabindex="0" data-tip="Where the node could help each initiative: awareness and education, mapping and ETL, studies, or primary–secondary data use. It sets the colour of an initiative on the map.">Support area</span>
     <span id="areaChips" class="controls"></span>
   </div>
   <div class="controls" role="group" aria-label="Show organisations by OMOP status">
@@ -1064,7 +1064,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       panel.append(lg);
       panel.append(h('h3', null, 'How the node could support'));
       const tg = h('div', 'tags'); D.areas.forEach(a => tg.append(areaPill(a.id))); panel.append(tg);
-      panel.append(h('p', 'sub', 'Colour on an initiative, and the ring around an organisation, is the proposed support area. Rule: organisations in an initiative take its areas; all others start with awareness & education. A first proposal for discussion.'));
+      panel.append(h('p', 'sub', 'Colour on an initiative, and the ring around an organisation, is the support area. Rule: organisations in an initiative take its areas; all others start with awareness & education. A first proposal for discussion.'));
       return;
     }
     if (ref.kind === 'org') {
