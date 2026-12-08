@@ -151,8 +151,10 @@ details.more[open] > summary { margin-bottom: 10px; }
 /* the sections below the map sit 18px apart, the same as the collapsible boxes above it */
 .wrap > .main ~ :is(section, footer, details) + :is(section, footer) { margin-top: -10px; }
 .box.folded, .box.context:has(> details.howworks:not([open])) { padding-top: 9px; padding-bottom: 9px; }
-.folded .foldhead { cursor: pointer; display: flex; align-items: center; gap: 8px; margin: 0; }
-.folded .foldhead::before { content: "\25B8"; color: var(--muted); font-size: 13px; }
+.foldhead { cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.folded .foldhead { margin: 0; }
+.foldhead::before { content: "\25B8"; color: var(--muted); font-size: 13px; transition: transform .15s; }
+.foldhead[aria-expanded="true"]::before { transform: rotate(90deg); }
 .foldhead:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .sectbtn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .vbtn { border: 1px solid var(--navy); background: var(--surface); color: var(--navy); border-radius: 999px; padding: 7px 16px; font: 600 14px/1.2 var(--font-body); cursor: pointer; }
@@ -1263,23 +1265,22 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (tops.length < 2) return;
     const bar = h('div', 'sectbar'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'All sections');
     const mk = (label, fn) => { const b = h('button', 'sectbtn', label); b.type = 'button'; b.addEventListener('click', fn); bar.append(b); };
-    // Sections below the map that are not <details>: "Collapse all" folds each to its heading; click the heading to open it again.
+    // Sections below the map that are not <details>: "Collapse all" folds each to its heading. Each heading keeps an arrow
+    // (pointing right when folded, down when open), and clicking it or pressing Enter on it folds or opens that section.
     const folds = [...document.querySelectorAll('.wrap > section:not(.cols), .wrap > section.cols > .box, .wrap > footer')].map(sec => {
       const head = sec.firstElementChild && (sec.firstElementChild.matches('h2, h3, footer > b') ? sec.firstElementChild : sec.firstElementChild.querySelector(':scope > h2, :scope > h3'));
       return head ? { sec, head } : null;
     }).filter(Boolean);
-    const setFold = (f, on) => {
-      f.sec.classList.toggle('folded', on); f.head.classList.toggle('foldhead', on);
-      if (on) { f.head.tabIndex = 0; f.head.setAttribute('role', 'button'); f.head.setAttribute('aria-expanded', 'false'); }
-      else { f.head.removeAttribute('tabindex'); f.head.removeAttribute('role'); f.head.removeAttribute('aria-expanded'); }
-    };
+    const setFold = (f, on) => { f.sec.classList.toggle('folded', on); f.head.setAttribute('aria-expanded', String(!on)); };
+    folds.forEach(f => { f.head.classList.add('foldhead'); f.head.tabIndex = 0; f.head.setAttribute('role', 'button'); });
     // The button of the mode the page is in is highlighted; opening or closing a single section by hand clears it.
     let busy = false;
     const setMode = m => bar.querySelectorAll('.sectbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
     const unfold = f => { setFold(f, false); setMode(null); };
+    const toggle = f => { setFold(f, !f.sec.classList.contains('folded')); setMode(null); };
     folds.forEach(f => {
-      f.head.addEventListener('click', () => { if (f.sec.classList.contains('folded')) unfold(f); });
-      f.head.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && f.sec.classList.contains('folded')) { e.preventDefault(); unfold(f); } });
+      f.head.addEventListener('click', () => toggle(f));
+      f.head.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(f); } });
     });
     tops.forEach(d => d.addEventListener('toggle', () => { if (!busy) setMode(null); }));
     const expandAll = () => { busy = true; tops.forEach(d => { d.open = true; }); folds.forEach(f => setFold(f, false)); setMode('expand'); setTimeout(() => { busy = false; }, 0); };
