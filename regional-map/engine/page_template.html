@@ -385,7 +385,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <span class="label" tabindex="0" data-tip="Where the node could help each initiative: awareness and education, mapping and ETL, studies, or primary–secondary data use. It sets the colour of an initiative on the map.">Support area</span>
     <span id="areaChips" class="controls"></span>
   </div>
-  <div class="controls" role="group" aria-label="Show organisations by OMOP status">
+  <div class="controls" role="group" aria-label="Show organisations by OMOP status" id="statusRow">
     <span class="label" tabindex="0" data-tip="How far each organisation is with OMOP: leads the node, known OMOP work, planning it, or no known OMOP activity yet. Its link with the node is a separate filter.">OMOP status</span>
     <span id="statusChips" class="controls"></span>
   </div>
@@ -1243,6 +1243,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   }
   function setView(v) {
     state.view = v; svg.classList.toggle('dbv', v === 'db'); document.body.classList.toggle('dbview', v === 'db');
+    $id('statusRow').classList.toggle('more', v === 'db'); // in the databases view OMOP status sits under "Show more filters"
     document.querySelectorAll('#viewSwitch .vbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
     state.sel = null; updGradeCounts(); if (qIn.value) runSearch(qIn.value); applyFilters(); restore(); renderPanel();
   }
