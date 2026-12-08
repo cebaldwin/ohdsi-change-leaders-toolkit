@@ -147,6 +147,8 @@ details.more[open] > summary { margin-bottom: 10px; }
 .chip svg { flex: none; }
 .filterbar { display: grid; gap: 8px; }
 .ftag { display: inline-block; min-width: 1.4em; padding: 0 4px; border-radius: 4px; font: 700 11px/1.5 inherit; font-family: inherit; text-align: center; color: #fff; vertical-align: 1px; cursor: help; }
+.gsrc { margin: 0; padding-left: 0; list-style: none; } .gsrc li { margin: 2px 0; }
+.tpill .ftag { margin-right: 2px; }
 .ftag.gA { background: #2e7d4f; } .ftag.gB { background: #3f6e9e; } .ftag.gN { background: #1f3a52; } .ftag.gC { background: #b26a00; } .ftag.gU { background: #8a8f96; } .ftag.gQ { background: #b0b4b9; }
 li.weakfact { color: var(--muted); }
 .pill.npill { background: transparent; border: 1.5px dashed var(--muted); color: var(--muted); }
@@ -365,6 +367,11 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <button type="button" class="vbtn" data-view="db" aria-pressed="false">OMOP databases</button>
   </div>
   <div class="filterbar" id="filterBar">
+  <div class="controls" role="group" aria-labelledby="gradeRowLabel" id="gradeRow" hidden>
+    <span class="label" id="gradeRowLabel" tabindex="0" data-tip="How much we trust the best source behind each initiative or database. A: official record or peer-reviewed paper. B: official website or public scientific output. N: the node's own records only. C: low-trust public page. U: undated internal list. Organisations are not filtered by this; the grade of each fact is in their side panel.">Source trust</span>
+    <span id="gradeChips" class="controls"></span>
+    <span class="scorehelp" id="gradeHelp" hidden></span>
+  </div>
   <div class="controls dbrow" role="group" aria-labelledby="dbLevelLabel">
     <span class="label" id="dbLevelLabel" tabindex="0" data-tip="How far each database is with OMOP: planned (conversion planned or under way), mapped (data in the OMOP CDM), in a network (reachable by a federated OMOP network such as EHDEN or DARWIN EU), or study-proven (has taken part in an OMOP network study with results). The more mature, the closer to the centre.">Maturity</span>
     <span id="dbLevelChips" class="controls"></span>
@@ -400,11 +407,6 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   <div class="controls more" role="group" aria-label="Show organisations and initiatives by how they were checked">
     <span class="label" tabindex="0" data-tip="How each item was checked: confirmed by people involved, from the node, from public sources only, or still to confirm.">Source verification</span>
     <span id="verifyChips" class="controls"></span>
-  </div>
-  <div class="controls initrow more" role="group" aria-label="Show initiatives by their probability score" id="scoreRow" hidden>
-    <span class="label" tabindex="0" data-tip="How likely an initiative is shown correctly, judged from the quality of its sources. An estimate, not a measurement.">Confidence score</span>
-    <label class="scoreslider"><span class="end">Low</span><input type="range" id="scoreMin" min="0" max="100" step="5" value="0" aria-label="Minimum score" aria-describedby="scoreMinOut scoreHelp"><span class="end">High</span><span class="at">at least <output id="scoreMinOut">0%</output></span><span class="n" id="scoreMinN"></span></label>
-    <span class="scorehelp" id="scoreHelp">Drag the slider to the right to show only initiatives with at least that confidence score; drag it fully left to show them all. The confidence score is how likely an initiative is shown correctly on the map, judged from its sources: official records and papers score high, a single meeting note scores low. An estimate, not a measurement. 95% or higher is marked High confidence; each initiative&rsquo;s score and reason are in its side panel.</span>
   </div>
   </div>
   <div><button type="button" class="morebtn" id="moreBtn" aria-expanded="false" aria-controls="filterBar">Show more filters</button></div>
@@ -516,7 +518,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (!s.size) s.add('aware');
     orgAreas[o.id] = D.areas.map(a => a.id).filter(a => s.has(a));
   });
-  const state = { areas: new Set(D.areas.map(a => a.id)), orgStatus: new Set(D.orgs.map(o => o.status)), orgLink: new Set(['in', 'out']), minScore: 0, verify: new Set(['confirmed', 'node', 'public', 'toconfirm']), phase: new Set(['running', 'planned', 'ended']), member: new Set(CKEYS), partner: new Set(PKEYS), view: 'init', dbLevel: new Set(DBORDER), dbSrc: new Set(SRCKEYS), sel: null, q: '', hits: null };
+  const state = { areas: new Set(D.areas.map(a => a.id)), orgStatus: new Set(D.orgs.map(o => o.status)), orgLink: new Set(['in', 'out']), grade: new Set(), verify: new Set(['confirmed', 'node', 'public', 'toconfirm']), phase: new Set(['running', 'planned', 'ended']), member: new Set(CKEYS), partner: new Set(PKEYS), view: 'init', dbLevel: new Set(DBORDER), dbSrc: new Set(SRCKEYS), sel: null, q: '', hits: null };
 
   function el(tag, attrs, parent) {
     const e = document.createElementNS(NS, tag);
@@ -773,7 +775,11 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') select(null); });
 
-  const initVisible = it => it.areas.some(a => state.areas.has(a)) && state.verify.has(it.verify.level) && state.phase.has(it.phase) && (state.minScore === 0 || (typeof it.verify.score === 'number' && it.verify.score >= state.minScore));
+  // Source trust grade (optional): it.verify.grade and x.grade are the grade of the best source. Items without one always show.
+  const GKEYS = ['A', 'B', 'N', 'C', 'U'];
+  const gradeOk = g => !g || state.grade.has(g);
+  GKEYS.forEach(k => state.grade.add(k));
+  const initVisible = it => it.areas.some(a => state.areas.has(a)) && state.verify.has(it.verify.level) && state.phase.has(it.phase) && gradeOk(it.verify.grade);
   const linked = o => D.initiatives.some(it => it.members.includes(o.id));
   const orgVisible = o => (!HASP || state.partner.has(pKey(o))) && (!HASC || cKey(o) === 'lead' || state.member.has(cKey(o))) && state.orgStatus.has(o.status) && state.orgLink.has(linked(o) ? 'in' : 'out') && state.verify.has(o.verify.level);
   const orgInits = id => D.initiatives.filter(it => it.members.includes(id));
@@ -841,7 +847,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   qIn.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); qIn.value = ''; runSearch(''); } });
   function clearSearchBtn() { const b = h('button', 'linkish clear', 'Clear search'); b.type = 'button'; b.addEventListener('click', () => { qIn.value = ''; runSearch(''); qIn.focus(); }); return b; }
 
-  const dbVisible = x => state.dbLevel.has(x.level) && x.sources.some(k => state.dbSrc.has(k));
+  const dbVisible = x => state.dbLevel.has(x.level) && x.sources.some(k => state.dbSrc.has(k)) && gradeOk(x.grade);
   function applyFilters() {
     DBS.forEach(x => { nodeEls['d:' + x.id].style.display = dbVisible(x) ? '' : 'none'; });
     dbLinkEls.forEach(l => { l.el.style.display = dbVisible(dbById[l.db]) && orgVisible(orgById[l.org]) ? '' : 'none'; });
@@ -857,7 +863,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (onCardsFiltered) onCardsFiltered();
     if (onDbCardsFiltered) onDbCardsFiltered();
     const no = D.orgs.filter(orgVisible).length, ni = D.initiatives.filter(initVisible).length;
-    const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3 && (!HASC || state.member.size === CKEYS.length) && (!HASP || state.partner.size === PKEYS.length) && state.minScore === 0 && state.dbLevel.size === DBORDER.length && state.dbSrc.size === SRCKEYS.length;
+    const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3 && (!HASC || state.member.size === CKEYS.length) && (!HASP || state.partner.size === PKEYS.length) && state.grade.size === GKEYS.length && state.dbLevel.size === DBORDER.length && state.dbSrc.size === SRCKEYS.length;
     const nd = DBS.filter(dbVisible).length;
     document.getElementById('showing').textContent = state.view === 'db'
       ? (all ? `Showing everything: ${no} organisations, ${nd} OMOP databases.` : `Showing ${no} of ${D.orgs.length} organisations and ${nd} of ${DBS.length} OMOP databases.`)
@@ -904,6 +910,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     '?': { t: 'Source not cited here yet', weak: true }
   }, CFG.factGrades || {});
   function gradeTag(g) { const t = h('span', 'ftag g' + (g === '?' ? 'Q' : g) + (FG[g] && FG[g].weak ? ' weak' : ''), g); t.title = (FG[g] || {}).t || ''; t.setAttribute('aria-label', 'Source grade ' + g + ': ' + t.title); return t; }
+  function trustPill(g) { const p = h('span', 'pill tpill'); p.append(gradeTag(g), ' Source trust'); p.title = 'Grade of the best source: ' + ((FG[g] || {}).t || g); return p; }
   const noPublic = v => Array.isArray(v.basis) && v.basis.length && !v.basis.some(b => b.g === 'A' || b.g === 'B');
   function noPublicPill() { const p = h('span', 'pill npill', 'No public source yet'); p.title = 'Every source behind this initiative is an internal record or a low-trust page. Treat it as a lead to check.'; return p; }
   function approvedPill(a) { const p = h('span', 'pill apill', '\u2713 High confidence'); p.title = 'Sources make it at least 95% likely to be shown correctly (' + a.date + '). Not the same as confirmed by people involved.'; return p; }
@@ -916,6 +923,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       toconfirm: 'Still to confirm: ' + v.note.charAt(0).toLowerCase() + v.note.slice(1),
     }[v.level];
     d.append(h('p', null, txt));
+    if (v.grade) { const gp = h('p'); gp.append(h('b', null, 'Source trust: '), gradeTag(v.grade), ' ' + ((FG[v.grade] || {}).t || '') + ' (its best source).'); d.append(gp); }
     if (typeof v.score === 'number') {
       const sc = h('div', 'vscore' + (v.score >= 95 ? ' hi' : ''));
       const t = h('p'); t.append(h('b', null, 'Confidence score: ' + v.score + '%'));
@@ -979,6 +987,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     panel.append(h('h2', null, x.name));
     const tg = h('div', 'tags'); const lp = h('span', 'pill'); lp.append(dbIcon(x.level), DBLEVEL[x.level].label); tg.append(lp);
     x.sources.forEach(k => { const sp = h('span', 'pill'); sp.append(srcDot(k), SRC[k].label); tg.append(sp); });
+    if (x.grade) tg.append(trustPill(x.grade));
     panel.append(tg);
     panel.append(h('p', 'sub', DBLEVEL[x.level].text));
     const dl = h('dl', 'dbfacts');
@@ -987,7 +996,12 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (x.holderText) hs.append(x.holderText);
     row('Held by', hs);
     row('Source data', x.sources.map(k => SRC[k].label).join(', '));
-    row('Size and years', x.size); row('CDM version', x.cdm); row('Networks', x.networks); row('Studies with results', x.studies); row('How to approach', x.access); row('Note', x.note); row('Sources', x.ref);
+    row('Size and years', x.size); row('CDM version', x.cdm); row('Networks', x.networks); row('Studies with results', x.studies); row('How to approach', x.access); row('Note', x.note);
+    if (Array.isArray(x.basis) && x.basis.length) {
+      const ul = h('ul', 'gsrc'); x.basis.forEach(b => { const li = h('li'); li.append(gradeTag(b.g), ' ', b.s); if (FG[b.g] && FG[b.g].weak) li.classList.add('weakfact'); ul.append(li); });
+      row('Sources and trust grades', ul); row('Source trust', (FG[x.grade] || {}).t ? x.grade + ': ' + FG[x.grade].t + ' (its best source)' : x.grade);
+      if (x.ref) row('Research notes', x.ref);
+    } else row('Sources', x.ref);
     panel.append(dl);
     const dbRow = dbRowLink(x) || SHEET;
     if (dbRow) toTop(reportP(dbRow, (FB.databasesSheet ? 'Something wrong about ' + x.label + '? Correct it in its row of the feedback sheet.' : 'Something wrong or missing about ' + x.label + '? Tell us in the feedback sheet.')));
@@ -1175,15 +1189,18 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   });
   const verifyChips = document.getElementById('verifyChips');
   VORDER.forEach(k => { const ic = vDot(k); ic.style.cssText += ';width:10px;height:10px;border-radius:50%;display:inline-block'; toggleChip(verifyChips, state.verify, k, ic, VERIFY[k].short, D.orgs.filter(o => o.verify.level === k).length + D.initiatives.filter(it => it.verify.level === k).length); });
-  // Score: a minimum-score slider (verify.score), initiatives only; the row shows only when the region has scores
-  if (D.initiatives.some(it => typeof it.verify.score === 'number')) {
-    $id('scoreRow').hidden = false;
-    const sm = $id('scoreMin'), out = $id('scoreMinOut'), cnt = $id('scoreMinN');
-    const upd = () => { state.minScore = +sm.value; out.textContent = sm.value + '%';
-      cnt.textContent = '(' + D.initiatives.filter(it => state.minScore === 0 || (typeof it.verify.score === 'number' && it.verify.score >= state.minScore)).length + ' initiatives)';
-      sm.style.setProperty('--p', sm.value + '%'); };
-    sm.addEventListener('input', () => { upd(); applyFilters(); });
-    upd();
+  // Source trust: one row for both views; the region may set gradeDefault (e.g. ["A","B"]) for what shows at first.
+  const HASG = D.initiatives.some(it => it.verify.grade) || DBS.some(x => x.grade);
+  let updGradeCounts = () => {};
+  if (HASG) {
+    $id('gradeRow').hidden = false;
+    if (CFG.gradeHelp) { const gh = $id('gradeHelp'); gh.textContent = CFG.gradeHelp; gh.hidden = false; }
+    const GL = Object.assign({ A: 'Official or peer-reviewed', B: 'Official site or public output', N: 'Node records only', C: 'Low-trust public page', U: 'Undated internal list' }, CFG.gradeLabels || {});
+    if (Array.isArray(CFG.gradeDefault)) { state.grade.clear(); CFG.gradeDefault.forEach(k => state.grade.add(k)); }
+    const gc = $id('gradeChips');
+    const gb = GKEYS.map(k => { const b = toggleChip(gc, state.grade, k, gradeTag(k), GL[k], 0); b.setAttribute('aria-pressed', String(state.grade.has(k))); return b; });
+    updGradeCounts = () => gb.forEach(b => { const k = b.dataset.key; const n = state.view === 'db' ? DBS.filter(x => x.grade === k).length : D.initiatives.filter(it => it.verify.grade === k).length; b.querySelector('.n').textContent = '(' + n + ')'; });
+    updGradeCounts();
   }
   if (HASC) {
     $id('memberRow').hidden = false; $id('memberRowLabel').textContent = CN.label || ('Connection with ' + CFG.hub.label);
@@ -1214,14 +1231,14 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   function setView(v) {
     state.view = v; svg.classList.toggle('dbv', v === 'db'); document.body.classList.toggle('dbview', v === 'db');
     document.querySelectorAll('#viewSwitch .vbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
-    state.sel = null; if (qIn.value) runSearch(qIn.value); applyFilters(); restore(); renderPanel();
+    state.sel = null; updGradeCounts(); if (qIn.value) runSearch(qIn.value); applyFilters(); restore(); renderPanel();
   }
   const linkChips = document.getElementById('linkChips');
   const linkIcon = solid => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 22); s.setAttribute('height', 12); s.setAttribute('viewBox', '0 0 22 12'); el('line', { x1: 1, y1: 6, x2: 21, y2: 6, stroke: 'var(--muted)', 'stroke-width': 2, 'stroke-dasharray': solid ? '' : '2 3' }, s); return s; };
   toggleChip(linkChips, state.orgLink, 'in', linkIcon(true), 'In an initiative', D.orgs.filter(o => linked(o)).length);
   toggleChip(linkChips, state.orgLink, 'out', linkIcon(false), 'Not in an initiative yet', D.orgs.filter(o => !linked(o)).length);
   document.getElementById('showAll').addEventListener('click', () => {
-    D.areas.forEach(a => state.areas.add(a.id)); D.orgs.forEach(o => state.orgStatus.add(o.status)); state.orgLink.add('in'); state.orgLink.add('out'); VORDER.forEach(k => state.verify.add(k)); Object.keys(PHASE).forEach(k => state.phase.add(k)); CKEYS.forEach(k => state.member.add(k)); PKEYS.forEach(k => state.partner.add(k)); DBORDER.forEach(k => state.dbLevel.add(k)); SRCKEYS.forEach(k => state.dbSrc.add(k)); state.minScore = 0; const sm = $id('scoreMin'); if (sm) { sm.value = 0; sm.dispatchEvent(new Event('input')); }
+    D.areas.forEach(a => state.areas.add(a.id)); D.orgs.forEach(o => state.orgStatus.add(o.status)); state.orgLink.add('in'); state.orgLink.add('out'); VORDER.forEach(k => state.verify.add(k)); Object.keys(PHASE).forEach(k => state.phase.add(k)); CKEYS.forEach(k => state.member.add(k)); PKEYS.forEach(k => state.partner.add(k)); DBORDER.forEach(k => state.dbLevel.add(k)); SRCKEYS.forEach(k => state.dbSrc.add(k)); GKEYS.forEach(k => state.grade.add(k));
     document.querySelectorAll('.filterbar .chip').forEach(b => b.setAttribute('aria-pressed', 'true'));
     applyFilters();
   });
@@ -1233,7 +1250,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   [...D.initiatives].sort((x, y) => scoreOf(y) - scoreOf(x)).forEach(it => {
     // A div acting as a button, so the card can hold real links (a link may not sit inside a <button>).
     const c = h('div', 'card'); c.tabIndex = 0; c.setAttribute('role', 'button'); c.dataset.id = it.id;
-    const tg = h('div', 'tags'); tg.append(h('span', 'pill', it.status)); it.areas.forEach(a => tg.append(areaPill(a))); tg.append(verifyPill(it.verify.level)); if (it.verify.approved) tg.append(approvedPill(it.verify.approved)); if (noPublic(it.verify)) tg.append(noPublicPill());
+    const tg = h('div', 'tags'); tg.append(h('span', 'pill', it.status)); it.areas.forEach(a => tg.append(areaPill(a))); tg.append(verifyPill(it.verify.level)); if (it.verify.approved) tg.append(approvedPill(it.verify.approved)); if (noPublic(it.verify)) tg.append(noPublicPill()); if (it.verify.grade) tg.append(trustPill(it.verify.grade));
     let cs = null;
     if (typeof it.verify.score === 'number') {
       cs = h('div', 'cscore' + (it.verify.score >= 95 ? ' hi' : ''));
@@ -1273,6 +1290,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       const c = h('div', 'card'); c.tabIndex = 0; c.setAttribute('role', 'button'); c.dataset.db = x.id;
       const tg = h('div', 'tags'); const lp = h('span', 'pill'); lp.append(dbIcon(x.level), DBLEVEL[x.level].label); tg.append(lp);
       x.sources.forEach(k => { const sp = h('span', 'pill'); sp.append(srcDot(k), SRC[k].label); tg.append(sp); });
+      if (x.grade) tg.append(trustPill(x.grade));
       c.append(h('h3', null, x.label), h('div', 'who', [...x.holders.map(m => orgById[m].label), ...(x.holderText ? [x.holderText] : [])].join(' \u00B7 ')), tg);
       if (x.name && x.name !== x.label) c.append(h('p', null, x.name));
       const fact = (k, v) => { if (!v) return; const q = h('p', 'q'); q.append(h('b', null, k + ': '), v); c.append(q); };
