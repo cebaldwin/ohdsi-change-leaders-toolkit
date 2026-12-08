@@ -32,6 +32,7 @@ website, a Claude artifact). It loads only the IBM Plex fonts from Google Fonts.
 | File | What goes in it |
 | --- | --- |
 | `region.json` | Titles, labels, the node name and logo, feedback-sheet links and OHDSI Battle Card links |
+| `region.json` `nav` | Optional "Jump to" menu at the top: a list of `{"label", "target"}`, where `target` is the id of a section on the page (for example `findings`, `cardsBySector`, `verifyHelp`, or `mapTools` for the search and filters). Clicking a link scrolls there and opens the section if it is folded. Leave it out for no menu |
 | `data.json` | Categories, support areas, organisations, initiatives |
 | `intro.html` | Text under the title: why the map exists, how to use it, how to give feedback |
 | `undermap.html` | Optional: shown directly under the map, before the member section and `sections.html` (the Dutch map puts "How this map is generated" here) |

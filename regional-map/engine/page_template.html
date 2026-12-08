@@ -142,8 +142,15 @@ details.more[open] > summary { margin-bottom: 10px; }
 .filterbar .controls > .label { min-width: 104px; }
 .viewswitch { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .viewswitch .label { font: 600 12px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); min-width: 104px; }
-.sectbar { display: flex; justify-content: flex-end; gap: 6px; margin: 2px 0 6px; }
+.sectbar { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+.jumpnav { margin-right: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 13px; }
+.jumpnav .jl { font: 600 11px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.jumpnav a { color: var(--navy); font-weight: 600; text-decoration: none; border-bottom: 1px solid transparent; }
+.jumpnav a:hover, .jumpnav a:focus-visible { border-bottom-color: var(--navy); }
+[id] { scroll-margin-top: 12px; }
+.jumped { outline: 2px solid var(--orange); outline-offset: 3px; transition: outline-color 1.2s; }
 .sectbtn { border: 1px solid var(--line); background: var(--surface); color: var(--navy); border-radius: 999px; padding: 4px 12px; font: 600 12px/1.2 var(--font-body); cursor: pointer; }
+.sectbtns { display: flex; gap: 6px; }
 .sectbtn:hover { border-color: var(--navy); }
 .sectbtn[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--surface); }
 .folded > :not(:first-child), .folded > .fbhead > :not(:first-child) { display: none !important; }
@@ -322,7 +329,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
 
 
   <div style="display: grid; gap: 10px;">
-  <div class="search" role="search">
+  <div class="search" role="search" id="mapTools">
     <label for="q">Search the map</label>
     <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="{{SEARCH_PLACEHOLDER}}" aria-describedby="qCount">
     <span class="count" id="qCount" aria-live="polite"></span>
@@ -1262,9 +1269,26 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   // section and part, and folds the sections below the map to their headings. The map and filters are never touched.
   (function () {
     const tops = [...document.querySelectorAll('details.howworks')];
-    if (tops.length < 2) return;
-    const bar = h('div', 'sectbar'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'All sections');
-    const mk = (label, fn) => { const b = h('button', 'sectbtn', label); b.type = 'button'; b.addEventListener('click', fn); bar.append(b); };
+    // Optional "Jump to" menu (region.json "nav": [{label, target}]): links to section ids; a folded target opens first.
+    const NAV = (CFG.nav || []).filter(n => document.getElementById(n.target));
+    if (tops.length < 2 && !NAV.length) return;
+    const bar = h('div', 'sectbar');
+    if (NAV.length) {
+      const nav = h('nav', 'jumpnav'); nav.setAttribute('aria-label', 'Jump to a section');
+      nav.append(h('span', 'jl', 'Jump to'));
+      NAV.forEach(n => { const a = h('a', null, n.label); a.href = '#' + n.target; nav.append(a); });
+      nav.addEventListener('click', e => {
+        const a = e.target.closest('a'); if (!a) return;
+        const t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
+        e.preventDefault();
+        if (t.matches('details')) t.open = true;
+        requestAnimationFrame(() => { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); t.classList.add('jumped'); setTimeout(() => t.classList.remove('jumped'), 1400); });
+      });
+      bar.append(nav);
+    }
+    if (tops.length < 2) { const first = document.querySelector('header section, .wrap > section'); first.parentNode.insertBefore(bar, first); return; }
+    const btns = h('div', 'sectbtns'); btns.setAttribute('role', 'group'); btns.setAttribute('aria-label', 'All sections'); bar.append(btns);
+    const mk = (label, fn) => { const b = h('button', 'sectbtn', label); b.type = 'button'; b.addEventListener('click', fn); btns.append(b); };
     // Sections below the map that are not <details>: "Collapse all" folds each to its heading. Each heading keeps an arrow
     // (pointing right when folded, down when open), and clicking it or pressing Enter on it folds or opens that section.
     const folds = [...document.querySelectorAll('.wrap > section:not(.cols), .wrap > section.cols > .box, .wrap > footer')].map(sec => {
@@ -1286,7 +1310,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const expandAll = () => { busy = true; tops.forEach(d => { d.open = true; }); folds.forEach(f => setFold(f, false)); setMode('expand'); setTimeout(() => { busy = false; }, 0); };
     const collapseAll = () => { busy = true; document.querySelectorAll('details').forEach(d => { d.open = false; }); folds.forEach(f => setFold(f, true)); setMode('collapse'); setTimeout(() => { busy = false; }, 0); };
     mk('Expand all sections', expandAll); mk('Collapse all sections', collapseAll);
-    bar.children[0].dataset.mode = 'expand'; bar.children[1].dataset.mode = 'collapse';
+    btns.children[0].dataset.mode = 'expand'; btns.children[1].dataset.mode = 'collapse';
     // A link to a part of a folded section (such as "key findings") opens that section first.
     document.addEventListener('click', e => {
       const a = e.target.closest('a[href^="#"]'); if (!a) return;

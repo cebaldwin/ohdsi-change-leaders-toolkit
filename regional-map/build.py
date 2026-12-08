@@ -61,6 +61,9 @@ LEVELS = {"confirmed", "node", "public", "toconfirm"}
 def check(data, cfg):
     """Return a list of problems in data.json / region.json (empty list = fine)."""
     errs = []
+    for n in cfg.get("nav", []):
+        if not (isinstance(n, dict) and isinstance(n.get("label"), str) and isinstance(n.get("target"), str)):
+            errs.append(f"region.json nav: each item needs a 'label' and a 'target' (a section id), got {n!r}")
     cats = {c["id"] for c in data.get("categories", [])}
     areas = {a["id"] for a in data.get("areas", [])}
     if areas - AREAS:
