@@ -148,6 +148,8 @@ details.more[open] > summary { margin-bottom: 10px; }
 .sectbtn[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--surface); }
 .folded > :not(:first-child), .folded > .fbhead > :not(:first-child) { display: none !important; }
 .folded > :first-child, .folded > .fbhead { margin-bottom: 0 !important; }
+/* the sections below the map sit 18px apart, the same as the collapsible boxes above it */
+.wrap > .main ~ :is(section, footer, details) + :is(section, footer) { margin-top: -10px; }
 .box.folded, .box.context:has(> details.howworks:not([open])) { padding-top: 9px; padding-bottom: 9px; }
 .folded .foldhead { cursor: pointer; display: flex; align-items: center; gap: 8px; margin: 0; }
 .folded .foldhead::before { content: "\25B8"; color: var(--muted); font-size: 13px; }
