@@ -37,7 +37,7 @@ website, a Claude artifact). It loads only the IBM Plex fonts from Google Fonts.
 | `data.json` | Categories, support areas, organisations, initiatives |
 | `intro.html` | Text under the title: why the map exists, how to use it, how to give feedback |
 | `undermap.html` | Optional: shown directly under the map, before the member section and `sections.html` (the Dutch map puts "How this map is generated" here) |
-| `sections.html` | Sections below the map. Keep the elements with `id="bcRows"`, `id="cards"` and `id="questions"` if you want the cards-per-sector table, the initiative cards and the open questions filled in; leave any of them out to drop that part |
+| `sections.html` | Sections below the map. Keep the elements with `id="bcRows"`, `id="cards"`, `id="dbCards"` and `id="questions"` if you want the cards-per-sector table, the initiative cards, the OMOP database cards (only with `databases[]` in data.json; otherwise its section is removed) and the open questions filled in; leave any of them out to drop that part |
 | `footer.html` | Sources |
 | `logo.svg` | Optional. The node's logo, drawn faintly in the centre circle (white, any `viewBox`) |
 

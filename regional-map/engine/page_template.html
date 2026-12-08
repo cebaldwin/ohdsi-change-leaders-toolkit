@@ -833,8 +833,9 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       n.style.opacity = orgAreas[o.id].some(a => state.areas.has(a)) ? '' : '0.3';
     });
     D.areas.forEach(a => document.querySelectorAll('#map .sr-' + a.id).forEach(e => { e.style.display = state.areas.has(a.id) ? '' : 'none'; }));
-    document.querySelectorAll('.card').forEach(c => { c.hidden = !initVisible(initById[c.dataset.id]); });
+    document.querySelectorAll('#cards .card').forEach(c => { c.hidden = !initVisible(initById[c.dataset.id]); });
     if (onCardsFiltered) onCardsFiltered();
+    if (onDbCardsFiltered) onDbCardsFiltered();
     const no = D.orgs.filter(orgVisible).length, ni = D.initiatives.filter(initVisible).length;
     const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3 && (!HASC || state.member.size === CKEYS.length) && (!HASP || state.partner.size === PKEYS.length) && state.minScore === 0 && state.dbLevel.size === DBORDER.length && state.dbSrc.size === SRCKEYS.length;
     const nd = DBS.filter(dbVisible).length;
@@ -1170,7 +1171,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     applyFilters();
   });
 
-  var onCardsFiltered = null;
+  var onCardsFiltered = null, onDbCardsFiltered = null;
   const cards = $id('cards');
   // Cards run from high to low confidence score (unscored last); ties keep data order.
   const scoreOf = it => (typeof it.verify.score === 'number' ? it.verify.score : -1);
@@ -1208,6 +1209,39 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   };
   cardsMore.addEventListener('click', () => { cardsOpen = !cardsOpen; onCardsFiltered(); if (!cardsOpen) cards.scrollIntoView({ block: 'nearest' }); });
   onCardsFiltered();
+  // OMOP database cards (optional: a #dbCards element in the region's sections), from mature to planned; a click opens the database on the map.
+  const dbCards = $id('dbCards');
+  if (dbCards && !HASDB) dbCards.closest('section')?.remove();
+  if (dbCards && HASDB) {
+    const rank = Object.fromEntries(DBORDER.map((k, i) => [k, i]));
+    [...DBS].sort((x, y) => rank[x.level] - rank[y.level]).forEach(x => {
+      const c = h('div', 'card'); c.tabIndex = 0; c.setAttribute('role', 'button'); c.dataset.db = x.id;
+      const tg = h('div', 'tags'); const lp = h('span', 'pill'); lp.append(dbIcon(x.level), DBLEVEL[x.level].label); tg.append(lp);
+      x.sources.forEach(k => { const sp = h('span', 'pill'); sp.append(srcDot(k), SRC[k].label); tg.append(sp); });
+      c.append(h('h3', null, x.label), h('div', 'who', [...x.holders.map(m => orgById[m].label), ...(x.holderText ? [x.holderText] : [])].join(' \u00B7 ')), tg);
+      if (x.name && x.name !== x.label) c.append(h('p', null, x.name));
+      const fact = (k, v) => { if (!v) return; const q = h('p', 'q'); q.append(h('b', null, k + ': '), v); c.append(q); };
+      fact('Size', x.size); fact('Networks', x.networks); fact('Studies with results', x.studies);
+      const open = () => { if (state.view !== 'db') setView('db'); select({ kind: 'db', id: x.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+      c.addEventListener('click', open);
+      c.addEventListener('keydown', e => { if (e.target !== c) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      dbCards.append(c);
+    });
+    let dbOpen = false;
+    const dbMore = h('button', 'cardsmore'); dbMore.type = 'button'; dbMore.setAttribute('aria-controls', 'dbCards');
+    dbCards.after(dbMore);
+    onDbCardsFiltered = () => {
+      const all = [...dbCards.children];
+      all.forEach(c => { c.hidden = !dbVisible(dbById[c.dataset.db]); c.classList.remove('collapsed'); });
+      const vis = all.filter(c => !c.hidden);
+      if (!dbOpen) vis.slice(CARDS_SHOWN).forEach(c => c.classList.add('collapsed'));
+      dbMore.hidden = vis.length <= CARDS_SHOWN;
+      dbMore.textContent = dbOpen ? 'Show fewer databases' : 'Show all ' + vis.length + ' databases';
+      dbMore.setAttribute('aria-expanded', String(dbOpen));
+    };
+    dbMore.addEventListener('click', () => { dbOpen = !dbOpen; onDbCardsFiltered(); if (!dbOpen) dbCards.scrollIntoView({ block: 'nearest' }); });
+    onDbCardsFiltered();
+  }
   const qs = $id('questions');
   // With feedback.questionsSheet set, each question links to its own row there (row n+1, answer in column D).
   const QSHEET = FB.questionsSheet; let qn = 0;
