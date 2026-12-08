@@ -411,7 +411,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   </div>
   <div><button type="button" class="morebtn" id="moreBtn" aria-expanded="false" aria-controls="filterBar">Show more filters</button></div>
   <div class="vprogress" id="vprogress" aria-live="polite"></div>
-  <div class="filterhint"><span id="filterHint">In the filters above, click an option to show only that one; click more to add them back. Crossed-out options are hidden. Click {{HUB_LABEL}} in the centre of the map to show everything again.</span><span id="showing" aria-live="polite"></span><button type="button" class="linkish" id="showAll" hidden>Show all</button></div>
+  <div class="filterhint"><span id="filterHint">In the filters above, click an option to show only that one; click more to add them back. Crossed-out options are hidden. Click {{HUB_LABEL}} in the centre of the map to show everything again.</span><span id="showing" aria-live="polite"></span><button type="button" class="linkish" id="showAll" hidden>Show all</button><button type="button" class="linkish" id="showTrusted" hidden>Show only trusted</button></div>
   </div>
 
   <div class="main">
@@ -777,6 +777,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
 
   // Source trust grade (optional): it.verify.grade and x.grade are the grade of the best source. Items without one always show.
   const GKEYS = ['A', 'B', 'C', 'D', 'E'];
+  let GDEF = null; // region.json gradeDefault: the grades shown at first ("trusted")
   const gradeOk = g => !g || state.grade.has(g);
   GKEYS.forEach(k => state.grade.add(k));
   const initVisible = it => it.areas.some(a => state.areas.has(a)) && state.verify.has(it.verify.level) && state.phase.has(it.phase) && gradeOk(it.verify.grade);
@@ -869,6 +870,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       ? (all ? `Showing everything: ${no} organisations, ${nd} OMOP databases.` : `Showing ${no} of ${D.orgs.length} organisations and ${nd} of ${DBS.length} OMOP databases.`)
       : (all ? `Showing everything: ${no} organisations, ${ni} initiatives.` : `Showing ${no} of ${D.orgs.length} organisations and ${ni} of ${D.initiatives.length} initiatives.`);
     document.getElementById('showAll').hidden = all;
+    // "Show only trusted" comes back once grades beyond the default ones are shown.
+    $id('showTrusted').hidden = !GDEF || [...state.grade].every(k => GDEF.includes(k));
     if (!state.sel && anyHits()) renderPanel();
   }
 
@@ -1199,7 +1202,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     $id('gradeRow').hidden = false;
     if (CFG.gradeHelp) { const gh = $id('gradeHelp'); gh.textContent = CFG.gradeHelp; gh.hidden = false; }
     const GL = Object.assign({ A: 'Official or peer-reviewed', B: 'Official site or public output', C: 'Node records only', D: 'Low-trust public page', E: 'Undated internal list' }, CFG.gradeLabels || {});
-    if (Array.isArray(CFG.gradeDefault)) { state.grade.clear(); CFG.gradeDefault.forEach(k => state.grade.add(k)); }
+    if (Array.isArray(CFG.gradeDefault)) { GDEF = CFG.gradeDefault; state.grade.clear(); GDEF.forEach(k => state.grade.add(k)); if (CFG.gradeTrustedLabel) $id('showTrusted').textContent = CFG.gradeTrustedLabel; }
     const gc = $id('gradeChips');
     const gb = GKEYS.map(k => { const b = toggleChip(gc, state.grade, k, gradeTag(k), GL[k], 0); b.setAttribute('aria-pressed', String(state.grade.has(k))); return b; });
     updGradeCounts = () => gb.forEach(b => { const k = b.dataset.key; const n = state.view === 'db' ? DBS.filter(x => x.grade === k).length : D.initiatives.filter(it => it.verify.grade === k).length; b.querySelector('.n').textContent = '(' + n + ')'; });
@@ -1240,11 +1243,15 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   const linkIcon = solid => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 22); s.setAttribute('height', 12); s.setAttribute('viewBox', '0 0 22 12'); el('line', { x1: 1, y1: 6, x2: 21, y2: 6, stroke: 'var(--muted)', 'stroke-width': 2, 'stroke-dasharray': solid ? '' : '2 3' }, s); return s; };
   toggleChip(linkChips, state.orgLink, 'in', linkIcon(true), 'In an initiative', D.orgs.filter(o => linked(o)).length);
   toggleChip(linkChips, state.orgLink, 'out', linkIcon(false), 'Not in an initiative yet', D.orgs.filter(o => !linked(o)).length);
-  document.getElementById('showAll').addEventListener('click', () => {
+  // Show all: every filter on. Show only trusted: the same, but source trust back to the region's default grades.
+  function resetFilters(trusted) {
     D.areas.forEach(a => state.areas.add(a.id)); D.orgs.forEach(o => state.orgStatus.add(o.status)); state.orgLink.add('in'); state.orgLink.add('out'); VORDER.forEach(k => state.verify.add(k)); Object.keys(PHASE).forEach(k => state.phase.add(k)); CKEYS.forEach(k => state.member.add(k)); PKEYS.forEach(k => state.partner.add(k)); DBORDER.forEach(k => state.dbLevel.add(k)); SRCKEYS.forEach(k => state.dbSrc.add(k)); GKEYS.forEach(k => state.grade.add(k));
-    document.querySelectorAll('.filterbar .chip').forEach(b => b.setAttribute('aria-pressed', 'true'));
+    if (trusted && GDEF) { state.grade.clear(); GDEF.forEach(k => state.grade.add(k)); }
+    document.querySelectorAll('.filterbar .chip').forEach(b => b.setAttribute('aria-pressed', String(b.closest('#gradeChips') ? state.grade.has(b.dataset.key) : true)));
     applyFilters();
-  });
+  }
+  document.getElementById('showAll').addEventListener('click', () => resetFilters(false));
+  $id('showTrusted').addEventListener('click', () => resetFilters(true));
 
   var onCardsFiltered = null, onDbCardsFiltered = null;
   const cards = $id('cards');
