@@ -404,7 +404,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <span class="label" id="partnerRowLabel" tabindex="0" data-tip="For researchers looking for OMOP study partners: whether an organisation is in a data network such as EHDEN or DARWIN EU, takes part in an initiative with OMOP studies, or has no study experience known yet. Each organisation&rsquo;s side panel says how to approach it."></span>
     <span id="partnerChips" class="controls"></span>
   </div>
-  <div class="controls more" role="group" aria-label="Show organisations and initiatives by how they were checked">
+  <div class="controls more" role="group" aria-label="Show organisations and initiatives by how they were checked" id="verifyRow">
     <span class="label" tabindex="0" data-tip="How each item was checked: confirmed by people involved, from the node, from public sources only, or still to confirm.">Source verification</span>
     <span id="verifyChips" class="controls"></span>
   </div>
@@ -1189,6 +1189,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     toggleChip(phaseChips, state.phase, k, s, PHASE[k].label, D.initiatives.filter(it => it.phase === k).length);
   });
   const verifyChips = document.getElementById('verifyChips');
+  // region.json hideVerifyFilter: true drops the Source verification row (every level then shows; panels and the progress bar still show it).
+  if (CFG.hideVerifyFilter) $id('verifyRow').remove();
   VORDER.forEach(k => { const ic = vDot(k); ic.style.cssText += ';width:10px;height:10px;border-radius:50%;display:inline-block'; toggleChip(verifyChips, state.verify, k, ic, VERIFY[k].short, D.orgs.filter(o => o.verify.level === k).length + D.initiatives.filter(it => it.verify.level === k).length); });
   // Source trust: one row for both views; the region may set gradeDefault (e.g. ["A","B"]) for what shows at first.
   const HASG = D.initiatives.some(it => it.verify.grade) || DBS.some(x => x.grade);
