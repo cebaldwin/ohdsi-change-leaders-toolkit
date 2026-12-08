@@ -10,7 +10,8 @@ them. One region folder in, one self-contained HTML page out.
 - **Centre:** the node. Clicking it resets all filters.
 - **Side panel:** details, sources, how each item was checked, and the OHDSI Battle Card that fits.
 
-Example: [`regions/netherlands`](regions/netherlands/), the OHDSI NL map.
+Example: [`regions/_starter`](regions/_starter/), a small region to copy. A node's own region folder can
+live outside this repository (`build.py path/to/region`), so its data stays with the node.
 
 ## Make a map of your region
 
@@ -36,14 +37,14 @@ website, a Claude artifact). It loads only the IBM Plex fonts from Google Fonts.
 | `region.json` `nav` | Optional "Jump to" menu at the top: a list of `{"label", "target"}`, where `target` is the id of a section on the page (for example `findings`, `cardsBySector`, `verifyHelp`, or `mapTools` for the search and filters). Clicking a link scrolls there and opens the section if it is folded. Leave it out for no menu |
 | `data.json` | Categories, support areas, organisations, initiatives |
 | `intro.html` | Text under the title: why the map exists, how to use it, how to give feedback |
-| `undermap.html` | Optional: shown directly under the map, before the member section and `sections.html` (the Dutch map puts "How this map is generated" here) |
+| `undermap.html` | Optional: shown directly under the map, before the member section and `sections.html` (for example "How this map is generated") |
 | `sections.html` | Sections below the map. Keep the elements with `id="bcRows"`, `id="cards"`, `id="dbCards"` and `id="questions"` if you want the cards-per-sector table, the initiative cards, the OMOP database cards (only with `databases[]` in data.json; otherwise its section is removed) and the open questions filled in; leave any of them out to drop that part |
 | `footer.html` | Sources |
 | `logo.svg` | Optional. The node's logo, drawn faintly in the centre circle (white, any `viewBox`) |
 
 The HTML parts are pasted into the page as they are, so you can use the page's own classes
 (`box`, `sub`, `lede`, `howto`, `fbgrid`, `fbcard`, ...; see `engine/page_template.html` and the
-Dutch example).
+starter region).
 
 ### `data.json`
 
@@ -112,7 +113,7 @@ See [`regions/_starter/region.json`](regions/_starter/region.json) for every fie
 - `statusLabels`, `verify` and `texts`: wording that names your node.
 - `extraQuestions`: `[["Topic", "question"]]` added to the open questions.
 - `members` (optional): turns on the member layer when some organisations have `"member": true`. Keys:
-  `label` (e.g. "OHDSI NL member"), `yes` and `no` (the line in an organisation's panel), `chipYes`
+  `label` (e.g. "node member"), `yes` and `no` (the line in an organisation's panel), `chipYes`
   and `chipNo` (the filter options), `source` (shown under "Where … has members"), and optionally `initPill`
   and `initNo` (an initiative's panel: the pill when members are involved, the line when none are). The layer adds a pink
   dot beside member organisations, a filter row, a line in the panel and a coverage section below the map
@@ -163,7 +164,7 @@ stops on an unknown id); `data.addOrgs` adds organisations in the same shape as 
 - Start from what the node already knows (meeting notes, member lists of organisations, EHDEN data
   partners, EU project partner pages), then ask the people involved to check it.
 - Keep personal data off the map: name organisations, not people.
-- Keep a change log in `sections.html` (the Dutch map shows one way) so reviewers see what moved.
+- Keep a change log in `sections.html` (a `<details>` block per day works well) so reviewers see what moved.
 
 ## How the engine works
 

@@ -26,6 +26,8 @@ the Change Leaders & Leadership tutorial.
 | 05 | Patient Organizations | Global |
 | 06 | Academic Research Institutions | Global |
 
+Regional cards (for example a node's cards for its own country) are kept by that node, not in this repository.
+
 Shared deck with every card (anyone with the link can view):
 https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit
 

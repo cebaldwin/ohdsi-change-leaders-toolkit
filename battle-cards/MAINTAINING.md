@@ -55,10 +55,10 @@ These decks are maintained in Google Slides, not built from this folder:
   7. region title slide **International** (`bc_sec_int`, "Cards 01–06 · Europe, US & global"): the first six
      cards, chosen for the first OHDSI Change Leaders tutorial, and the reference set when no region is in
      mind; then cards 01–06
-  14. region title slide **Netherlands** (`bc_sec_nl`, "Cards 07–15 · built with OHDSI NL"), then cards 07–15
+  8. one title slide per region, each followed by that region's cards (regional cards are kept by their nodes, not in this repository)
 
   Each region title slide links back to the menu. When a new card or region is added, add its line
-  (and link) to the menu slide, and give a new region its own title slide, built like `bc_sec_nl`
+  (and link) to the menu slide, and give a new region its own title slide, built like the existing region title slides
   (layout `p73`; the API only accepts a layout from the master of the slide it is inserted after, so
   create it after the title slide and then move it).
 - **Participant deck** (tutorial follow-up slides, id `1N-N3dNgpM0SClI197zKOT2frvSip6hxgzX-WOuyiClw`):
@@ -67,11 +67,11 @@ These decks are maintained in Google Slides, not built from this folder:
 **Intro slide (added 2026-11-30).** "OHDSI Stakeholder Battle Cards: one page per stakeholder" explains
 the cards to readers who weren't at the tutorial. It covers what they are, how constraints tailor
 each card, and how they are used. It also shows how a card reads (Why, Pain, Potential, Proof, Next
-steps), what comes next (a first Dutch card for university hospital leadership, with OHDSI NL) and
-where the cards were first presented. It was first made for the OHDSI NL OKR 1 deck of 1 Dec 2026, then
+steps), what comes next (regional cards built with a node) and
+where the cards were first presented. It was first made for a node deck in Dec 2026, then
 adapted and added as slide 2 (now slide 4, after the menu and the "Why Battle Cards?" slide) of the OHDSI Battle Cards deck and slide 42 of the participant deck.
 There is no spec or PPTX for it here. If the series changes (new cards, versions), update its
-footnote (now "Sixteen OHDSI Battle Cards so far…" in the OHDSI Battle Cards deck; since 3 Dec 2026 its "New" line is replaced by "Where the cards come from:" with a link to 10xSpeaker lesson 6 and to slide `bc_10x`; in the participant deck, since 6 Dec 2026, "Sixteen OHDSI Battle Cards so far (Dec 2026)…", linking to the OHDSI Battle Cards deck for cards 07–15, and its "Coming next" line is now "Since then: nine Dutch OHDSI Battle Cards (07–15)…") in both decks. The participant deck keeps only the blank card and cards 01–06, as presented at the tutorial.
+footnote (now "Sixteen OHDSI Battle Cards so far…" in the OHDSI Battle Cards deck; since 3 Dec 2026 its "New" line is replaced by "Where the cards come from:" with a link to 10xSpeaker lesson 6 and to slide `bc_10x`; in the participant deck, since 6 Dec 2026, "Sixteen OHDSI Battle Cards so far (Dec 2026)…", linking to the OHDSI Battle Cards deck for the regional cards) in both decks. The participant deck keeps only the blank card and cards 01–06, as presented at the tutorial.
 
 ## How to make or change a card
 

@@ -15,21 +15,21 @@ There are two parts:
 
 The two parts work together: every organisation on a map links to the OHDSI Battle Card that fits it.
 
-## Worked example: the Netherlands
+## Process only, your content stays yours
 
-The first regional map and the first regional cards were built with OHDSI NL, the Dutch node, in 2026:
-
-- the map: [`regional-map/regions/netherlands/`](regional-map/regions/netherlands/)
-- the cards: 01–06 (international) and 07–15 (Dutch) in [`battle-cards/cards/`](battle-cards/cards/)
+This repository holds the process: the map builder, a starter region, the OHDSI Battle Cards 00–06 and
+the scripts to build more. It holds no node's own map data or regional cards. Each node keeps its region
+folder and regional cards in its own (private) place and builds them with these tools, as the first node
+to use the toolkit does.
 
 ## Quick start
 
 ```bash
-# Build the Dutch example map (Python 3.8+, no packages needed)
-python3 regional-map/build.py regional-map/regions/netherlands
-open regional-map/dist/netherlands.html
+# Build the starter map (Python 3.8+, no packages needed)
+python3 regional-map/build.py regional-map/regions/_starter
+open regional-map/dist/_starter.html
 
-# Start your own region
+# Start your own region (a region folder can live anywhere, also outside this repository)
 cp -R regional-map/regions/_starter regional-map/regions/my-region
 python3 regional-map/build.py regional-map/regions/my-region
 ```

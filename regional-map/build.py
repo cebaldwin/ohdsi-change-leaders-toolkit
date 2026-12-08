@@ -18,8 +18,8 @@
 """Build a regional OMOP landscape map from a region folder.
 
 Usage:
-    python3 regional-map/build.py regional-map/regions/netherlands
-    python3 regional-map/build.py regional-map/regions/netherlands -o my-map.html
+    python3 regional-map/build.py regional-map/regions/_starter
+    python3 regional-map/build.py path/to/my-region -o my-map.html
 
 A region folder holds:
     region.json     titles, labels, hub (node name and logo), OHDSI Battle Card links
@@ -244,7 +244,7 @@ def build(region_dir, out=None, overlay=None):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("region", help="region folder, e.g. regional-map/regions/netherlands")
+    ap.add_argument("region", help="region folder, e.g. regional-map/regions/_starter")
     ap.add_argument("-o", "--out", help="output HTML file (default: regional-map/dist/<region>.html)")
     ap.add_argument("--overlay", help="private overlay JSON (see above)")
     a = ap.parse_args()
