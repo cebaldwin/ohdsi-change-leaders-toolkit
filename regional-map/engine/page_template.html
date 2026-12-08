@@ -139,6 +139,10 @@ details.more[open] > summary { margin-bottom: 10px; }
 @media (max-width: 600px) { .scorehelp { margin-left: 0; } }
 .chip svg { flex: none; }
 .filterbar { display: grid; gap: 8px; }
+.ftag { display: inline-block; min-width: 1.4em; padding: 0 4px; border-radius: 4px; font: 700 11px/1.5 inherit; font-family: inherit; text-align: center; color: #fff; vertical-align: 1px; cursor: help; }
+.ftag.gA { background: #2e7d4f; } .ftag.gB { background: #3f6e9e; } .ftag.gN { background: #1f3a52; } .ftag.gC { background: #b26a00; } .ftag.gU { background: #8a8f96; } .ftag.gQ { background: #b0b4b9; }
+li.weakfact { color: var(--muted); }
+.pill.npill { background: transparent; border: 1.5px dashed var(--muted); color: var(--muted); }
 .filterbar:not(.open) > .more { display: none !important; }
 .morebtn { font: 600 13px/1 inherit; font-family: inherit; color: var(--navy); background: var(--surface); border: 1.5px solid var(--navy); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
 .morebtn::after { content: " \25BE"; }
@@ -883,9 +887,21 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     return box;
   }
   function verifyPill(level) { const p = h('span', 'pill vpill'); p.append(vDot(level), VERIFY[level].label); return p; }
+  // Source grades (optional): o.factGrades[i] grades o.facts[i]; it.verify.basis lists graded sources of an initiative.
+  const FG = Object.assign({
+    A: { t: 'Official record or peer-reviewed source' },
+    B: { t: 'Official website or public scientific output' },
+    C: { t: 'Low-trust public source (blog, vendor page)', weak: true },
+    N: { t: 'Internal record of the node only; not published', weak: true },
+    U: { t: 'Undated internal list only', weak: true },
+    '?': { t: 'Source not cited here yet', weak: true }
+  }, CFG.factGrades || {});
+  function gradeTag(g) { const t = h('span', 'ftag g' + (g === '?' ? 'Q' : g) + (FG[g] && FG[g].weak ? ' weak' : ''), g); t.title = (FG[g] || {}).t || ''; t.setAttribute('aria-label', 'Source grade ' + g + ': ' + t.title); return t; }
+  const noPublic = v => Array.isArray(v.basis) && v.basis.length && !v.basis.some(b => b.g === 'A' || b.g === 'B');
+  function noPublicPill() { const p = h('span', 'pill npill', 'No public source yet'); p.title = 'Every source behind this initiative is an internal record or a low-trust page. Treat it as a lead to check.'; return p; }
   function approvedPill(a) { const p = h('span', 'pill apill', '\u2713 High confidence'); p.title = 'Sources make it at least 95% likely to be shown correctly (' + a.date + '). Not the same as confirmed by people involved.'; return p; }
   function verifyBox(v, name) {
-    const d = h('div', 'verify'); d.append(verifyPill(v.level)); if (v.approved) { d.append(' ', approvedPill(v.approved)); }
+    const d = h('div', 'verify'); d.append(verifyPill(v.level)); if (v.approved) { d.append(' ', approvedPill(v.approved)); } if (noPublic(v)) { d.append(' ', noPublicPill()); }
     const txt = {
       confirmed: 'Checked by ' + v.note + '.',
       node: CFG.verify.nodeText,
@@ -1042,7 +1058,12 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       }
       panel.append(verifyBox(o.verify, o.label));
       panel.append(h('h3', null, 'What we know'));
-      if (o.facts.length) { const ul = h('ul'); o.facts.forEach(f => ul.append(h('li', null, f))); panel.append(ul); }
+      if (o.facts.length) {
+        const ul = h('ul'); const fg = o.factGrades || [];
+        o.facts.forEach((f, i) => { const li = h('li', null, f); const g = fg[i]; if (g) { li.append(' ', gradeTag(g)); if (FG[g] && FG[g].weak) li.classList.add('weakfact'); } ul.append(li); });
+        panel.append(ul);
+        if (fg.length) panel.append(h('p', 'sub', (TX.gradeLegend || 'Letters show the source behind each fact: A official record or paper, B official site, N internal record of the node, U undated list, ? source not cited yet. Greyed facts have no public source yet.')));
+      }
       else panel.append(h('p', 'sub', TX.noFacts || 'Nothing confirmed yet.'));
       panel.append(h('h3', null, 'How the node could support (proposal)'));
       const sp = h('div', 'tags'); orgAreas[o.id].forEach(a => sp.append(areaPill(a))); panel.append(sp);
@@ -1201,7 +1222,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   [...D.initiatives].sort((x, y) => scoreOf(y) - scoreOf(x)).forEach(it => {
     // A div acting as a button, so the card can hold real links (a link may not sit inside a <button>).
     const c = h('div', 'card'); c.tabIndex = 0; c.setAttribute('role', 'button'); c.dataset.id = it.id;
-    const tg = h('div', 'tags'); tg.append(h('span', 'pill', it.status)); it.areas.forEach(a => tg.append(areaPill(a))); tg.append(verifyPill(it.verify.level)); if (it.verify.approved) tg.append(approvedPill(it.verify.approved));
+    const tg = h('div', 'tags'); tg.append(h('span', 'pill', it.status)); it.areas.forEach(a => tg.append(areaPill(a))); tg.append(verifyPill(it.verify.level)); if (it.verify.approved) tg.append(approvedPill(it.verify.approved)); if (noPublic(it.verify)) tg.append(noPublicPill());
     let cs = null;
     if (typeof it.verify.score === 'number') {
       cs = h('div', 'cscore' + (it.verify.score >= 95 ? ' hi' : ''));
