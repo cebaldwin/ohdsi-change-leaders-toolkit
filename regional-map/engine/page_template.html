@@ -285,6 +285,7 @@ section h2 { font: 600 20px/1.25 var(--font-body); margin: 0 0 12px; }
 .box ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
 footer { font-size: 13px; color: var(--muted); }
 footer ul { margin: 6px 0 0; padding-left: 18px; }
+footer h2 { font: 600 20px/1.25 var(--font-body); margin: 0 0 12px; color: var(--ink); }
 
 /* map */
 .org-label { font: 500 11.5px var(--font-label); fill: var(--ink); }
@@ -384,7 +385,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   <section class="box reach" id="reach" aria-labelledby="reachTitle" hidden></section>
 
 {{SECTIONS}}
-  <footer>
+  <footer class="box" aria-labelledby="sourcesTitle">
 {{FOOTER}}
   </footer>
 </div>
