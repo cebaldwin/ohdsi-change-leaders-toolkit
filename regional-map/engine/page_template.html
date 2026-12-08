@@ -369,11 +369,6 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <span class="count" id="qCount" aria-live="polite"></span>
   </div>
   <div class="filterbar" id="filterBar">
-  <div class="controls" role="group" aria-labelledby="gradeRowLabel" id="gradeRow" hidden>
-    <span class="label" id="gradeRowLabel" tabindex="0" data-tip="How much we trust the best source behind each initiative or database. A: official record or peer-reviewed paper. B: official website or public scientific output. C: the node's own records only. D: low-trust public page. E: undated internal list. Organisations are not filtered by this; the grade of each fact is in their side panel.">Source trust</span>
-    <span id="gradeChips" class="controls"></span>
-    <span class="scorehelp" id="gradeHelp" hidden></span>
-  </div>
   <div class="controls dbrow" role="group" aria-labelledby="dbLevelLabel">
     <span class="label" id="dbLevelLabel" tabindex="0" data-tip="How far each database is with OMOP: planned (conversion planned or under way), mapped (data in the OMOP CDM), in a network (reachable by a federated OMOP network such as EHDEN or DARWIN EU), or study-proven (has taken part in an OMOP network study with results). The more mature, the closer to the centre.">Maturity</span>
     <span id="dbLevelChips" class="controls"></span>
@@ -409,6 +404,11 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   <div class="controls more" role="group" aria-label="Show organisations and initiatives by how they were checked" id="verifyRow">
     <span class="label" tabindex="0" data-tip="How each item was checked: confirmed by people involved, from the node, from public sources only, or still to confirm.">Source verification</span>
     <span id="verifyChips" class="controls"></span>
+  </div>
+  <div class="controls more" role="group" aria-labelledby="gradeRowLabel" id="gradeRow" hidden>
+    <span class="label" id="gradeRowLabel" tabindex="0" data-tip="How much we trust the best source behind each initiative or database. A: official record or peer-reviewed paper. B: official website or public scientific output. C: the node's own records only. D: low-trust public page. E: undated internal list. Organisations are not filtered by this; the grade of each fact is in their side panel.">Source trust</span>
+    <span id="gradeChips" class="controls"></span>
+    <span class="scorehelp" id="gradeHelp" hidden></span>
   </div>
   </div>
   <div><button type="button" class="morebtn" id="moreBtn" aria-expanded="false" aria-controls="filterBar">Show more filters</button></div>
@@ -1173,6 +1173,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     btn.addEventListener('click', () => { const o = bar.classList.toggle('open'); btn.setAttribute('aria-expanded', String(o)); label(); });
     document.addEventListener('click', () => setTimeout(label, 0));
     bar.addEventListener('input', label);
+    setTimeout(label, 0); // count filters already in use at load (e.g. a default Source trust)
   })();
   function toggleChip(parent, set, key, icon, label, n) {
     const b = h('button', 'chip'); b.type = 'button'; b.dataset.key = key; b.setAttribute('aria-pressed', 'true');
