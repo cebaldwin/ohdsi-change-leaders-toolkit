@@ -59,6 +59,13 @@ details.howworks[open] > summary { margin-bottom: 4px; }
 .fb { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 8px 14px; border-radius: 999px; background: var(--navy); color: var(--surface); font-weight: 600; font-size: 14px; text-decoration: none; }
 .fb:hover, .fb:focus-visible { filter: brightness(1.1); text-decoration: underline; }
 .fb-inline { color: var(--navy); font-weight: 600; font-size: 14px; }
+.report { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1.5px solid var(--orange); border-radius: 999px; background: color-mix(in srgb, var(--orange) 14%, var(--surface)); color: var(--ink); font: 600 13px/1.2 var(--font-label); text-decoration: none; }
+.report:hover { background: color-mix(in srgb, var(--orange) 26%, var(--surface)); }
+.report:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.report .flag { color: var(--orange); font-size: 14px; }
+p.rep { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+p.rep .hint { font-size: 12px; color: var(--muted); }
+.card p.rep .hint { display: none; }
 .qans { font-size: 13px; white-space: nowrap; }
 .fbgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
 .fbcard { display: grid; gap: 4px; padding: 12px 16px; border-radius: 10px; background: var(--navy); color: var(--surface); text-decoration: none; }
@@ -947,7 +954,11 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   // A link to the item's own row (verify.sheet, column K) jumps to the column that fits: stakeholders (M) for an
   // initiative, the correction (L) for an organisation. Without a row link it opens the tab.
   const rowLink = (v, col) => (v && v.sheet) ? (/&range=[A-Z]+\d+$/.test(v.sheet) ? v.sheet.replace(/&range=[A-Z]+(\d+)$/, '&range=' + col + '$1') : v.sheet) : null;
-  function fbLink(name, isInit, v) { const row = rowLink(v, isInit ? 'M' : 'L'); if (!SHEET && !row) return document.createTextNode(''); const p = h('p', 'sub'); const a = h('a', 'fb-inline', isInit ? 'Something wrong or missing about ' + name + '? Fix its stakeholders and colours in its row of the feedback sheet ↗' : 'Something wrong about ' + name + '? Correct it in its row of the feedback sheet ↗'); a.href = row || (isInit ? SHEET_INITS : SHEET); a.target = '_blank'; a.rel = 'noopener'; p.append(a); return p; }
+  // feedback.reportLabel: text of the "Report an error" button on every card and panel.
+  function reportP(href, hint, cls) { const p = h('p', 'rep' + (cls ? ' ' + cls : '')); const a = h('a', 'report'); a.append(h('span', 'flag', '\u2691'), (FB.reportLabel || 'Report an error') + ' \u2197'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.title = hint; a.addEventListener('click', e => e.stopPropagation()); p.append(a); if (hint) p.append(h('span', 'hint', hint)); return p; }
+  // In a panel the button goes right under the title and tags, so it is seen before the details.
+  function toTop(p) { const tg = panel.querySelector(':scope > .tags'); if (tg) tg.after(p); else panel.append(p); }
+  function fbLink(name, isInit, v) { const row = rowLink(v, isInit ? 'M' : 'L'); if (!SHEET && !row) return document.createTextNode(''); return reportP(row || (isInit ? SHEET_INITS : SHEET), isInit ? 'Something wrong or missing about ' + name + '? Fix it, its stakeholders and colours in its row of the feedback sheet.' : 'Something wrong about ' + name + '? Correct it in its row of the feedback sheet.'); }
   // The open-questions tab lists questions in map order from row 2; this finds an initiative's row there.
   function qAnswerLink(it) { if (!FB.questionsSheet) return null; const n = D.initiatives.filter(x => x.open).indexOf(it) + 1; if (!n) return null; const a = h('a', 'fb-inline qans', 'Answer \u2197'); a.href = FB.questionsSheet + '&range=D' + (n + 1); a.target = '_blank'; a.rel = 'noopener'; a.title = 'Answer this question in the feedback sheet'; return a; }
   function dbOverview() {
@@ -979,7 +990,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     row('Size and years', x.size); row('CDM version', x.cdm); row('Networks', x.networks); row('Studies with results', x.studies); row('How to approach', x.access); row('Note', x.note); row('Sources', x.ref);
     panel.append(dl);
     const dbRow = dbRowLink(x) || SHEET;
-    if (dbRow) { const p = h('p', 'sub'); const a = h('a', 'fb-inline', 'Know ' + x.label + '? ' + (FB.databasesSheet ? 'Verify or correct it in its row of the feedback sheet' : 'Correct or add its details in the feedback sheet') + ' \u2197'); a.href = dbRow; a.target = '_blank'; a.rel = 'noopener'; p.append(a); panel.append(p); }
+    if (dbRow) toTop(reportP(dbRow, (FB.databasesSheet ? 'Something wrong about ' + x.label + '? Correct it in its row of the feedback sheet.' : 'Something wrong or missing about ' + x.label + '? Tell us in the feedback sheet.')));
     panel.append(clearBtn());
   }
   function clearBtn() { const b = h('button', 'linkish clear', state.hits ? 'Back to search results' : 'Back to overview'); b.type = 'button'; b.addEventListener('click', () => select(null)); return b; }
@@ -1087,7 +1098,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
         panel.append(h('h3', null, 'Ideas from map v1 (not verified)'));
         o.ideas.forEach(i => { const d = h('div', 'idea'); d.append(h('span', null, i.type), h('div', null, i.text)); panel.append(d); });
       }
-      panel.append(fbLink(o.label, false, o.verify));
+      toTop(fbLink(o.label, false, o.verify));
       panel.append(clearBtn());
       return;
     }
@@ -1111,7 +1122,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (mIn.length) panel.append(h('p', 'sub', 'The pink dot marks organisations with an ' + MB.label + '.'));
     if (it.open) { panel.append(h('h3', null, 'Open question')); const qp = h('p', null, it.open); const qa = qAnswerLink(it); if (qa) qp.append(' ', qa); panel.append(qp); }
     panel.append(h('p', 'sub', 'Source: ' + it.source));
-    panel.append(fbLink(it.label, true, it.verify));
+    toTop(fbLink(it.label, true, it.verify));
     panel.append(clearBtn());
   }
 
@@ -1232,7 +1243,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     c.append(h('h3', null, it.label)); if (cs) c.append(cs); c.append(h('div', 'who', it.members.map(m => orgById[m].label).join(' · ')), tg, h('p', null, it.desc));
     if (it.open) { const q = h('p', 'q'); const b = h('b', null, 'Open: '); q.append(b, it.open); const qa = qAnswerLink(it); if (qa) q.append(' ', qa); c.append(q); }
     const row = rowLink(it.verify, 'K');
-    if (row) { const fp = h('p', 'cfb'); const a = h('a', 'fb-inline', 'Verify or correct it in its row of the feedback sheet \u2197'); a.href = row; a.target = '_blank'; a.rel = 'noopener'; fp.append(a); c.append(fp); }
+    if (row) c.append(reportP(row, 'Opens its row in the feedback sheet', 'cfb'));
     c.querySelectorAll('a').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
     const open = () => { select({ kind: 'init', id: it.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
     c.addEventListener('click', open);
@@ -1267,7 +1278,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       const fact = (k, v) => { if (!v) return; const q = h('p', 'q'); q.append(h('b', null, k + ': '), v); c.append(q); };
       fact('Size', x.size); fact('Networks', x.networks); fact('Studies with results', x.studies);
       const row = dbRowLink(x);
-      if (row) { const fp = h('p', 'cfb'); const a = h('a', 'fb-inline', 'Verify or correct it in its row of the feedback sheet \u2197'); a.href = row; a.target = '_blank'; a.rel = 'noopener'; a.addEventListener('click', e => e.stopPropagation()); fp.append(a); c.append(fp); }
+      if (row) c.append(reportP(row, 'Opens its row in the feedback sheet', 'cfb'));
       const open = () => { if (state.view !== 'db') setView('db'); select({ kind: 'db', id: x.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
       c.addEventListener('click', open);
       c.addEventListener('keydown', e => { if (e.target !== c) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });

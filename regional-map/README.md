@@ -111,6 +111,8 @@ See [`regions/_starter/region.json`](regions/_starter/region.json) for every fie
   tab with one open question per row, in map order from row 2, answers in column D; each open question then gets an
   "Answer" link to its row. Optional `databasesSheet`: a sheet tab with one OMOP database per row, in data.json order
   from row 2, with "Is this correct?" in column K; each database card and side panel then links to its row.
+  Every card and side panel shows these row links as a "Report an error" button (in a panel, right under the
+  title); optional `reportLabel` changes its text.
 - `statusLabels`, `verify` and `texts`: wording that names your node.
 - `extraQuestions`: `[["Topic", "question"]]` added to the open questions.
 - `members` (optional): turns on the member layer when some organisations have `"member": true`. Keys:
