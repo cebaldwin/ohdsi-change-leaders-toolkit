@@ -831,7 +831,9 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     linkEls.forEach(l => { if (lit.has('i:' + l.init) && (l.org === null ? ref.kind === 'init' : (ref.kind === 'init' ? l.init === ref.id : l.org === ref.id || (lit.has('o:' + l.org) && l.init && orgInits(ref.id).some(x => x.id === l.init))))) l.el.classList.add('lit'); });
   }
 
-  function select(ref) { state.sel = ref; restore(); renderPanel(); }
+  // fromCard: the card below the map that opened this panel; "Back" then returns there instead of leaving the page wherever the shorter panel puts it.
+  let fromCard = null, nextFrom = null;
+  function select(ref) { fromCard = ref ? nextFrom : null; nextFrom = null; state.sel = ref; restore(); renderPanel(); }
 
   // ---- search: matching items glow; their links and partners light up
   const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -1053,7 +1055,16 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (dbRow) toTop(reportP(dbRow, (FB.databasesSheet ? 'Something wrong about ' + x.label + '? Correct it in its row of the feedback sheet.' : 'Something wrong or missing about ' + x.label + '? Tell us in the feedback sheet.')));
     panel.append(clearBtn());
   }
-  function clearBtn() { const b = h('button', 'linkish clear', state.hits ? 'Back to search results' : 'Back to overview'); b.type = 'button'; b.addEventListener('click', () => select(null)); return b; }
+  function clearBtn() {
+    const card = !state.hits && fromCard && fromCard.isConnected ? fromCard : null;
+    const b = h('button', 'linkish clear', state.hits ? 'Back to search results' : card ? (card.closest('#dbCards') ? 'Back to the database list' : 'Back to the initiative list') : 'Back to overview'); b.type = 'button';
+    b.addEventListener('click', () => {
+      select(null);
+      if (card && card.offsetParent) { card.scrollIntoView({ behavior: 'smooth', block: card.offsetHeight > innerHeight * 0.8 ? 'start' : 'center' }); card.focus({ preventScroll: true }); card.classList.add('jumped'); setTimeout(() => card.classList.remove('jumped'), 1400); }
+      else document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    return b;
+  }
 
   function legendSvg(status) { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 22); s.setAttribute('height', 22); s.setAttribute('viewBox', '-11 -11 22 22'); const g = el('g', {}, s); drawStatus(g, status, STATUS[status].r); return s; }
 
@@ -1327,7 +1338,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const row = rowLink(it.verify, 'K');
     if (row) c.append(reportP(row, 'Opens its row in the feedback sheet', 'cfb'));
     c.querySelectorAll('a').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
-    const open = () => { select({ kind: 'init', id: it.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    const open = () => { nextFrom = c; select({ kind: 'init', id: it.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
     c.addEventListener('click', open);
     c.addEventListener('keydown', e => { if (e.target !== c) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     cards.append(c);
@@ -1362,7 +1373,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       fact('Size', x.size); fact('Networks', x.networks); fact('Studies with results', x.studies);
       const row = dbRowLink(x);
       if (row) c.append(reportP(row, 'Opens its row in the feedback sheet', 'cfb'));
-      const open = () => { if (state.view !== 'db') setView('db'); select({ kind: 'db', id: x.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+      const open = () => { if (state.view !== 'db') setView('db'); nextFrom = c; select({ kind: 'db', id: x.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
       c.addEventListener('click', open);
       c.addEventListener('keydown', e => { if (e.target !== c) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
       dbCards.append(c);
