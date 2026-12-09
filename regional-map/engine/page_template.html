@@ -291,6 +291,7 @@ svg.dbv [class*="sr-"] { display: none !important; }
 .stat { background: var(--faint); border-radius: 8px; padding: 10px; }
 .stat b { display: block; font: 700 22px/1.1 var(--font-body); font-variant-numeric: tabular-nums; }
 .stat span { font-size: 12px; color: var(--muted); }
+.stat .trusted { display: block; margin-top: 4px; color: var(--ink); }
 .mpill { border-color: var(--member); }
 .mline { font-size: 14px; margin: 8px 0 0; }
 .mline.no { color: var(--muted); }
@@ -796,6 +797,12 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   let GDEF = null; // region.json gradeDefault: the grades shown at first ("trusted")
   // Tick boxes beside Map view: "only trusted" = the trusted grades (gradeDefault, else A and B); "all" = every grade.
   const trustSet = () => GDEF || ['A', 'B'];
+  // Overview tiles: "of which N from trusted sources (A or B)" under a count, when items carry grades.
+  function trustedNote(items, gradeOf) {
+    if (!items.some(x => gradeOf(x))) return null;
+    const ts = trustSet(), n = items.filter(x => ts.includes(gradeOf(x))).length;
+    return h('span', 'trusted', (TX.trustedOfWhich || 'of which {n} from trusted sources ({g})').replace('{n}', n).replace('{g}', ts.join(' or ')));
+  }
   function syncTrust() {
     const t = $id('cbTrusted'); if (!t) return;
     const ts = trustSet();
@@ -1012,7 +1019,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     panel.append(h('h2', null, 'OMOP databases'));
     const st = h('div', 'stats');
     const stat = (n, l) => { const d = h('div', 'stat'); d.append(h('b', null, String(n)), h('span', null, l)); return d; };
-    st.append(stat(DBS.length, 'OMOP databases'), stat(DBS.filter(x => x.level !== 'planned').length, 'with data in OMOP'), stat(DBS.filter(x => x.level === 'study').length, 'study-proven'));
+    const dbStat = stat(DBS.length, 'OMOP databases'); const dbT = trustedNote(DBS, x => x.grade); if (dbT) dbStat.append(dbT);
+    st.append(dbStat, stat(DBS.filter(x => x.level !== 'planned').length, 'with data in OMOP'), stat(DBS.filter(x => x.level === 'study').length, 'study-proven'));
     panel.append(st);
     panel.append(h('p', 'sub', 'Each database sits on the ring of its maturity, linked to the organisations that hold it; the more mature, the closer to the centre. One item per OMOP instance, planned ones included. Built from public sources; click a database for its size, CDM version, networks, studies and how to approach it.'));
     panel.append(h('h3', null, 'Maturity'));
@@ -1091,7 +1099,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       const known = D.orgs.filter(o => ['lead', 'active', 'planned'].includes(o.status)).length;
       const eng = D.orgs.filter(connected).length;
       const stats = h('div', 'stats');
-      [[D.orgs.length, 'organisations'], [D.initiatives.length, 'initiatives'], [known, 'organisations with known or planned OMOP work']].forEach(([n, l]) => { const s = h('div', 'stat'); s.append(h('b', null, n), h('span', null, l)); stats.append(s); });
+      [[D.orgs.length, 'organisations'], [D.initiatives.length, 'initiatives', trustedNote(D.initiatives, it => it.verify.grade)], [known, 'organisations with known or planned OMOP work']].forEach(([n, l, t]) => { const s = h('div', 'stat'); s.append(h('b', null, n), h('span', null, l)); if (t) s.append(t); stats.append(s); });
       panel.append(stats);
       panel.append(h('p', 'sub', (TX.overviewEngaged || '').replace('{n}', eng)));
       panel.append(h('h3', null, 'Organisation status'));
