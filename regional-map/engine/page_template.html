@@ -151,6 +151,9 @@ details.more[open] > summary { margin-bottom: 10px; }
 .tpill .ftag { margin-right: 2px; }
 .ftag.gA { background: #2e7d4f; } .ftag.gB { background: #3f6e9e; } .ftag.gC { background: #1f3a52; } .ftag.gD { background: #b26a00; } .ftag.gE { background: #8a8f96; } .ftag.gQ { background: #b0b4b9; }
 li.weakfact { color: var(--muted); }
+.gsrc .chk { margin-left: 6px; color: #2e7d4f; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: help; }
+.gsrc a { overflow-wrap: anywhere; }
+.vscore .gsrc { margin: 6px 0 2px; font-size: 13px; }
 .pill.npill { background: transparent; border: 1.5px dashed var(--muted); color: var(--muted); }
 .filterbar:not(.open) > .more { display: none !important; }
 #dbSrcChips { flex: 1 1 0; min-width: 0; }
@@ -919,6 +922,17 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     '?': { t: 'Source not cited here yet', weak: true }
   }, CFG.factGrades || {});
   function gradeTag(g) { const t = h('span', 'ftag g' + (g === '?' ? 'Q' : g) + (FG[g] && FG[g].weak ? ' weak' : ''), g); t.title = (FG[g] || {}).t || ''; t.setAttribute('aria-label', 'Source grade ' + g + ': ' + t.title); return t; }
+  // One graded source: b.s label, b.g grade, b.u https link (optional), b.r date its grade was checked by people (optional).
+  function srcList(basis) {
+    const ul = h('ul', 'gsrc');
+    basis.forEach(b => {
+      const li = h('li'); li.append(gradeTag(b.g), ' ');
+      if (typeof b.u === 'string' && /^https:\/\//.test(b.u)) { const a = h('a', null, b.s); a.href = b.u; a.target = '_blank'; a.rel = 'noopener'; li.append(a); } else li.append(b.s);
+      if (b.r) { const c = h('span', 'chk', '\u2713 grade checked'); c.title = 'People reviewed this source and agreed its grade (' + b.r + ').'; li.append(c); }
+      if (FG[b.g] && FG[b.g].weak) li.classList.add('weakfact'); ul.append(li);
+    });
+    return ul;
+  }
   function trustPill(g) { const p = h('span', 'pill tpill'); p.append(gradeTag(g), ' Source trust'); p.title = 'Grade of the best source: ' + ((FG[g] || {}).t || g); return p; }
   const noPublic = v => Array.isArray(v.basis) && v.basis.length && !v.basis.some(b => b.g === 'A' || b.g === 'B');
   function noPublicPill() { const p = h('span', 'pill npill', 'No public source yet'); p.title = 'Every source behind this initiative is an internal record or a low-trust page. Treat it as a lead to check.'; return p; }
@@ -938,7 +952,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       const t = h('p'); t.append(h('b', null, 'Confidence score: ' + v.score + '%'));
       t.title = 'Estimated by the OKR 1 team from the quality of the sources and how many agree; a judgement, not a measured value. 95% or higher, with an official or peer-reviewed source and nothing left to confirm, is marked High confidence. Separate from Confirmed, which means people involved have checked it.';
       const bar = h('div', 'bar'); const fill = h('span'); fill.style.width = v.score + '%'; bar.append(fill); bar.setAttribute('aria-hidden', 'true');
-      sc.append(t, bar); if (v.scoreWhy) sc.append(h('p', 'sub', v.scoreWhy)); d.append(sc);
+      sc.append(t, bar); if (Array.isArray(v.basis) && v.basis.length) sc.append(srcList(v.basis)); if (v.scoreWhy) sc.append(h('p', 'sub', v.scoreWhy)); d.append(sc);
     }
     if (v.approved) d.append(h('p', null, ((CFG.verify && CFG.verify.approvedText) || 'High confidence (since {date}): scored 95% or higher, with an official or peer-reviewed source and nothing left to confirm.').replace('{date}', v.approved.date).replace('{score}', v.approved.score)));
     if (v.sheet) { const p = h('p'); const a = h('a', null, (v.level === 'confirmed' ? 'Something changed? Update ' : 'Know ' ) + name + (v.level === 'confirmed' ? '' : '? Confirm or correct it') + ' in its row of the feedback sheet \u2197'); a.href = v.sheet; a.target = '_blank'; a.rel = 'noopener'; p.append(a); d.append(p); }
@@ -1007,8 +1021,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     row('Source data', x.sources.map(k => SRC[k].label).join(', '));
     row('Size and years', x.size); row('CDM version', x.cdm); row('Networks', x.networks); row('Studies with results', x.studies); row('How to approach', x.access); row('Note', x.note);
     if (Array.isArray(x.basis) && x.basis.length) {
-      const ul = h('ul', 'gsrc'); x.basis.forEach(b => { const li = h('li'); li.append(gradeTag(b.g), ' ', b.s); if (FG[b.g] && FG[b.g].weak) li.classList.add('weakfact'); ul.append(li); });
-      row('Sources and trust grades', ul); row('Source trust', (FG[x.grade] || {}).t ? x.grade + ': ' + FG[x.grade].t + ' (its best source)' : x.grade);
+      row('Sources and trust grades', srcList(x.basis)); row('Source trust', (FG[x.grade] || {}).t ? x.grade + ': ' + FG[x.grade].t + ' (its best source)' : x.grade);
       if (x.ref) row('Research notes', x.ref);
     } else row('Sources', x.ref);
     panel.append(dl);
