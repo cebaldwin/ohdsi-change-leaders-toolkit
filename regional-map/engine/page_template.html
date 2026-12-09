@@ -1109,7 +1109,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
         const ul = h('ul'); const fg = o.factGrades || [];
         o.facts.forEach((f, i) => { const li = h('li', null, f); const g = fg[i]; if (g) { li.append(' ', gradeTag(g)); if (FG[g] && FG[g].weak) li.classList.add('weakfact'); } ul.append(li); });
         panel.append(ul);
-        if (fg.length) panel.append(h('p', 'sub', (TX.gradeLegend || 'Letters show the source behind each fact: A official record or paper, B official site, N internal record of the node, U undated list, ? source not cited yet. Greyed facts have no public source yet.')));
+        if (fg.length) panel.append(h('p', 'sub', (TX.gradeLegend || 'Letters show the source behind each fact: A official record or paper, B official site or public scientific output, C internal record of the node, D low-trust public page, E undated internal list, ? source not cited yet. Greyed facts have no public source yet.')));
       }
       else panel.append(h('p', 'sub', TX.noFacts || 'Nothing confirmed yet.'));
       // Optional o.sources: graded sources for the organisation as a whole ({s, g, u?}), shown as a linked list.
