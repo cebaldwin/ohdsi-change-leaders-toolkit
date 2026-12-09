@@ -1112,6 +1112,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
         if (fg.length) panel.append(h('p', 'sub', (TX.gradeLegend || 'Letters show the source behind each fact: A official record or paper, B official site, N internal record of the node, U undated list, ? source not cited yet. Greyed facts have no public source yet.')));
       }
       else panel.append(h('p', 'sub', TX.noFacts || 'Nothing confirmed yet.'));
+      // Optional o.sources: graded sources for the organisation as a whole ({s, g, u?}), shown as a linked list.
+      if (Array.isArray(o.sources) && o.sources.length) { panel.append(h('h3', null, TX.orgSources || 'Sources')); panel.append(srcList(o.sources)); }
       panel.append(h('h3', null, 'How the node could support (proposal)'));
       const sp = h('div', 'tags'); orgAreas[o.id].forEach(a => sp.append(areaPill(a))); panel.append(sp);
       panel.append(h('p', 'sub', orgInits(o.id).length ? 'Taken from the initiatives this organisation is part of.' : 'No known initiative yet, so the starting point is awareness & education.'));
