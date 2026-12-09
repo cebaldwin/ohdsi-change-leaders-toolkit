@@ -199,6 +199,9 @@ li.weakfact { color: var(--muted); }
 .newbadge { position: absolute; top: -9px; right: -10px; background: var(--orange); color: #fff; font: 700 10px/1 var(--font-label); letter-spacing: .05em; text-transform: uppercase; padding: 3px 6px; border-radius: 999px; box-shadow: 0 1px 3px rgba(0,0,0,.25); transform: rotate(6deg); pointer-events: none; animation: newpulse 2.4s ease-in-out infinite; }
 @keyframes newpulse { 0%, 100% { transform: rotate(6deg) scale(1); } 50% { transform: rotate(6deg) scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .newbadge { animation: none; } }
+.tbox { display: inline-flex; flex-direction: column; gap: 6px; padding: 8px 12px; border: 1.5px solid color-mix(in srgb, var(--navy) 30%, var(--surface)); border-radius: 12px; background: var(--surface); }
+.tbox label { display: flex; align-items: center; gap: 8px; font: 600 14px/1.2 var(--font-body); color: var(--navy); cursor: pointer; }
+.tbox input { width: 17px; height: 17px; margin: 0; accent-color: var(--navy); cursor: pointer; }
 .newnote { font-size: 13px; color: var(--ink); margin-left: 6px; }
 .newnote b { color: var(--orange); }
 body:not(.dbview) .dbrow { display: none !important; }
@@ -369,6 +372,10 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <span class="label" id="viewLabel">Map view</span>
     <span class="vbox"><button type="button" class="vbtn" data-view="init" aria-pressed="true">OMOP initiatives</button>
     <button type="button" class="vbtn" data-view="db" aria-pressed="false">OMOP databases</button></span>
+    <span class="tbox" id="trustBox" role="group" aria-label="Source trust" hidden>
+      <label><input type="checkbox" id="cbTrusted"> <span id="cbTrustedText">Show only trusted sources</span></label>
+      <label><input type="checkbox" id="cbAll"> Show all data sources</label>
+    </span>
   </div>
   <div class="search" role="search" id="mapTools">
     <label for="q">Search the map</label>
@@ -787,6 +794,14 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   // Source trust grade (optional): it.verify.grade and x.grade are the grade of the best source. Items without one always show.
   const GKEYS = ['A', 'B', 'C', 'D', 'E'];
   let GDEF = null; // region.json gradeDefault: the grades shown at first ("trusted")
+  // Tick boxes beside Map view: "only trusted" = the trusted grades (gradeDefault, else A and B); "all" = every grade.
+  const trustSet = () => GDEF || ['A', 'B'];
+  function syncTrust() {
+    const t = $id('cbTrusted'); if (!t) return;
+    const ts = trustSet();
+    t.checked = state.grade.size === ts.length && ts.every(k => state.grade.has(k));
+    $id('cbAll').checked = GKEYS.every(k => state.grade.has(k));
+  }
   const gradeOk = g => !g || state.grade.has(g);
   GKEYS.forEach(k => state.grade.add(k));
   const initVisible = it => it.areas.some(a => state.areas.has(a)) && state.verify.has(it.verify.level) && state.phase.has(it.phase) && gradeOk(it.verify.grade);
@@ -881,6 +896,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     document.getElementById('showAll').hidden = all;
     // "Show only trusted" comes back once grades beyond the default ones are shown.
     $id('showTrusted').hidden = !GDEF || [...state.grade].every(k => GDEF.includes(k));
+    syncTrust();
     if (!state.sel && anyHits()) renderPanel();
   }
 
@@ -1229,6 +1245,14 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const gb = GKEYS.map(k => { const b = toggleChip(gc, state.grade, k, gradeTag(k), GL[k], 0); b.setAttribute('aria-pressed', String(state.grade.has(k))); return b; });
     updGradeCounts = () => gb.forEach(b => { const k = b.dataset.key; const n = state.view === 'db' ? DBS.filter(x => x.grade === k).length : D.initiatives.filter(it => it.verify.grade === k).length; b.querySelector('.n').textContent = '(' + n + ')'; });
     updGradeCounts();
+    // Tick boxes beside Map view. Ticking one unticks the other; changing the A–E chips by hand unticks both.
+    $id('viewSwitch').hidden = false; $id('trustBox').hidden = false;
+    if (!HASDB) { document.querySelector('#viewSwitch .vbox').hidden = true; $id('viewLabel').textContent = 'Source trust'; }
+    if (CFG.gradeTrustedBox) $id('cbTrustedText').textContent = CFG.gradeTrustedBox;
+    const setGrades = keys => { state.grade.clear(); keys.forEach(k => state.grade.add(k)); gb.forEach(b => b.setAttribute('aria-pressed', String(state.grade.has(b.dataset.key)))); applyFilters(); };
+    $id('cbTrusted').addEventListener('change', e => setGrades(e.target.checked ? trustSet() : GKEYS));
+    $id('cbAll').addEventListener('change', e => setGrades(e.target.checked ? GKEYS : trustSet()));
+    syncTrust();
   }
   if (HASC) {
     $id('memberRow').hidden = false; $id('memberRowLabel').textContent = CN.label || ('Connection with ' + CFG.hub.label);
