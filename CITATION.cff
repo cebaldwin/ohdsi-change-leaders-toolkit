@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use the OHDSI Change Leaders Toolkit, please cite it as below."
+title: "OHDSI Change Leaders Toolkit"
+type: software
+authors:
+  - family-names: Baldwin
+    given-names: Chris
+repository-code: "https://github.com/cebaldwin/ohdsi-change-leaders-toolkit"
+license: Apache-2.0
+version: 0.1.0
+date-released: 2026-12-10
+keywords:
+  - OHDSI
+  - OMOP
+  - change leadership
+  - stakeholder map
