@@ -1,0 +1,18 @@
+#!/bin/sh
+# Pre-commit checks for this public repository.
+# Enable once per clone:  git config core.hooksPath .githooks
+#
+# 1. gitleaks on the staged changes: blocks the commit if a secret is found.
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed, so the secret check cannot run." >&2
+  echo "Install it (macOS: brew install gitleaks) and commit again." >&2
+  exit 1
+fi
+
+if ! gitleaks git --pre-commit --staged --redact --no-banner --log-level warn .; then
+  echo "" >&2
+  echo "pre-commit: gitleaks found a possible secret in the staged changes (value redacted above)." >&2
+  echo "Remove it from the change. If it was ever pushed, rotate it first." >&2
+  exit 1
+fi
