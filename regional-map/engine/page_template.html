@@ -1630,6 +1630,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   if (CFG.areaLabel) $id('areaRowLabel').textContent = CFG.areaLabel;
   // region.json viewLabel: the label of the view switch (default "Map view").
   if (CFG.viewLabel && HASDB) $id('viewLabel').textContent = CFG.viewLabel;
+  // region.json viewButtons: {init, db} renames the two view buttons (keeps any badge on them).
+  Object.entries(CFG.viewButtons || {}).forEach(([k, v]) => { const b = document.querySelector('#viewSwitch .vbtn[data-view="' + k + '"]'); const t = b && [...b.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (t) t.textContent = v; });
   // region.json areaMore: true moves the Support area row under "Show more filters", as its first row.
   if (CFG.areaMore) { const r = $id('areaRowLabel').parentElement, bar = $id('filterBar'); r.classList.add('more'); bar.insertBefore(r, bar.querySelector(':scope > .more')); }
   applyFilters();
