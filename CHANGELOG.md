@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to the OHDSI Change Leaders Toolkit are listed here, newest first.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Every change a user of the maps or cards
+would notice gets a line under "Unreleased" in the same commit.
+
+## [Unreleased]
+
+First public version: everything from 5 to 10 December 2026.
+
+### Added
+
+- **Regional map builder** (`regional-map/build.py`, `regional-map/engine/`): an interactive map of who
+  works with OMOP in a region, with organisations on the rim, initiatives inside and the OHDSI node in
+  the middle, built from a region folder. Ships with a made-up starter region (`regions/_starter`).
+- **OHDSI Battle Cards 00–06** (blank template, data partners, pharma and biotech, university hospital
+  leadership, regulators, patient organisations, academic research institutions) as HTML, PDF and
+  editable slides, with their specs, input documents and the `ohdsi-battle-cards` Claude Code skill.
+- Map: a second view, **OMOP databases**, with databases on maturity rings, coloured and filtered by source data.
+- Map: checking and trust, with verification levels, a confidence score with a slider, source trust
+  grades A to E, a "Show only trusted sources" switch, linked source lists in the side panels, a
+  "Report an error" button on every card and panel, and links to each item's row in a feedback sheet.
+- Map: optional node-member layer (member dot, Connection filter, coverage section), kept in a
+  private overlay that stays with the node (`build.py --overlay`).
+- Map: search with an info tip, Study partners filter and a "For researchers" box, organisational
+  layers (umbrella bodies and their members), phase badges, last-checked dates, "open to new partners",
+  contact links and Quick views.
+- Map: region options to rename or hide filter rows, view buttons and maturity levels, an optional
+  slot under the map, a Jump to menu, and an optional `checks.py` that stops the build when a number in
+  the text no longer matches the data.
+- Map: Expand all / Collapse all, collapsible sections, and filters folded behind "Show more filters".
+- `SECURITY.md` for reporting sensitive problems privately, `CITATION.cff`, and issue templates
+  "Bug or correction" and "Suggest a stakeholder or initiative".
+
+### Changed
+
+- The repository holds the process only: the first node's own map data and its regional cards 07–15
+  moved to the node's own repository (8 December 2026).
+- README: who the toolkit is for, a starter-map screenshot, AI use, where the content comes from,
+  feedback, maintainers and how to cite. `CLAUDE.md` rewritten as a short guide for Claude and contributors.
+
+### Security
+
+- Every commit is checked for secrets (gitleaks pre-commit hook) and for possible personal data
+  (`tools/pii_scan.py`, warning only). A weekly GitHub Action keeps a "Weekly PII review" issue that
+  lists file, line and category only; reviewed exceptions live in `pii-allowlist.yml`.
+- `.gitignore` covers secrets, key files and local reports; `.claude/settings.json` stops Claude from
+  reading them.
+
+[Unreleased]: https://github.com/cebaldwin/ohdsi-change-leaders-toolkit/commits/main
