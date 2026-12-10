@@ -303,10 +303,11 @@ svg.dbv [class*="sr-"] { display: none !important; }
 .opento .ov.o-open { color: var(--v-ok, var(--navy)); }
 .igrp { font: 600 12px/1.3 var(--font-body); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 10px 0 2px; }
 .contactln { font-size: 14px; margin: 8px 0 0; }
-.startrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.startrow #startBtns { display: flex; flex-wrap: wrap; gap: 8px; }
 .startrow .sbtn { font: 500 13px/1.2 var(--font-body); padding: 7px 12px; border-radius: 999px; border: 1px solid var(--navy); background: var(--surface); color: var(--ink); cursor: pointer; }
 .startrow .sbtn[aria-pressed="true"] { background: var(--navy); color: var(--surface); }
 .startrow .snote { flex-basis: 100%; font-size: 13px; color: var(--muted); }
+.startrow .sbtn { font-size: 12.5px; padding: 5px 10px; }
 .startrow .snote:empty { display: none; }
 .mline.no { color: var(--muted); }
 .reach { margin-top: 18px; }
@@ -383,11 +384,6 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
 
 
   <div style="display: grid; gap: 10px;">
-  <div class="startrow" id="startRow" role="group" aria-labelledby="startLabel" hidden>
-    <span class="label" id="startLabel">Start here: I want to&hellip;</span>
-    <span id="startBtns" class="startrow"></span>
-    <span class="snote" id="startNote" aria-live="polite"></span>
-  </div>
   <div class="viewswitch" id="viewSwitch" role="group" aria-labelledby="viewLabel" hidden>
     <span class="label" id="viewLabel">Map view</span>
     <span class="vbox"><button type="button" class="vbtn" data-view="init" aria-pressed="true">OMOP initiatives</button>
@@ -451,6 +447,11 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <span class="label" id="gradeRowLabel" tabindex="0" data-tip="How much we trust the best source behind each initiative or database. A: official record or peer-reviewed paper. B: official website or public scientific output. C: the node's own records only. D: low-trust public page. E: undated internal list. Organisations are not filtered by this; the grade of each fact is in their side panel.">Source trust</span>
     <span id="gradeChips" class="controls"></span>
     <span class="scorehelp" id="gradeHelp" hidden></span>
+  </div>
+  <div class="controls more initrow startrow" id="startRow" role="group" aria-labelledby="startLabel" hidden>
+    <span class="label" id="startLabel" tabindex="0" data-tip="Ready-made filter settings for common questions. One click sets the filters above; click it again, or Show all, to go back.">Quick views</span>
+    <span id="startBtns" class="controls"></span>
+    <span class="snote" id="startNote" aria-live="polite"></span>
   </div>
   </div>
   <div><button type="button" class="morebtn" id="moreBtn" aria-expanded="false" aria-controls="filterBar">Show more filters</button></div>
@@ -1442,7 +1443,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       if (k === 'open') el('circle', { r: 4.5, fill: 'var(--navy)' }, s); else if (k === 'closed') el('path', { d: 'M-4 -4L4 4M4 -4L-4 4', stroke: 'var(--muted)', 'stroke-width': 1.6 }, s); else el('circle', { r: 4, fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.2, 'stroke-dasharray': '2 2' }, s); return s; };
     OKEYS.forEach(k => toggleChip(oc, state.open, k, oIcon(k), OPEN[k], D.initiatives.filter(it => oKey(it) === k).length));
   }
-  // ---- Start here: one click sets the filters for a common question. region.json startHere {label, items: [{key, label, note}]}.
+  // ---- Quick views (under Show more filters): one click sets the filters for a common question. region.json startHere {label, items: [{key, label, note}]}.
   (function startHere() {
     const SH = CFG.startHere; if (!SH) return;
     const syncChips = () => document.querySelectorAll('.filterbar .chip').forEach(b => { const set = b.parentElement._set || (b.parentElement.id === 'areaChips' ? state.areas : null); if (set) b.setAttribute('aria-pressed', String(set.has(b.dataset.key))); });
@@ -1454,7 +1455,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       join: HASO ? () => { only(state.open, ['open']); only(state.phase, ['running', 'planned']); openBar(); return true; } : null,
       outreach: HASC ? () => { only(state.member, CKEYS.filter(k => k !== 'member')); D.orgs.forEach(o => { if (o.status === 'none') state.orgStatus.delete(o.status); }); return true; } : null,
     };
-    const DEF = { meeting: 'Prepare a meeting with an organisation', partners: 'Find study partners', join: 'Find a project to join', outreach: 'Plan outreach' };
+    const DEF = { meeting: 'Meeting prep', partners: 'Study partners', join: 'Projects open to join', outreach: 'Outreach targets' };
     const items = (SH.items || Object.keys(DEF).map(k => ({ key: k }))).filter(x => ACT[x.key]);
     if (!items.length) return;
     $id('startRow').hidden = false; if (SH.label) $id('startLabel').textContent = SH.label;
