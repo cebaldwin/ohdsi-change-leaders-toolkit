@@ -1626,6 +1626,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   if (CFG.hideFilterHint) $id('filterHint').remove();
   // region.json areaLabel: the label of the Support area filter row (e.g. to mark the areas as a proposal).
   if (CFG.areaLabel) $id('areaRowLabel').textContent = CFG.areaLabel;
+  // region.json areaMore: true moves the Support area row under "Show more filters", as its first row.
+  if (CFG.areaMore) { const r = $id('areaRowLabel').parentElement, bar = $id('filterBar'); r.classList.add('more'); bar.insertBefore(r, bar.querySelector(':scope > .more')); }
   applyFilters();
   renderPanel();
   // ---- expand / collapse all sections: "Expand all" opens the top-level sections (details.howworks) and unfolds the
