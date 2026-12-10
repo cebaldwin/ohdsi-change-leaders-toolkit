@@ -49,6 +49,7 @@ website, a Claude artifact). It loads only the IBM Plex fonts from Google Fonts.
 | `undermap.html` | Optional: shown directly under the map, before the member section and `sections.html` (for example "How this map is generated") |
 | `sections.html` | Sections below the map. Keep the elements with `id="bcRows"`, `id="cards"`, `id="dbCards"` and `id="questions"` if you want the cards-per-sector table, the initiative cards, the OMOP database cards (only with `databases[]` in data.json; otherwise its section is removed) and the open questions filled in; leave any of them out to drop that part |
 | `footer.html` | Sources |
+| `checks.py` | Optional: keeps the numbers in your text in step with the data. Define `checks(data)` returning a list of `(phrase, value)` pairs, for example `("{} organisations and {} initiatives", (len(data["orgs"]), len(data["initiatives"])))`. After each build, every phrase with `{}` filled in must appear in the page text (tags removed); if one doesn't, the build stops, names it and writes no page |
 | `logo.svg` | Optional. The node's logo, drawn faintly in the centre circle (white, any `viewBox`) |
 
 The HTML parts are pasted into the page as they are, so you can use the page's own classes
@@ -180,6 +181,7 @@ stops on an unknown id); `data.addOrgs` adds organisations in the same shape as 
 - Start from what the node already knows (meeting notes, member lists of organisations, EHDEN data
   partners, EU project partner pages), then ask the people involved to check it.
 - Keep personal data off the map: name organisations, not people.
+- Write any count in your findings text as a phrase in `checks.py`, so a data change can't leave the text behind.
 - Keep a change log in `sections.html` (a `<details>` block per day works well) so reviewers see what moved.
 
 ## How the engine works

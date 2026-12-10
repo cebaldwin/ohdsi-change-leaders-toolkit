@@ -44,6 +44,7 @@ Python 3.8+ standard library only.
 """
 import argparse
 import html
+import importlib.util
 import json
 import re
 import sys
@@ -202,6 +203,30 @@ def read_part(region_dir, name, overlay):
     return text
 
 
+def page_text(page):
+    """The visible text of a built page: tags and scripts removed, entities decoded, spaces collapsed."""
+    page = re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.S)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", page))).replace(" ,", ",").replace(" .", ".")
+
+
+def run_checks(region_dir, data, page):
+    """Optional region checks.py: checks(data) returns (phrase, value) pairs. Each phrase, with {} filled in
+    from the value (a tuple fills several), must appear in the built page text; returns the ones that don't."""
+    path = Path(region_dir) / "checks.py"
+    if not path.exists():
+        return []
+    spec = importlib.util.spec_from_file_location("region_checks", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    text = page_text(page)
+    errs = []
+    for phrase, val in mod.checks(data):
+        want = phrase.format(*(val if isinstance(val, tuple) else (val,)))
+        if want not in text:
+            errs.append(f"expected: {want}")
+    return errs
+
+
 def build(region_dir, out=None, overlay=None):
     region_dir = Path(region_dir)
     ov = load_overlay(overlay)
@@ -235,6 +260,10 @@ def build(region_dir, out=None, overlay=None):
             sys.exit(f"template is missing {k}")
         t = t.replace(k, v)
     t = t.replace("__CONFIG__", as_script_json(cfg), 1).replace("__DATA__", as_script_json(data), 1)
+    errs = run_checks(region_dir, data, t)
+    if errs:
+        print("The page text no longer matches the data (fix the text, or the phrase in checks.py):", *errs, sep="\n  - ", file=sys.stderr)
+        sys.exit(1)
     out = Path(out) if out else HERE / "dist" / f"{region_dir.name}.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(t, encoding="utf-8")
