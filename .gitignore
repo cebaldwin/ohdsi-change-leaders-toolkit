@@ -1,7 +1,35 @@
+# OS and editor clutter
 .DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Python
 __pycache__/
 *.pyc
 .venv/
+
+# Secrets and keys: never commit these
 .env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+
+# Personal Claude Code config (shared config is .claude/settings.json)
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Build output and local data
 regional-map/dist/
 battle-cards/out/
+local-data/
+
+# Local reports (may contain the values they flag)
+reports/
