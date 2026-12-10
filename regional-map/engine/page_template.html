@@ -294,6 +294,20 @@ svg.dbv [class*="sr-"] { display: none !important; }
 .stat .trusted { display: block; margin-top: 4px; color: var(--ink); }
 .mpill { border-color: var(--member); }
 .mline { font-size: 14px; margin: 8px 0 0; }
+.phpill i { background: var(--navy); }
+.phpill.ph-planned i { background: transparent; box-shadow: inset 0 0 0 2px var(--navy); }
+.phpill.ph-ended i { background: var(--st-none); }
+.lastchk { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+.opento { font-size: 14px; margin: 8px 0 0; }
+.opento .ov { font-weight: 600; }
+.opento .ov.o-open { color: var(--v-ok, var(--navy)); }
+.igrp { font: 600 12px/1.3 var(--font-body); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 10px 0 2px; }
+.contactln { font-size: 14px; margin: 8px 0 0; }
+.startrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.startrow .sbtn { font: 500 13px/1.2 var(--font-body); padding: 7px 12px; border-radius: 999px; border: 1px solid var(--navy); background: var(--surface); color: var(--ink); cursor: pointer; }
+.startrow .sbtn[aria-pressed="true"] { background: var(--navy); color: var(--surface); }
+.startrow .snote { flex-basis: 100%; font-size: 13px; color: var(--muted); }
+.startrow .snote:empty { display: none; }
 .mline.no { color: var(--muted); }
 .reach { margin-top: 18px; }
 .reach h2 { margin-top: 0; }
@@ -369,6 +383,11 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
 
 
   <div style="display: grid; gap: 10px;">
+  <div class="startrow" id="startRow" role="group" aria-labelledby="startLabel" hidden>
+    <span class="label" id="startLabel">Start here: I want to&hellip;</span>
+    <span id="startBtns" class="startrow"></span>
+    <span class="snote" id="startNote" aria-live="polite"></span>
+  </div>
   <div class="viewswitch" id="viewSwitch" role="group" aria-labelledby="viewLabel" hidden>
     <span class="label" id="viewLabel">Map view</span>
     <span class="vbox"><button type="button" class="vbtn" data-view="init" aria-pressed="true">OMOP initiatives</button>
@@ -403,6 +422,10 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   <div class="controls initrow" role="group" aria-label="Show initiatives by phase">
     <span class="label" tabindex="0" data-tip="Whether an initiative is running, planned or starting, or completed or ended.">Initiative phase</span>
     <span id="phaseChips" class="controls"></span>
+  </div>
+  <div class="controls more initrow" role="group" aria-labelledby="openRowLabel" id="openRow" hidden>
+    <span class="label" id="openRowLabel" tabindex="0" data-tip="Whether a new organisation can still join or collaborate: open (a public invitation, open call or onboarding), closed (a fixed consortium, or the project has ended), or not known yet. Each initiative&rsquo;s side panel gives the reason and its source.">Open to new partners</span>
+    <span id="openChips" class="controls"></span>
   </div>
   <div class="controls initrow" role="group" aria-label="Show organisations by whether they are in an initiative">
     <span class="label" tabindex="0" data-tip="Whether an organisation takes part in at least one initiative on the map (solid line) or not yet (dotted line).">Organisations</span>
@@ -504,6 +527,20 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   const LKEYS = ['umbrella', 'single'].filter(k => D.orgs.some(o => lKey(o) === k));
   const HASL = !!CFG.layers && LKEYS.length > 1;
   const LLABEL = { umbrella: LY.umbrella || 'Umbrella bodies and groups', single: LY.single || 'Individual organisations' };
+  // ---- open to new partners (optional): it.openTo = {v: open|closed|unknown, note, s, g, u}; contacts: it.contact / o.contact = {s, u}.
+  const OP = CFG.openTo || {};
+  const OPEN = { open: OP.open || 'Open to new partners', closed: OP.closed || 'Not open to new partners', unknown: OP.unknown || 'Not known yet' };
+  const oKey = it => (it.openTo && OPEN[it.openTo.v]) ? it.openTo.v : 'unknown';
+  const OKEYS = ['open', 'closed', 'unknown'].filter(k => D.initiatives.some(it => oKey(it) === k));
+  const HASO = D.initiatives.some(it => it.openTo) && OKEYS.length > 1;
+  // Last checked: the latest "read 8 Dec 2026" date in an initiative's source line, or it.checked.
+  const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  function lastRead(it) {
+    if (it.checked) return it.checked;
+    let best = null, bt = -1;
+    for (const m of String(it.source || '').matchAll(/read (\d{1,2}) ([A-Z][a-z]{2})[a-z]* (\d{4})/g)) { const t = Date.UTC(+m[3], MON[m[2].toLowerCase()], +m[1]); if (MON[m[2].toLowerCase()] !== undefined && t > bt) { bt = t; best = m[1] + ' ' + m[2] + ' ' + m[3]; } }
+    return best;
+  }
   // ---- OMOP databases (optional, data.json "databases"): a second map view with databases instead of initiatives.
   // Ring = maturity (the more mature, the closer to the centre); colour = main source data type, outer ring = second type.
   const DBS = D.databases || [], HASDB = DBS.length > 0;
@@ -550,7 +587,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (!s.size) s.add('aware');
     orgAreas[o.id] = D.areas.map(a => a.id).filter(a => s.has(a));
   });
-  const state = { areas: new Set(D.areas.map(a => a.id)), orgStatus: new Set(D.orgs.map(o => o.status)), orgLink: new Set(['in', 'out']), grade: new Set(), verify: new Set(['confirmed', 'node', 'public', 'toconfirm']), phase: new Set(['running', 'planned', 'ended']), member: new Set(CKEYS), partner: new Set(PKEYS), level: new Set(LKEYS), view: 'init', dbLevel: new Set(DBORDER), dbSrc: new Set(SRCKEYS), sel: null, q: '', hits: null };
+  const state = { areas: new Set(D.areas.map(a => a.id)), orgStatus: new Set(D.orgs.map(o => o.status)), orgLink: new Set(['in', 'out']), grade: new Set(), verify: new Set(['confirmed', 'node', 'public', 'toconfirm']), phase: new Set(['running', 'planned', 'ended']), member: new Set(CKEYS), partner: new Set(PKEYS), level: new Set(LKEYS), open: new Set(OKEYS), view: 'init', dbLevel: new Set(DBORDER), dbSrc: new Set(SRCKEYS), sel: null, q: '', hits: null };
 
   function el(tag, attrs, parent) {
     const e = document.createElementNS(NS, tag);
@@ -826,7 +863,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   }
   const gradeOk = g => !g || state.grade.has(g);
   GKEYS.forEach(k => state.grade.add(k));
-  const initVisible = it => it.areas.some(a => state.areas.has(a)) && state.verify.has(it.verify.level) && state.phase.has(it.phase) && gradeOk(it.verify.grade);
+  const initVisible = it => (!HASO || state.open.has(oKey(it))) && it.areas.some(a => state.areas.has(a)) && state.verify.has(it.verify.level) && state.phase.has(it.phase) && gradeOk(it.verify.grade);
   const linked = o => D.initiatives.some(it => it.members.includes(o.id));
   const orgVisible = o => (!HASP || state.partner.has(pKey(o))) && (!HASL || state.level.has(lKey(o))) && (!HASC || cKey(o) === 'lead' || state.member.has(cKey(o))) && state.orgStatus.has(o.status) && state.orgLink.has(linked(o) ? 'in' : 'out') && state.verify.has(o.verify.level);
   const orgInits = id => D.initiatives.filter(it => it.members.includes(id));
@@ -914,7 +951,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (onCardsFiltered) onCardsFiltered();
     if (onDbCardsFiltered) onDbCardsFiltered();
     const no = D.orgs.filter(orgVisible).length, ni = D.initiatives.filter(initVisible).length;
-    const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3 && (!HASC || state.member.size === CKEYS.length) && (!HASP || state.partner.size === PKEYS.length) && (!HASL || state.level.size === LKEYS.length) && state.grade.size === GKEYS.length && state.dbLevel.size === DBORDER.length && state.dbSrc.size === SRCKEYS.length;
+    const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3 && (!HASC || state.member.size === CKEYS.length) && (!HASP || state.partner.size === PKEYS.length) && (!HASL || state.level.size === LKEYS.length) && (!HASO || state.open.size === OKEYS.length) && state.grade.size === GKEYS.length && state.dbLevel.size === DBORDER.length && state.dbSrc.size === SRCKEYS.length;
     const nd = DBS.filter(dbVisible).length;
     document.getElementById('showing').textContent = state.view === 'db'
       ? (all ? `Showing everything: ${no} organisations, ${nd} OMOP databases.` : `Showing ${no} of ${D.orgs.length} organisations and ${nd} of ${DBS.length} OMOP databases.`)
@@ -952,6 +989,23 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       : (PT.approachNone || 'not connected with the node yet: contact the organisation directly, or ask the node coordinators whether anyone knows someone there.'));
     box.append(ap);
     return box;
+  }
+  function phasePill(it) { const p = h('span', 'pill phpill ph-' + it.phase); p.append(h('i'), it.status); const ph = { running: 'Running', planned: 'Planned or starting', ended: 'Completed or ended' }[it.phase]; if (ph) p.title = (TX.phaseTitle || 'Phase') + ': ' + ph; return p; }
+  function lastChk(it) { const d = lastRead(it); return d ? h('p', 'lastchk', (TX.lastChecked || 'Sources last checked') + ': ' + d) : null; }
+  function extLink(text, u) { if (typeof u !== 'string' || !/^https:\/\//.test(u)) return null; const a = h('a', 'fb-inline', text + ' ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; }
+  function openLine(it, full) {
+    if (!it.openTo) return null;
+    const o = it.openTo, k = oKey(it), p = h('p', 'opento');
+    p.append(h('b', null, (OP.label || 'Open to new partners') + ': '), h('span', 'ov o-' + k, { open: OP.yes || 'yes', closed: OP.no || 'no', unknown: OP.unknownShort || 'not known yet' }[k]));
+    if (o.note) p.append(' – ' + o.note);
+    if (full && o.s) p.append(' ', gradeTag(o.g || '?'), ' ', extLink(o.s, o.u) || o.s);
+    if (full && k === 'unknown') { const row = rowLink(it.verify, 'K') || SHEET; if (row) { const a = extLink(OP.ask || 'Know whether it is open? Tell us in its row of the feedback sheet', row); if (a) p.append(' ', a); } }
+    return p;
+  }
+  function contactLine(x, label) {
+    if (!x.contact) return null;
+    const a = extLink(x.contact.s || 'Contact page', x.contact.u); if (!a) return null;
+    const p = h('p', 'contactln'); p.append(h('b', null, label + ': '), a); return p;
   }
   function layerBox(o) {
     const box = h('div', 'pbox lbox');
@@ -1193,6 +1247,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       // Optional o.sources: graded sources for the organisation as a whole ({s, g, u?}), shown as a linked list.
       if (Array.isArray(o.sources) && o.sources.length) { panel.append(h('h3', null, TX.orgSources || 'Sources')); panel.append(srcList(o.sources)); }
       if (HASL && (isUmb(o) || (o.memberOf || []).length)) panel.append(layerBox(o));
+      { const cl = contactLine(o, TX.orgContact || 'Get in touch'); if (cl) panel.append(cl); }
       panel.append(h('h3', null, 'How the node could support (proposal)'));
       const sp = h('div', 'tags'); orgAreas[o.id].forEach(a => sp.append(areaPill(a))); panel.append(sp);
       panel.append(h('p', 'sub', orgInits(o.id).length ? 'Taken from the initiatives this organisation is part of.' : 'No known initiative yet, so the starting point is awareness & education.'));
@@ -1203,8 +1258,14 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
         const ul = h('ul'); dbs.forEach(x => { const li = h('li'); const b = h('button', 'linkish', x.name); b.type = 'button'; b.addEventListener('click', () => { if (state.view !== 'db') setView('db'); select({ kind: 'db', id: x.id }); }); li.append(b, ' \u00B7 ' + DBLEVEL[x.level].label); ul.append(li); }); panel.append(ul);
       }
       if (its.length) {
-        panel.append(h('h3', null, 'Initiatives'));
-        const ul = h('ul'); its.forEach(it => { const li = h('li'); const b = h('button', 'linkish', it.label); b.type = 'button'; b.addEventListener('click', () => select({ kind: 'init', id: it.id })); li.append(b); ul.append(li); }); panel.append(ul);
+        // Grouped by activity: data networks first, then each initiative under its first support area.
+        panel.append(h('h3', null, TX.orgInitsTitle || 'Initiatives, by activity'));
+        const groups = [[TX.netGroup || 'Data networks', its.filter(it => it.network)]].concat(D.areas.map(a => [a.label, its.filter(it => !it.network && it.areas[0] === a.id)]));
+        const rest = its.filter(it => !it.network && !D.areas.some(a => a.id === it.areas[0])); if (rest.length) groups.push([TX.otherGroup || 'Other', rest]);
+        groups.filter(g => g[1].length).forEach(([label, list]) => {
+          panel.append(h('p', 'igrp', label));
+          const ul = h('ul'); list.forEach(it => { const li = h('li'); const b = h('button', 'linkish', it.label); b.type = 'button'; b.addEventListener('click', () => select({ kind: 'init', id: it.id })); li.append(b, ' ', h('span', 'sub', '\u00B7 ' + it.status)); ul.append(li); }); panel.append(ul);
+        });
       }
       if (HASP && (pKey(o) !== 'none' || o.status === 'active' || o.status === 'planned')) panel.append(partnerBox(o));
       panel.append(h('h3', null, 'OHDSI Battle Card'));
@@ -1221,7 +1282,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     }
     const it = initById[ref.id];
     panel.append(h('h2', null, it.label));
-    const tg = h('div', 'tags'); tg.append(h('span', 'pill', it.status)); it.areas.forEach(a => tg.append(areaPill(a)));
+    const tg = h('div', 'tags'); tg.append(phasePill(it)); it.areas.forEach(a => tg.append(areaPill(a)));
     const mIn = HASM ? it.members.filter(m => orgById[m].member) : [];
     if (mIn.length) { const mp = h('span', 'pill mpill'); mp.append(memberIcon(), MB.initPill || (MB.label + 's involved')); tg.append(mp); }
     panel.append(tg);
@@ -1234,11 +1295,13 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     }
     panel.append(verifyBox(it.verify, it.label));
     panel.append(h('p', null, it.desc));
+    { const ol = openLine(it, true); if (ol) panel.append(ol); const cl = contactLine(it, TX.initContact || 'Contact'); if (cl) panel.append(cl); }
     panel.append(h('h3', null, 'Organisations'));
     const ul = h('ul'); it.members.forEach(m => { const li = h('li'); const b = h('button', 'linkish', orgById[m].name); b.type = 'button'; b.addEventListener('click', () => select({ kind: 'org', id: m })); li.append(b); if (HASM && orgById[m].member) { const ic = memberIcon(); ic.setAttribute('aria-label', MB.label); ic.setAttribute('role', 'img'); ic.style.verticalAlign = 'middle'; ic.style.marginLeft = '4px'; li.append(ic); } ul.append(li); }); panel.append(ul);
     if (mIn.length) panel.append(h('p', 'sub', 'The pink dot marks organisations with an ' + MB.label + '.'));
     if (it.open) { panel.append(h('h3', null, 'Open question')); const qp = h('p', null, it.open); const qa = qAnswerLink(it); if (qa) qp.append(' ', qa); panel.append(qp); }
     panel.append(h('p', 'sub', 'Source: ' + it.source));
+    { const lc = lastChk(it); if (lc) panel.append(lc); }
     toTop(fbLink(it.label, true, it.verify));
     panel.append(clearBtn());
   }
@@ -1277,7 +1340,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const b = h('button', 'chip'); b.type = 'button'; b.dataset.key = key; b.setAttribute('aria-pressed', 'true');
     b.append(icon, label + ' ', h('span', 'n', '(' + n + ')'));
     b.addEventListener('click', () => rowClick(parent, set, key));
-    parent.append(b); return b;
+    parent._set = set; parent.append(b); return b;
   }
   const statusChips = document.getElementById('statusChips');
   // region.json hideStatusChips (e.g. ["lead"]) leaves those statuses out of the filter row; they always show.
@@ -1365,13 +1428,55 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   toggleChip(linkChips, state.orgLink, 'out', linkIcon(false), 'Not in an initiative yet', D.orgs.filter(o => !linked(o)).length);
   // Show all: every filter on. Show only trusted: the same, but source trust back to the region's default grades.
   function resetFilters(trusted) {
-    D.areas.forEach(a => state.areas.add(a.id)); D.orgs.forEach(o => state.orgStatus.add(o.status)); state.orgLink.add('in'); state.orgLink.add('out'); VORDER.forEach(k => state.verify.add(k)); Object.keys(PHASE).forEach(k => state.phase.add(k)); CKEYS.forEach(k => state.member.add(k)); PKEYS.forEach(k => state.partner.add(k)); LKEYS.forEach(k => state.level.add(k)); DBORDER.forEach(k => state.dbLevel.add(k)); SRCKEYS.forEach(k => state.dbSrc.add(k)); GKEYS.forEach(k => state.grade.add(k));
+    D.areas.forEach(a => state.areas.add(a.id)); D.orgs.forEach(o => state.orgStatus.add(o.status)); state.orgLink.add('in'); state.orgLink.add('out'); VORDER.forEach(k => state.verify.add(k)); Object.keys(PHASE).forEach(k => state.phase.add(k)); CKEYS.forEach(k => state.member.add(k)); PKEYS.forEach(k => state.partner.add(k)); LKEYS.forEach(k => state.level.add(k)); OKEYS.forEach(k => state.open.add(k)); DBORDER.forEach(k => state.dbLevel.add(k)); SRCKEYS.forEach(k => state.dbSrc.add(k)); GKEYS.forEach(k => state.grade.add(k));
     if (trusted && GDEF) { state.grade.clear(); GDEF.forEach(k => state.grade.add(k)); }
     document.querySelectorAll('.filterbar .chip').forEach(b => b.setAttribute('aria-pressed', String(b.closest('#gradeChips') ? state.grade.has(b.dataset.key) : true)));
     applyFilters();
   }
   document.getElementById('showAll').addEventListener('click', () => resetFilters(false));
   $id('showTrusted').addEventListener('click', () => resetFilters(true));
+  if (HASO) {
+    $id('openRow').hidden = false;
+    const oc = $id('openChips');
+    const oIcon = k => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 16); s.setAttribute('height', 16); s.setAttribute('viewBox', '-8 -8 16 16');
+      if (k === 'open') el('circle', { r: 4.5, fill: 'var(--navy)' }, s); else if (k === 'closed') el('path', { d: 'M-4 -4L4 4M4 -4L-4 4', stroke: 'var(--muted)', 'stroke-width': 1.6 }, s); else el('circle', { r: 4, fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.2, 'stroke-dasharray': '2 2' }, s); return s; };
+    OKEYS.forEach(k => toggleChip(oc, state.open, k, oIcon(k), OPEN[k], D.initiatives.filter(it => oKey(it) === k).length));
+  }
+  // ---- Start here: one click sets the filters for a common question. region.json startHere {label, items: [{key, label, note}]}.
+  (function startHere() {
+    const SH = CFG.startHere; if (!SH) return;
+    const syncChips = () => document.querySelectorAll('.filterbar .chip').forEach(b => { const set = b.parentElement._set || (b.parentElement.id === 'areaChips' ? state.areas : null); if (set) b.setAttribute('aria-pressed', String(set.has(b.dataset.key))); });
+    const only = (set, keys) => { set.clear(); keys.forEach(k => set.add(k)); };
+    const openBar = () => { const bar = $id('filterBar'); if (!bar.classList.contains('open')) $id('moreBtn').click(); };
+    const ACT = {
+      meeting: () => { qIn.focus(); qIn.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; },
+      partners: HASP ? () => { only(state.partner, PKEYS.filter(k => k !== 'none')); openBar(); return true; } : null,
+      join: HASO ? () => { only(state.open, ['open']); only(state.phase, ['running', 'planned']); openBar(); return true; } : null,
+      outreach: HASC ? () => { only(state.member, CKEYS.filter(k => k !== 'member')); D.orgs.forEach(o => { if (o.status === 'none') state.orgStatus.delete(o.status); }); return true; } : null,
+    };
+    const DEF = { meeting: 'Prepare a meeting with an organisation', partners: 'Find study partners', join: 'Find a project to join', outreach: 'Plan outreach' };
+    const items = (SH.items || Object.keys(DEF).map(k => ({ key: k }))).filter(x => ACT[x.key]);
+    if (!items.length) return;
+    $id('startRow').hidden = false; if (SH.label) $id('startLabel').textContent = SH.label;
+    const box = $id('startBtns'), note = $id('startNote');
+    items.forEach(x => {
+      const b = h('button', 'sbtn', x.label || DEF[x.key]); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        const on = b.getAttribute('aria-pressed') === 'true';
+        box.querySelectorAll('.sbtn').forEach(o => o.setAttribute('aria-pressed', 'false'));
+        select(null); resetFilters(false);
+        if (on) { note.textContent = ''; return; }
+        if (state.view !== 'init' && x.key !== 'meeting') setView('init');
+        const filt = ACT[x.key]();
+        if (filt) { syncChips(); applyFilters(); b.setAttribute('aria-pressed', 'true'); note.textContent = x.note || ''; $id('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        else note.textContent = x.note || '';
+      });
+      box.append(b);
+    });
+    // Any filter change by hand ends the preset.
+    $id('filterBar').addEventListener('click', e => { if (e.target.closest('.chip')) { box.querySelectorAll('.sbtn').forEach(o => o.setAttribute('aria-pressed', 'false')); note.textContent = ''; } });
+    $id('showAll').addEventListener('click', () => { box.querySelectorAll('.sbtn').forEach(o => o.setAttribute('aria-pressed', 'false')); note.textContent = ''; });
+  })();
 
   var onCardsFiltered = null, onDbCardsFiltered = null;
   const cards = $id('cards');
@@ -1380,7 +1485,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   [...D.initiatives].sort((x, y) => scoreOf(y) - scoreOf(x)).forEach(it => {
     // A div acting as a button, so the card can hold real links (a link may not sit inside a <button>).
     const c = h('div', 'card'); c.tabIndex = 0; c.setAttribute('role', 'button'); c.dataset.id = it.id;
-    const tg = h('div', 'tags'); tg.append(h('span', 'pill', it.status)); it.areas.forEach(a => tg.append(areaPill(a))); tg.append(verifyPill(it.verify.level)); if (it.verify.approved) tg.append(approvedPill(it.verify.approved)); if (noPublic(it.verify)) tg.append(noPublicPill()); if (it.verify.grade) tg.append(trustPill(it.verify.grade));
+    const tg = h('div', 'tags'); tg.append(phasePill(it)); it.areas.forEach(a => tg.append(areaPill(a))); tg.append(verifyPill(it.verify.level)); if (it.verify.approved) tg.append(approvedPill(it.verify.approved)); if (noPublic(it.verify)) tg.append(noPublicPill()); if (it.verify.grade) tg.append(trustPill(it.verify.grade));
     let cs = null;
     if (typeof it.verify.score === 'number') {
       cs = h('div', 'cscore' + (it.verify.score >= 95 ? ' hi' : ''));
@@ -1388,6 +1493,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       cs.append(h('span', null, 'Confidence score '), h('b', null, it.verify.score + '%'), bar);
     }
     c.append(h('h3', null, it.label)); if (cs) c.append(cs); c.append(h('div', 'who', it.members.map(m => orgById[m].label).join(' · ')), tg, h('p', null, it.desc));
+    { const ol = openLine(it, false); if (ol) c.append(ol); const lc = lastChk(it); if (lc) c.append(lc); }
     if (it.open) { const q = h('p', 'q'); const b = h('b', null, 'Open: '); q.append(b, it.open); const qa = qAnswerLink(it); if (qa) q.append(' ', qa); c.append(q); }
     const row = rowLink(it.verify, 'K');
     if (row) c.append(reportP(row, 'Opens its row in the feedback sheet', 'cfb'));
