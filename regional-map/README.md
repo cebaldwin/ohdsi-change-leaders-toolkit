@@ -36,6 +36,7 @@ website, a Claude artifact). It loads only the IBM Plex fonts from Google Fonts.
 | `region.json` `dbNewBadge`, `dbNewNote` | Optional: a badge (for example "New!") on the "OMOP databases" view button and a short line beside it, to announce the databases view. Leave them out once the view is no longer new |
 | `region.json` `nav` | Optional "Jump to" menu at the top: a list of `{"label", "target"}`, where `target` is the id of a section on the page (for example `findings`, `cardsBySector`, `verifyHelp`, or `mapTools` for the search and filters). Clicking a link scrolls there and opens the section if it is folded. Leave it out for no menu |
 | `region.json` `areaLabel` | Optional: replaces the "Support area" label of the filter row, for example to say the support areas are a proposal |
+| `region.json` `viewLabel` | Optional: replaces the "Map view" label of the view switch |
 | `region.json` `areaMore` | Optional: `true` moves the Support area filter row under "Show more filters", as its first row |
 | `region.json` `dbLevels` | Optional: renames an OMOP database maturity level or rewrites its explanation, for example `{"mapped": {"label": "Mapped, no known study"}}` |
 | `data.json` | Categories, support areas, organisations, initiatives |
