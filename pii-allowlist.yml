@@ -17,3 +17,4 @@ names:
 paths:
   - pii-allowlist.yml
   - tools/pii_first_names.txt
+  - tools/pii_scan.py                # its own pattern definitions
