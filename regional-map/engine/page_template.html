@@ -1633,7 +1633,9 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   // region.json viewButtons: {init, db} renames the two view buttons (keeps any badge on them).
   Object.entries(CFG.viewButtons || {}).forEach(([k, v]) => { const b = document.querySelector('#viewSwitch .vbtn[data-view="' + k + '"]'); const t = b && [...b.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (t) t.textContent = v; });
   // region.json areaMore: true moves the Support area row under "Show more filters", as its first row.
-  if (CFG.areaMore) { const r = $id('areaRowLabel').parentElement, bar = $id('filterBar'); r.classList.add('more'); bar.insertBefore(r, bar.querySelector(':scope > .more')); }
+  if (CFG.areaMore) { const r = $id('areaRowLabel').parentElement, bar = $id('filterBar'); r.classList.add('more'); bar.insertBefore(r, bar.querySelector(':scope > .more:not(.morehead)')); }
+  // region.json startHere.before: the id of the filter row that Quick views goes above (default: the bottom of "Show more filters").
+  if (CFG.startHere && CFG.startHere.before && $id(CFG.startHere.before)) $id('filterBar').insertBefore($id('startRow'), $id(CFG.startHere.before));
   applyFilters();
   renderPanel();
   // ---- expand / collapse all sections: "Expand all" opens the top-level sections (details.howworks) and unfolds the
