@@ -13,6 +13,7 @@ values:
 
 names:
   - Chris Baldwin                    # maintainer
+  - Jordi Gol                        # part of an organisation name: IDIAP Jordi Gol (card 06), approved 2026-12-10
 
 paths:
   - pii-allowlist.yml
