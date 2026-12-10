@@ -7,6 +7,8 @@ would notice gets a line under "Unreleased" in the same commit.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-10
+
 First public version: everything from 5 to 10 December 2026.
 
 ### Added
@@ -48,4 +50,5 @@ First public version: everything from 5 to 10 December 2026.
 - `.gitignore` covers secrets, key files and local reports; `.claude/settings.json` stops Claude from
   reading them.
 
-[Unreleased]: https://github.com/cebaldwin/ohdsi-change-leaders-toolkit/commits/main
+[Unreleased]: https://github.com/cebaldwin/ohdsi-change-leaders-toolkit/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/cebaldwin/ohdsi-change-leaders-toolkit/releases/tag/v0.1.0
