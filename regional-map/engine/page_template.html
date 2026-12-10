@@ -1076,6 +1076,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       toconfirm: 'Still to confirm: ' + v.note.charAt(0).toLowerCase() + v.note.slice(1),
     }[v.level];
     d.append(h('p', null, txt));
+    // verify.searched: what a public search found (or didn't), shown under the check level.
+    if (v.searched) d.append(h('p', 'sub', v.searched));
     if (v.grade) { const gp = h('p'); gp.append(h('b', null, 'Source trust: '), gradeTag(v.grade), ' ' + ((FG[v.grade] || {}).t || '') + ' (its best source).'); d.append(gp); }
     if (typeof v.score === 'number') {
       const sc = h('div', 'vscore' + (v.score >= 95 ? ' hi' : ''));
