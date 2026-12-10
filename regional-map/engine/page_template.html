@@ -42,6 +42,8 @@ header { display: grid; gap: 8px; }
 h1 { font: 700 clamp(26px, 4vw, 36px)/1.15 var(--font-body); margin: 0; text-wrap: balance; color: var(--ink); }
 .byline { margin: -4px 0 0; font-size: 15px; color: var(--muted); }
 .byline b { color: var(--ink); font-weight: 600; }
+.byline a { color: var(--navy); text-underline-offset: 2px; }
+.byline a:hover { color: var(--orange); }
 .lede { margin: 0; color: var(--muted); }
 .draft { font-size: 13px; line-height: 1.5; color: var(--muted); }
 .draft b { color: var(--ink); font-weight: 600; }
@@ -1657,19 +1659,21 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const keepOpen = [...document.querySelectorAll('details.more[open]')];
     // Optional "Jump to" menu (region.json "nav": [{label, target}]): links to section ids; a folded target opens first.
     const NAV = (CFG.nav || []).filter(n => document.getElementById(n.target));
+    // Any in-page link (Jump to menu, byline, text): open the folded sections around the target, then scroll to it.
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="#"]'); if (!a || a.getAttribute('href').length < 2) return;
+      const t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
+      e.preventDefault();
+      if (t.matches('details')) t.open = true;
+      for (let d = t.parentElement && t.parentElement.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+      requestAnimationFrame(() => { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); t.classList.add('jumped'); setTimeout(() => t.classList.remove('jumped'), 1400); });
+    });
     if (tops.length < 2 && !NAV.length) return;
     const bar = h('div', 'sectbar');
     if (NAV.length) {
       const nav = h('nav', 'jumpnav'); nav.setAttribute('aria-label', 'Jump to a section');
       nav.append(h('span', 'jl', 'Jump to'));
       NAV.forEach(n => { const a = h('a', null, n.label); a.href = '#' + n.target; nav.append(a); });
-      nav.addEventListener('click', e => {
-        const a = e.target.closest('a'); if (!a) return;
-        const t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
-        e.preventDefault();
-        if (t.matches('details')) t.open = true;
-        requestAnimationFrame(() => { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); t.classList.add('jumped'); setTimeout(() => t.classList.remove('jumped'), 1400); });
-      });
       bar.append(nav);
     }
     if (tops.length < 2) { const first = document.querySelector('header section, .wrap > section'); first.parentNode.insertBefore(bar, first); return; }
