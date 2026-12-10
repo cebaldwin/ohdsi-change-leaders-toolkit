@@ -1643,6 +1643,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   // section and part, and folds the sections below the map to their headings. The map and filters are never touched.
   (function () {
     const tops = [...document.querySelectorAll('details.howworks')];
+    // "Show more" parts written with the open attribute (details.more[open]) open again with their section: on load and with "Expand all".
+    const keepOpen = [...document.querySelectorAll('details.more[open]')];
     // Optional "Jump to" menu (region.json "nav": [{label, target}]): links to section ids; a folded target opens first.
     const NAV = (CFG.nav || []).filter(n => document.getElementById(n.target));
     if (tops.length < 2 && !NAV.length) return;
@@ -1681,7 +1683,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       f.head.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(f); } });
     });
     tops.forEach(d => d.addEventListener('toggle', () => { if (!busy) setMode(null); }));
-    const expandAll = () => { busy = true; tops.forEach(d => { d.open = true; }); folds.forEach(f => setFold(f, false)); setMode('expand'); setTimeout(() => { busy = false; }, 0); };
+    const expandAll = () => { busy = true; tops.forEach(d => { d.open = true; }); keepOpen.forEach(d => { d.open = true; }); folds.forEach(f => setFold(f, false)); setMode('expand'); setTimeout(() => { busy = false; }, 0); };
     const collapseAll = () => { busy = true; document.querySelectorAll('details').forEach(d => { d.open = false; }); folds.forEach(f => setFold(f, true)); setMode('collapse'); setTimeout(() => { busy = false; }, 0); };
     mk('Expand all sections', expandAll); mk('Collapse all sections', collapseAll);
     btns.children[0].dataset.mode = 'expand'; btns.children[1].dataset.mode = 'collapse';
@@ -1692,6 +1694,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       folds.forEach(f => { if (f.sec.classList.contains('folded') && f.sec.contains(t)) unfold(f); });
     }, true);
     collapseAll(); // the page always opens collapsed: only the map and its filters are shown in full
+    keepOpen.forEach(d => { d.open = true; }); setMode('collapse');
     const first = tops[0], anchor = first.closest('section') || first;
     anchor.parentNode.insertBefore(bar, anchor);
   })();
