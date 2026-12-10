@@ -557,6 +557,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     mapped: { label: 'Mapped', r: 285, text: 'The data, or a first part of it, is in the OMOP CDM.' },
     planned: { label: 'Planned', r: 345, text: 'OMOP is planned, or the conversion has started but is not usable yet.' },
   };
+  // region.json dbLevels: {level: {label, text}} renames a maturity level or rewrites its explanation.
+  Object.entries(CFG.dbLevels || {}).forEach(([k, v]) => { if (DBLEVEL[k]) Object.assign(DBLEVEL[k], v); });
   const DBORDER = ['study', 'network', 'mapped', 'planned'].filter(k => DBS.some(x => x.level === k));
   const SRC = {
     ehr_hosp: { label: 'EHR, hospital', c: 'var(--s-hosp)' }, ehr_gp: { label: 'EHR, primary care (GP)', c: 'var(--s-gp)' }, icu: { label: 'ICU', c: 'var(--s-icu)' },
