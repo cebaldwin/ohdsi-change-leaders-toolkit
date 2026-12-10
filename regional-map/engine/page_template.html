@@ -947,8 +947,14 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   function applyFilters() {
     DBS.forEach(x => { nodeEls['d:' + x.id].style.display = dbVisible(x) ? '' : 'none'; });
     dbLinkEls.forEach(l => { l.el.style.display = dbVisible(dbById[l.db]) && orgVisible(orgById[l.org]) ? '' : 'none'; });
-    D.initiatives.forEach(it => { const v = initVisible(it); nodeEls['i:' + it.id].style.display = v ? '' : 'none'; });
+    // With the OMOP status filter narrowed, initiatives with no organisation of a chosen status are dimmed.
+    const statusNarrow = state.orgStatus.size < new Set(D.orgs.map(o => o.status)).size;
+    D.initiatives.forEach(it => {
+      const n = nodeEls['i:' + it.id]; n.style.display = initVisible(it) ? '' : 'none';
+      n.style.opacity = statusNarrow && !it.members.some(m => orgById[m] && state.orgStatus.has(orgById[m].status)) ? '0.25' : '';
+    });
     linkEls.forEach(l => { l.el.style.display = (initVisible(initById[l.init]) && (l.org === null || orgVisible(orgById[l.org]))) ? '' : 'none'; });
+    linkEls.forEach(l => { l.el.style.opacity = nodeEls['i:' + l.init].style.opacity ? '0.15' : ''; });
     D.orgs.forEach(o => {
       const n = nodeEls['o:' + o.id];
       n.style.display = orgVisible(o) ? '' : 'none';
