@@ -3,6 +3,7 @@
 # Enable once per clone:  git config core.hooksPath .githooks
 #
 # 1. gitleaks on the staged changes: blocks the commit if a secret is found.
+# 2. PII scan on the staged files: warns, never blocks.
 
 if ! command -v gitleaks >/dev/null 2>&1; then
   echo "pre-commit: gitleaks is not installed, so the secret check cannot run." >&2
@@ -15,4 +16,10 @@ if ! gitleaks git --pre-commit --staged --redact --no-banner --log-level warn .;
   echo "pre-commit: gitleaks found a possible secret in the staged changes (value redacted above)." >&2
   echo "Remove it from the change. If it was ever pushed, rotate it first." >&2
   exit 1
+fi
+
+# 2. PII check on the staged files: a warning only, it never blocks the commit.
+#    Review each finding: remove it, or add it to pii-allowlist.yml if it is meant to be public.
+if command -v python3 >/dev/null 2>&1 && [ -f tools/pii_scan.py ]; then
+  python3 tools/pii_scan.py --staged || true
 fi

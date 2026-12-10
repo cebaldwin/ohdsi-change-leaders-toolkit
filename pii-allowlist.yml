@@ -1,0 +1,19 @@
+# Reviewed allowlist for tools/pii_scan.py.
+# Everything here was checked by the maintainer and is meant to be public:
+# organisation names, public contact addresses and people named in their public role.
+# Add an entry only after review. Matching ignores case.
+#
+#   values: exact strings (emails, phone numbers, ...). "@domain.org" allows a whole domain.
+#   names:  people named in a public role. A name also allows longer forms that start with it.
+#   paths:  files to skip entirely (glob patterns).
+
+values:
+  - noreply@anthropic.com            # Co-Authored-By line in commits
+  - Baldwin_ce@iCloud.com            # maintainer's public contact on the cards (decided 2026-12-10)
+
+names:
+  - Chris Baldwin                    # maintainer
+
+paths:
+  - pii-allowlist.yml
+  - tools/pii_first_names.txt

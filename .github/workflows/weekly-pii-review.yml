@@ -1,0 +1,53 @@
+# Weekly check for possible personal or sensitive information (PII).
+# It only reports: it never changes files. The issue it writes lists file, line and
+# category only, never the flagged value, because this repository and its issues are public.
+# Full details: run `python3 tools/pii_scan.py` locally (report goes to the git-ignored reports/).
+name: Weekly PII review
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  pii-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scan current files
+        run: python3 tools/pii_scan.py --public > findings.md
+      - name: Open, update or close the "Weekly PII review" issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Weekly PII review"
+          number=$(gh issue list --state open --search "in:title \"$title\"" --json number,title \
+                   --jq ".[] | select(.title==\"$title\") | .number" | head -1)
+          count=$(grep -c '^- ' findings.md || true)
+          if [ "$count" -eq 0 ]; then
+            if [ -n "$number" ]; then
+              gh issue comment "$number" --body "Scan of $(date -u +%F): no findings. Closing."
+              gh issue close "$number"
+            fi
+            exit 0
+          fi
+          {
+            echo "Scan of $(date -u +%F): $count possible personal detail(s) to review."
+            echo
+            echo "Only file, line and category are shown here. Run \`python3 tools/pii_scan.py\` locally for the details."
+            echo "For each finding: approve it (add to \`pii-allowlist.yml\`) or remove it in a normal commit."
+            echo
+            cat findings.md
+          } > body.md
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file body.md
+          else
+            gh issue create --title "$title" --body-file body.md
+          fi
