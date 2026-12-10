@@ -38,6 +38,7 @@ website, a Claude artifact). It loads only the IBM Plex fonts from Google Fonts.
 | `region.json` `areaLabel` | Optional: replaces the "Support area" label of the filter row, for example to say the support areas are a proposal |
 | `region.json` `viewLabel` | Optional: replaces the "Map view" label of the view switch |
 | `region.json` `viewButtons` | Optional: renames the two view buttons, for example `{"init": "Initiatives", "db": "Databases"}` |
+| `region.json` `searchTip` | Optional: replaces the info text beside "Search the map" |
 | `region.json` `areaMore` | Optional: `true` moves the Support area filter row under "Show more filters", as its first row |
 | `region.json` `dbLevels` | Optional: renames an OMOP database maturity level or rewrites its explanation, for example `{"mapped": {"label": "Mapped, no known study"}}` |
 | `data.json` | Categories, support areas, organisations, initiatives |

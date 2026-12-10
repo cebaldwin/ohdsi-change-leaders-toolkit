@@ -225,11 +225,11 @@ svg.dbv [class*="sr-"] { display: none !important; }
 .pbox p { margin: 0 0 8px; font-size: 14px; }
 .pbox .pitem { white-space: nowrap; }
 .pbox .pitem .linkish { display: inline; white-space: normal; }
-.filterbar .label[data-tip] { position: relative; cursor: help; align-self: center; }
-.filterbar .label[data-tip]::after { content: "i"; display: inline-block; width: 13px; height: 13px; margin-left: 5px; border: 1.3px solid var(--muted); border-radius: 50%; font: italic 700 9.5px/13px Georgia, serif; text-align: center; letter-spacing: 0; text-transform: none; vertical-align: 1px; }
-.filterbar .label[data-tip]:hover::after, .filterbar .label[data-tip]:focus::after { background: var(--navy); border-color: var(--navy); color: var(--surface); }
-.filterbar .label[data-tip]:hover::before, .filterbar .label[data-tip]:focus::before { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; width: max-content; max-width: 300px; padding: 7px 10px; border-radius: 6px; background: var(--ink); color: var(--surface); font: 400 12px/1.4 var(--font-body); letter-spacing: 0; text-transform: none; white-space: normal; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
-.filterbar .label[data-tip]:focus { outline: 2px solid var(--navy); outline-offset: 2px; }
+:is(.filterbar .label, .search > label)[data-tip] { position: relative; cursor: help; align-self: center; }
+:is(.filterbar .label, .search > label)[data-tip]::after { content: "i"; display: inline-block; width: 13px; height: 13px; margin-left: 5px; border: 1.3px solid var(--muted); border-radius: 50%; font: italic 700 9.5px/13px Georgia, serif; text-align: center; letter-spacing: 0; text-transform: none; vertical-align: 1px; }
+:is(.filterbar .label, .search > label)[data-tip]:hover::after, :is(.filterbar .label, .search > label)[data-tip]:focus::after { background: var(--navy); border-color: var(--navy); color: var(--surface); }
+:is(.filterbar .label, .search > label)[data-tip]:hover::before, :is(.filterbar .label, .search > label)[data-tip]:focus::before { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; width: max-content; max-width: 300px; padding: 7px 10px; border-radius: 6px; background: var(--ink); color: var(--surface); font: 400 12px/1.4 var(--font-body); letter-spacing: 0; text-transform: none; white-space: normal; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+:is(.filterbar .label, .search > label)[data-tip]:focus { outline: 2px solid var(--navy); outline-offset: 2px; }
 @media (max-width: 600px) { .filterbar .controls > .label { min-width: 0; width: 100%; } }
 #showing { color: var(--ink); font-weight: 600; }
 .filterhint { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px; color: var(--muted); }
@@ -398,7 +398,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     </span>
   </div>
   <div class="search" role="search" id="mapTools">
-    <label for="q">Search the map</label>
+    <label for="q" id="qLabel" tabindex="0" data-tip="Type part of a name, city, topic or system, such as Rotterdam, cancer or HiX. With several words, all must match. Matches light up on the map with their links, and the right panel lists them: click one for details. Press Esc or &ldquo;Clear search&rdquo; to start again.">Search the map</label>
     <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="{{SEARCH_PLACEHOLDER}}" aria-describedby="qCount">
     <span class="count" id="qCount" aria-live="polite"></span>
   </div>
@@ -1628,6 +1628,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   if (CFG.hideFilterHint) $id('filterHint').remove();
   // region.json areaLabel: the label of the Support area filter row (e.g. to mark the areas as a proposal).
   if (CFG.areaLabel) $id('areaRowLabel').textContent = CFG.areaLabel;
+  // region.json searchTip: replaces the info text beside "Search the map".
+  if (CFG.searchTip) $id('qLabel').dataset.tip = CFG.searchTip;
   // region.json viewLabel: the label of the view switch (default "Map view").
   if (CFG.viewLabel && HASDB) $id('viewLabel').textContent = CFG.viewLabel;
   // region.json viewButtons: {init, db} renames the two view buttons (keeps any badge on them).
