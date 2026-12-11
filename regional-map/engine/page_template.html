@@ -1014,7 +1014,12 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   const orgText = Object.fromEntries(D.orgs.map(o => [o.id, norm([o.label, o.name, o.city || '', catLabel(o.cat), STATUS[o.status].label, cKey(o) === 'member' ? MB.label : cKey(o) === 'engaged' ? CLABEL.engaged : '', pKey(o) !== 'none' ? (PT.searchWords || 'study partner') + ' ' + PLABEL[pKey(o)] : '', HASL && isUmb(o) ? LLABEL.umbrella : '', ...(HASL ? (o.memberOf || []).map(m => (LY.searchMemberOf || 'member of') + ' ' + (orgById[m.id] ? orgById[m.id].label + ' ' + orgById[m.id].name : '')) : []), ...o.facts].join(' '))]));
   const initText = Object.fromEntries(D.initiatives.map(it => [it.id, norm([it.label, it.status, it.desc, it.open, ...it.areas.map(areaLabel)].join(' '))]));
   const dbText = Object.fromEntries(DBS.map(x => [x.id, norm([x.label, x.name, x.holderText || '', ...x.holders.map(m => orgById[m].name), DBLEVEL[x.level].label, ...x.sources.map(k => SRC[k].label), x.networks || '', x.cdm ? 'CDM ' + x.cdm : '', 'database'].join(' '))]));
-  const anyHits = () => state.hits && (state.hits.orgs.length || state.hits.inits.length || (state.hits.dbs || []).length);
+  const anyHits = () => state.hits && (state.hits.orgs.length || state.hits.inits.length || (state.hits.dbs || []).length || (state.hits.authors || []).length);
+  // Authors for the map search: one entry per person (surname + first initial), with all name variants and their papers.
+  let AUTHIDX = null;
+  const authIdx = () => { if (AUTHIDX) return AUTHIDX; AUTHIDX = new Map();
+    PUBS.forEach(p => (p.authorKeys || []).forEach((k, i) => { if (!k) return; let a = AUTHIDX.get(k); if (!a) AUTHIDX.set(k, a = { key: k, names: new Set(), papers: new Set() }); a.names.add(p.authors[i]); a.papers.add(p.id); }));
+    AUTHIDX.forEach(a => { a.name = [...a.names].sort((x, y) => y.length - x.length)[0]; a.text = norm([...a.names].join(' ')); a.n = a.papers.size; }); return AUTHIDX; };
   function restore() { if (state.sel) highlight(state.sel); else if (anyHits()) searchHighlight(); else highlight(null); }
   function searchHighlight() {
     highlight(null);
@@ -1041,12 +1046,13 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       const inits = D.initiatives.filter(it => match(initText[it.id]))
         .map(it => [match(norm(it.label)) ? 0 : 1, it]).sort((a, b) => rank(a[0], b[0]) || a[1].label.localeCompare(b[1].label)).map(x => x[1]);
       const dbs = DBS.filter(x => match(dbText[x.id])).sort((a, b) => a.name.localeCompare(b.name));
-      state.q = v.trim(); state.hits = { orgs, inits, dbs };
+      const authors = HAS_AUTH ? [...authIdx().values()].filter(a => match(a.text)).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)) : [];
+      state.q = v.trim(); state.hits = { orgs, inits, dbs, authors };
       dbs.forEach(x => nodeEls['d:' + x.id].classList.add('hit'));
       orgs.forEach(o => nodeEls['o:' + o.id].classList.add('hit'));
       inits.forEach(it => nodeEls['i:' + it.id].classList.add('hit'));
       const n = (k, one, many) => k + ' ' + (k === 1 ? one : many);
-      count.textContent = anyHits() ? n(inits.length, 'initiative', 'initiatives') + ', ' + n(orgs.length, 'organisation', 'organisations') + (HASDB ? ', ' + n(dbs.length, 'database', 'databases') : '') : 'No matches';
+      count.textContent = anyHits() ? n(inits.length, 'initiative', 'initiatives') + ', ' + n(orgs.length, 'organisation', 'organisations') + (HASDB ? ', ' + n(dbs.length, 'database', 'databases') : '') + (HAS_AUTH ? ', ' + n(authors.length, 'author', 'authors') : '') : 'No matches';
     }
     state.sel = null; restore(); renderPanel();
   }
@@ -1356,6 +1362,12 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       if (H.orgs.length) {
         panel.append(h('h3', null, 'Organisations (' + H.orgs.length + ')'));
         const ul = h('ul'); H.orgs.forEach(o => { const its = orgInits(o.id); ul.append(item(o.name, its.length ? 'In ' + its.map(i => i.label).join(', ') : 'Not linked to an initiative yet', { kind: 'org', id: o.id }, 'o:' + o.id)); }); panel.append(ul);
+      }
+      if ((H.authors || []).length) {
+        const AMAX = 20; panel.append(h('h3', null, 'Authors of papers (' + H.authors.length + ')'));
+        const ul = h('ul'); H.authors.slice(0, AMAX).forEach(a => { const li = h('li', 'res'); const b = h('button', 'linkish', a.name); b.type = 'button';
+          b.addEventListener('click', () => pubAuthor(a.key, a.name)); li.append(b, h('small', null, a.n + (a.n === 1 ? ' paper' : ' papers') + ' \u00B7 show them in the list of papers')); ul.append(li); });
+        panel.append(ul); if (H.authors.length > AMAX) panel.append(h('p', 'sub', 'And ' + (H.authors.length - AMAX) + ' more: type more of the name to narrow the list.'));
       }
       panel.append(clearSearchBtn());
       return;
