@@ -247,6 +247,8 @@ svg:not(.pubv) .pubonly { display: none; }
 .publist > li.collapsed { display: none; }
 .publist .pt { font-weight: 600; color: var(--ink); }
 .publist .pt a { color: var(--navy); }
+.publist .pa { font-size: 13px; color: var(--ink); }
+.publist .pa mark { background: color-mix(in srgb, var(--a-etl) 22%, var(--surface)); color: inherit; border-radius: 3px; padding: 0 2px; }
 .publist .pm { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
 .pinv { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); }
 .pchips { display: flex; flex-wrap: wrap; gap: 4px 6px; }
@@ -616,7 +618,22 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   const pubInits = id => PUBS.filter(p => pLinks(p, 'inits').includes(id));
   const pubF = { q: '', year: '', type: '', inv: '', db: '', org: '', init: '' };
   const pubNorm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const pubShown = () => PUBS.filter(p => (!pubF.q || pubF.q.split(/\s+/).every(t => pubNorm(p.title + ' ' + (p.journal || '')).includes(t)))
+  const HAS_AUTH = PUBS.some(p => (p.authors || []).length);
+  // Author line: the first three, a count of the rest, and any others the title/journal/author search matched.
+  function authorLine(p) {
+    const a = p.authors || []; if (!a.length) return null;
+    const tj = pubNorm(p.title + ' ' + (p.journal || '')); const toks = pubF.q ? pubF.q.split(/\s+/).filter(t => !tj.includes(t)) : []; const hit = n => toks.length && toks.every(t => pubNorm(n).includes(t));
+    const d = h('div', 'pa'); const put = (n, i) => { if (i) d.append(', '); d.append(hit(n) ? h('mark', null, n) : n); };
+    a.slice(0, 3).forEach(put); const more = a.slice(3); const shown = more.filter(hit);
+    shown.forEach(n => put(n, 1)); const rest = more.length - shown.length;
+    if (rest) d.append(' and ' + rest + ' more'); return d;
+  }
+  // A paper matches when every search word is in its title or journal, or the remaining words are all in one author's name.
+  function pubMatch(p) {
+    const tj = pubNorm(p.title + ' ' + (p.journal || '')); const rest = pubF.q.split(/\s+/).filter(t => !tj.includes(t));
+    return !rest.length || (p.authors || []).some(n => { const a = pubNorm(n); return rest.every(t => a.includes(t)); });
+  }
+  const pubShown = () => PUBS.filter(p => (!pubF.q || pubMatch(p))
     && (!pubF.year || String(p.year) === pubF.year) && (!pubF.type || p.type === pubF.type) && (!pubF.inv || pInv(p) === pubF.inv)
     && (!pubF.db || pLinks(p, 'dbs').includes(pubF.db)) && (!pubF.org || pubOrgs(pubF.org).includes(p)) && (!pubF.init || pLinks(p, 'inits').includes(pubF.init)));
   const doiUrl = p => p.url || (p.doi ? 'https://doi.org/' + p.doi : null);
@@ -1695,7 +1712,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   if (pubBox && HASPUB) {
     const tools = h('div', 'pubtools'); tools.setAttribute('role', 'group'); tools.setAttribute('aria-label', 'Filter the publications');
     const field = (label, ctl) => { const l = h('label'); l.append(label, ctl); tools.append(l); return ctl; };
-    const q = field('Title or journal', h('input')); q.type = 'search'; q.placeholder = 'e.g. cancer, vaccine';
+    const q = field(HAS_AUTH ? 'Title, journal or author' : 'Title or journal', h('input')); q.type = 'search'; q.placeholder = HAS_AUTH ? 'e.g. cancer, vaccine, or a surname' : 'e.g. cancer, vaccine';
     const sel = (label, key, opts) => { const s = h('select'); s.append(new Option('All', '')); opts.forEach(([v, t]) => s.append(new Option(t, v))); field(label, s); s.addEventListener('change', () => { pubF[key] = s.value; pubChanged(); }); return s; };
     const uniq = (f) => [...new Set(PUBS.map(f).filter(Boolean))];
     const years = uniq(p => p.year).sort((a, b) => b - a);
@@ -1759,7 +1776,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
         pLinks(p, 'dbs').forEach(id => dbById[id] && chip(dbById[id].label, 'db', { kind: 'db', id }, 'Data source: ' + dbById[id].name + '. Show it on the map.'));
         pLinks(p, 'orgs').forEach(id => orgById[id] && chip(orgById[id].label, 'org', { kind: 'org', id }, 'Author organisation: ' + orgById[id].name + '. Show it on the map.'));
         pLinks(p, 'inits').forEach(id => initById[id] && chip(initById[id].label, 'init', { kind: 'init', id }, 'Initiative: ' + initById[id].label));
-        li.append(t, m); if (ch.children.length) li.append(ch);
+        li.append(t); const al = authorLine(p); if (al) li.append(al); li.append(m); if (ch.children.length) li.append(ch);
         if (p.evidence || p.other || p.note) {
           const d = h('details'); d.append(h('summary', null, PUBX.evidenceLabel || 'How we checked'));
           if (p.evidence) d.append(h('p', null, p.evidence));

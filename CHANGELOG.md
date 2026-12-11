@@ -15,6 +15,7 @@ would notice gets a line under "Unreleased" in the same commit.
 
 ### Changed
 
+- Map: the Publications list shows each paper's authors when `publications.json` has an `authors` list, and its search finds papers by author too (the matching author is highlighted).
 - Map: the view switch stands out more: the buttons sit in a lightly tinted panel and the selected view is filled in teal.
 
 ## [0.1.0] - 2026-12-10
