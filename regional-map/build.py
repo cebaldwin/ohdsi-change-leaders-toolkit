@@ -234,6 +234,8 @@ def load_studies(region_dir, data, pubs):
         seen.add(s.get("id"))
         if s.get("status") not in STUDY_STATUS:
             errs.append(f"{where}: status must be one of {', '.join(STUDY_STATUS)}")
+        if s.get("grade") is not None and s["grade"] not in ("A", "B", "C", "D", "E"):
+            errs.append(f"{where}: grade must be one of A, B, C, D, E (the grade of the study's best source)")
         for k, v in (s.get("links") or {}).items():
             if k not in ids:
                 errs.append(f"{where}: links.{k} is unknown; use dbs, orgs or inits")

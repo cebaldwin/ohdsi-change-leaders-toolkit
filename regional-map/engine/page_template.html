@@ -553,7 +553,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <span id="verifyChips" class="controls"></span>
   </div>
   <div class="controls more" role="group" aria-labelledby="gradeRowLabel" id="gradeRow" hidden>
-    <span class="label" id="gradeRowLabel" tabindex="0" data-tip="How much we trust the best source behind each initiative or database. A: official record or peer-reviewed paper. B: official website or public scientific output. C: the node's own records only. D: low-trust public page. E: undated internal list. Organisations are not filtered by this; the grade of each fact is in their side panel.">Source trust</span>
+    <span class="label" id="gradeRowLabel" tabindex="0" data-tip="How much we trust the best source behind each initiative, database or study. A: official record or peer-reviewed paper. B: official website or public scientific output. C: the node's own records only. D: low-trust public page. E: undated internal list. Organisations are not filtered by this; the grade of each fact is in their side panel.">Source trust</span>
     <span id="gradeChips" class="controls"></span>
     <span class="scorehelp" id="gradeHelp" hidden></span>
   </div>
@@ -755,7 +755,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   // The database filter also keeps the open calls that database could join.
   const stShown = () => STUDIES.filter(s => (!stF.q || stF.q.split(/\s+/).every(w => stText[s.id].includes(w))) && stSets.status.has(s.status)
     && stNets(s).some(n => stSets.net.has(n)) && stSets.part.has(stPart(s)) && (!stF.db || sLinks(s, 'dbs').includes(stF.db) || (isCall(s) && dbById[stF.db] && fitOf(dbById[stF.db], s).k === 'fit'))
-    && (!stF.org || stOrgs(stF.org).includes(s)));
+    && (!stF.org || stOrgs(stF.org).includes(s)) && gradeOk(s.grade));
   // The study's main link: its paper once published, else its repository, protocol, results, forum post or catalogue entry.
   const stUrl = s => { const u = s.urls || {}; const p = (s.papers || []).map(id => pubById[id]).find(Boolean); const paper = p ? doiUrl(p) : (s.paperDois || [])[0] ? 'https://doi.org/' + s.paperDois[0] : null;
     return (s.status === 'published' ? [paper, u.repo, u.protocol] : [u.repo, u.protocol, u.results, u.forum, paper]).concat([u.catalogue]).find(Boolean) || null; };
@@ -1105,13 +1105,14 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
 
   // Source trust grade (optional): it.verify.grade and x.grade are the grade of the best source. Items without one always show.
   const GKEYS = ['A', 'B', 'C', 'D', 'E'];
+  let stDraw = null; // Studies view: redraws the study list and bubbles; applyFilters calls it first, so every filter (source trust too) reaches the studies
   let GDEF = null; // region.json gradeDefault: the grades shown at first ("trusted")
   // Tick boxes beside Map view: "only trusted" = the trusted grades (gradeDefault, else A and B); "all" = every grade.
   const trustSet = () => GDEF || ['A', 'B'];
   // Overview tiles: "of which N from trusted sources (A or B)" under a count, when items carry grades.
-  function trustedNote(items, gradeOf) {
+  function trustedNote(items, gradeOf, cnt = a => a.length) {
     if (!items.some(x => gradeOf(x))) return null;
-    const ts = trustSet(), n = items.filter(x => ts.includes(gradeOf(x))).length;
+    const ts = trustSet(), n = cnt(items.filter(x => ts.includes(gradeOf(x))));
     // The number is bold in the colour of the tile's main count; the rest of the line in the muted label colour.
     const parts = (TX.trustedOfWhich || 'of which {n} from trusted sources ({g})').replace('{g}', ts.join(' or ')).split('{n}');
     const s = h('span', 'trusted', parts[0]);
@@ -1213,8 +1214,9 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   qIn.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); qIn.value = ''; runSearch(''); } });
   function clearSearchBtn() { const b = h('button', 'linkish clear', 'Clear search'); b.type = 'button'; b.addEventListener('click', () => { qIn.value = ''; runSearch(''); qIn.focus(); }); return b; }
 
-  const dbVisible = x => state.dbLevel.has(x.level) && x.sources.some(k => state.dbSrc.has(k)) && gradeOk(x.grade);
+  const dbVisible = x => state.dbLevel.has(x.level) && x.sources.some(k => state.dbSrc.has(k)) && (state.view === 'study' || gradeOk(x.grade));
   function applyFilters() {
+    if (state.view === 'study' && stDraw) stDraw();
     DBS.forEach(x => { nodeEls['d:' + x.id].style.display = dbVisible(x) ? '' : 'none'; });
     dbLinkEls.forEach(l => { l.el.style.display = dbVisible(dbById[l.db]) && orgVisible(orgById[l.org]) ? '' : 'none'; });
     // With the OMOP status filter narrowed, initiatives with no organisation of a chosen status are dimmed.
@@ -1536,7 +1538,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     panel.append(h('h2', null, STX.title || 'Studies'));
     const st = h('div', 'stats'); const stat = (n, l) => { const d = h('div', 'stat'); d.append(h('b', null, String(n)), h('span', null, l)); return d; };
     const calls = STUDIES.filter(isCall);
-    st.append(stat(sCount(STUDIES), STX.studiesWord || 'studies'), stat(calls.length, STX.callsWord || 'open calls for data partners'), stat(sCount(STUDIES.filter(s => sLinks(s, 'dbs').length)), STX.dataWord || 'used data on the map'));
+    const sAll = stat(sCount(STUDIES), STX.studiesWord || 'studies'); const sT = trustedNote(STUDIES, s => s.grade, sCount); if (sT) sAll.append(sT);
+    st.append(sAll, stat(calls.length, STX.callsWord || 'open calls for data partners'), stat(sCount(STUDIES.filter(s => sLinks(s, 'dbs').length)), STX.dataWord || 'used data on the map'));
     panel.append(st);
     panel.append(h('p', 'sub', STX.overview || 'The bigger the bubble, the more studies an organisation or database took part in. Click an open call to see which databases on the map could join it; the list below the map has every study, with filters.'));
     const list = (title, items) => { if (!items.length) return; panel.append(h('h3', null, title)); const ul = h('ul', 'ptop'); items.forEach(([label, sub, fn]) => { const li = h('li'); const b = h('button', 'linkish', label); b.type = 'button'; b.addEventListener('click', fn); li.append(b, sub ? ' \u00B7 ' + sub : ''); ul.append(li); }); panel.append(ul); };
@@ -1805,7 +1808,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   if (CFG.hideVerifyFilter) $id('verifyRow').remove();
   VORDER.forEach(k => { const ic = vDot(k); ic.style.cssText += ';width:10px;height:10px;border-radius:50%;display:inline-block'; toggleChip(verifyChips, state.verify, k, ic, VERIFY[k].short, D.orgs.filter(o => o.verify.level === k).length + D.initiatives.filter(it => it.verify.level === k).length); });
   // Source trust: one row for both views; the region may set gradeDefault (e.g. ["A","B"]) for what shows at first.
-  const HASG = D.initiatives.some(it => it.verify.grade) || DBS.some(x => x.grade);
+  const HASG = D.initiatives.some(it => it.verify.grade) || DBS.some(x => x.grade) || STUDIES.some(s => s.grade);
   let updGradeCounts = () => {};
   if (HASG) {
     $id('gradeRow').hidden = false;
@@ -1814,7 +1817,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (Array.isArray(CFG.gradeDefault)) { GDEF = CFG.gradeDefault; state.grade.clear(); GDEF.forEach(k => state.grade.add(k)); if (CFG.gradeTrustedLabel) $id('showTrusted').textContent = CFG.gradeTrustedLabel; }
     const gc = $id('gradeChips');
     const gb = GKEYS.map(k => { const b = toggleChip(gc, state.grade, k, gradeTag(k), GL[k], 0); b.setAttribute('aria-pressed', String(state.grade.has(k))); return b; });
-    updGradeCounts = () => gb.forEach(b => { const k = b.dataset.key; const n = state.view !== 'init' ? DBS.filter(x => x.grade === k).length : D.initiatives.filter(it => it.verify.grade === k).length; b.querySelector('.n').textContent = '(' + n + ')'; });
+    updGradeCounts = () => gb.forEach(b => { const k = b.dataset.key; const n = state.view === 'study' ? sCount(STUDIES.filter(s => s.grade === k)) : state.view !== 'init' ? DBS.filter(x => x.grade === k).length : D.initiatives.filter(it => it.verify.grade === k).length; b.querySelector('.n').textContent = '(' + n + ')'; });
     updGradeCounts();
     // Tick boxes beside Map view. Ticking one unticks the other; changing the A–E chips by hand unticks both.
     $id('viewSwitch').hidden = false; $id('trustBox').hidden = false;
@@ -2163,7 +2166,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
         const li = h('li'); if (!open && i >= SHOWN) li.classList.add('collapsed');
         const t = h('div', 'pt'); const u = stUrl(s);
         if (u) { const a = h('a', null, s.title + ' \u2197'); a.href = u; t.append(a); } else t.append(s.title);
-        const m = h('div', 'pm'); m.append(stPill(s));
+        const m = h('div', 'pm'); m.append(stPill(s)); if (s.grade) m.append(gradeTag(s.grade));
         [s.year ? String(s.year) : '', s.count ? s.count + ' ' + (STX.studiesWord || 'studies') : '', s.type || '', (s.network || []).join(', '),
           (s.lead || {}).orgs && s.lead.orgs.length ? (STX.leadLabel || 'Led by') + ' ' + s.lead.orgs.map(o => orgById[o] ? orgById[o].label : o).join(', ') : (s.lead || {}).text ? (STX.leadLabel || 'Led by') + ' ' + s.lead.text : ''].filter(Boolean).forEach(x => m.append(h('span', null, x)));
         li.append(t, m);
@@ -2192,7 +2195,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       more.setAttribute('aria-expanded', String(open));
       count.textContent = (ss.length === STUDIES.length ? 'All ' : ss.length + ' of ') + STUDIES.length + ' ' + (STX.rowsWord || 'rows') + ', standing for ' + sCount(ss) + ' ' + (STX.studiesWord || 'studies') + '.';
     }
-    studyChanged = () => { drawList(); updStudyMap(); if (state.view === 'study') applyFilters(); };
+    stDraw = () => { drawList(); updStudyMap(); };
+    studyChanged = () => { if (state.view === 'study') applyFilters(); else stDraw(); };
     drawStrip(); drawList();
   }
   const qs = $id('questions');
