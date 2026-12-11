@@ -232,6 +232,7 @@ svg:not(.pubv) .pubonly { display: none; }
 .pubbubble { fill: var(--orange); fill-opacity: .2; stroke: var(--orange); stroke-opacity: .55; stroke-width: 1; }
 /* Studies view: bubbles sized by studies; for a selected open call a ring marks the databases that fit, a filled ring those taking part */
 body:not(.studyview) .studyrow { display: none !important; }
+body.studyview .dbrow { display: none !important; }
 svg:not(.studyv) .studyonly { display: none; }
 #map.studyv .node.nostudy { opacity: .22; }
 #map.studyv .node.nostudy.lit, #map.studyv .node.st-fit { opacity: 1; }
@@ -499,6 +500,18 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <span class="label" id="dbSrcLabel" tabindex="0" data-tip="What kind of data each database holds: hospital or GP records, ICU data, claims, pharmacy, labs, registries, cohorts, trials, patient-reported outcomes or genomics. The colour of a database is its main source; a ring shows a second one.">Source data</span>
     <span id="dbSrcChips" class="controls"></span>
   </div>
+  <div class="controls studyrow" role="group" aria-labelledby="stStatusLabel">
+    <span class="label" id="stStatusLabel" tabindex="0" data-tip="Where each study is: recruiting data partners (an open call), running, results available, or published. A grouped row (for example the DARWIN EU studies of one database) is running and finished.">Study status</span>
+    <span id="stStatusChips" class="controls"></span>
+  </div>
+  <div class="controls studyrow" role="group" aria-labelledby="stNetLabel">
+    <span class="label" id="stNetLabel" tabindex="0" data-tip="The network or initiative a study ran in, such as DARWIN EU, EHDEN or an OHDSI network study.">Network</span>
+    <span id="stNetChips" class="controls"></span>
+  </div>
+  <div class="controls studyrow" role="group" aria-labelledby="stPartLabel">
+    <span class="label" id="stPartLabel" tabindex="0" data-tip="How the region takes part: a study used one of its databases, it was only led from the region, or it is an open call that databases in the region could join.">Region&rsquo;s part</span>
+    <span id="stPartChips" class="controls"></span>
+  </div>
   <div class="controls initrow" role="group" aria-label="Show initiatives by support area">
     <span class="label" id="areaRowLabel" tabindex="0" data-tip="Where the node could help each initiative: awareness and education, mapping and ETL, studies, or primary–secondary data use. It sets the colour of an initiative on the map.">Support area</span>
     <span id="areaChips" class="controls"></span>
@@ -726,11 +739,18 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     why.push(x.openToStudies === 'yes' ? (STX.openYes || 'open to studies') : x.openToStudies === 'request' ? (STX.openRequest || 'open to studies on request') : (STX.openUnknown || 'open to studies: not known yet'));
     return { k: 'fit', why: why.join('; ') };
   }
-  const stF = { q: '', status: '', net: '', db: '', org: '' };
+  const stF = { q: '', db: '', org: '' };
+  // The chip rows above the map (Study status, Network, Region's part); a study shows when it passes all three.
+  const NONET = STX.noNetwork || 'No network named';
+  const stNets = s => (s.network || []).length ? s.network : [NONET];
+  const stPart = s => isCall(s) ? 'call' : sLinks(s, 'dbs').length ? 'data' : 'lead';
+  const STPART = { data: STX.partData || 'Used data from the region', lead: STX.partLead || 'Led from the region only', call: STX.partCall || 'Open call to join' };
+  const stSets = { status: new Set(STUDIES.map(s => s.status)), net: new Set(STUDIES.flatMap(stNets)), part: new Set(STUDIES.map(stPart)) };
+  const stSetsAll = () => Object.keys(stSets).every(k => stSets[k].size === new Set(STUDIES.flatMap(s => k === 'status' ? [s.status] : k === 'net' ? stNets(s) : [stPart(s)])).size);
   const stText = Object.fromEntries(STUDIES.map(s => [s.id, (s.title + ' ' + [s.type, (s.network || []).join(' '), (s.lead || {}).text, (s.lead || {}).person, ((s.recruiting || {}).needs || {}).condition, ...(s.members || []).map(m => m.title)].filter(Boolean).join(' ')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()]));
   // The database filter also keeps the open calls that database could join.
-  const stShown = () => STUDIES.filter(s => (!stF.q || stF.q.split(/\s+/).every(w => stText[s.id].includes(w))) && (!stF.status || s.status === stF.status)
-    && (!stF.net || (s.network || []).includes(stF.net)) && (!stF.db || sLinks(s, 'dbs').includes(stF.db) || (isCall(s) && dbById[stF.db] && fitOf(dbById[stF.db], s).k === 'fit'))
+  const stShown = () => STUDIES.filter(s => (!stF.q || stF.q.split(/\s+/).every(w => stText[s.id].includes(w))) && stSets.status.has(s.status)
+    && stNets(s).some(n => stSets.net.has(n)) && stSets.part.has(stPart(s)) && (!stF.db || sLinks(s, 'dbs').includes(stF.db) || (isCall(s) && dbById[stF.db] && fitOf(dbById[stF.db], s).k === 'fit'))
     && (!stF.org || stOrgs(stF.org).includes(s)));
   // The study's main link: its paper once published, else its repository, protocol, results, forum post or catalogue entry.
   const stUrl = s => { const u = s.urls || {}; const p = (s.papers || []).map(id => pubById[id]).find(Boolean); const paper = p ? doiUrl(p) : (s.paperDois || [])[0] ? 'https://doi.org/' + s.paperDois[0] : null;
@@ -1209,7 +1229,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       : state.view === 'db'
       ? (all ? `Showing everything: ${no} organisations, ${nd} OMOP databases.` : `Showing ${no} of ${D.orgs.length} organisations and ${nd} of ${DBS.length} OMOP databases.`)
       : (all ? `Showing everything: ${no} organisations, ${ni} initiatives.` : `Showing ${no} of ${D.orgs.length} organisations and ${ni} of ${D.initiatives.length} initiatives.`);
-    document.getElementById('showAll').hidden = all;
+    document.getElementById('showAll').hidden = state.view === 'study' ? all && stSetsAll() : all;
     // "Show only trusted" comes back once grades beyond the default ones are shown.
     $id('showTrusted').hidden = !GDEF || [...state.grade].every(k => GDEF.includes(k));
     syncTrust();
@@ -1847,7 +1867,27 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     document.querySelectorAll('.filterbar .chip').forEach(b => b.setAttribute('aria-pressed', String(b.closest('#gradeChips') ? state.grade.has(b.dataset.key) : true)));
     applyFilters();
   }
-  document.getElementById('showAll').addEventListener('click', () => resetFilters(false));
+  // Studies view: chip rows for status, network and the region's part; they filter the map and the list below it.
+  function resetStudyChips() {
+    STUDIES.forEach(s => { stSets.status.add(s.status); stNets(s).forEach(n => stSets.net.add(n)); stSets.part.add(stPart(s)); });
+    document.querySelectorAll('#stStatusChips .chip, #stNetChips .chip, #stPartChips .chip').forEach(b => b.setAttribute('aria-pressed', 'true'));
+  }
+  if (HASSTUDY) {
+    const stChip = (parentId, set, key, label, n, dotVar) => {
+      const parent = $id(parentId); const ic = h('i');
+      ic.style.cssText = 'width:9px;height:9px;border-radius:50%;display:inline-block;background:' + (dotVar || 'var(--muted)');
+      const b = toggleChip(parent, set, key, ic, label, n);
+      b.replaceWith(b.cloneNode(true)); const nb = parent.lastElementChild;
+      nb.addEventListener('click', () => { rowClick(parent, set, key); studyChanged(); });
+    };
+    const SDOT = { recruiting: 'var(--v-ok)', running: 'var(--navy)', mixed: 'var(--navy)', results: 'var(--orange)', published: 'var(--s-hosp)' };
+    SSTORDER.filter(k => STUDIES.some(s => s.status === k)).forEach(k => stChip('stStatusChips', stSets.status, k, SST[k], STUDIES.filter(s => s.status === k).length, SDOT[k]));
+    const nets = [...new Set(STUDIES.flatMap(stNets))].sort((a, b) => (a === NONET) - (b === NONET) || STUDIES.filter(s => stNets(s).includes(b)).length - STUDIES.filter(s => stNets(s).includes(a)).length);
+    nets.forEach(n => stChip('stNetChips', stSets.net, n, n, STUDIES.filter(s => stNets(s).includes(n)).length));
+    if (STX.partLabel) $id('stPartLabel').textContent = STX.partLabel;
+    ['data', 'lead', 'call'].filter(k => STUDIES.some(s => stPart(s) === k)).forEach(k => stChip('stPartChips', stSets.part, k, STPART[k], STUDIES.filter(s => stPart(s) === k).length));
+  }
+  document.getElementById('showAll').addEventListener('click', () => { if (HASSTUDY) { resetStudyChips(); studyChanged(); } resetFilters(false); });
   $id('showTrusted').addEventListener('click', () => resetFilters(true));
   if (HASO) {
     $id('openRow').hidden = false;
@@ -2072,13 +2112,11 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const field = (label, ctl) => { const l = h('label'); l.append(label, ctl); tools.append(l); return ctl; };
     const q = field(STX.searchLabel || 'Title, condition or lead', h('input')); q.type = 'search'; q.placeholder = STX.searchExample || 'e.g. cancer, diabetes';
     const sel = (label, key, opts) => { const s = h('select'); s.append(new Option('All', '')); opts.forEach(([v, t]) => s.append(new Option(t, v))); field(label, s); s.addEventListener('change', () => { stF[key] = s.value; studyChanged(); }); return s; };
-    sel(STX.statusLabel || 'Status', 'status', SSTORDER.filter(k => STUDIES.some(s => s.status === k)).map(k => [k, SST[k] + ' (' + STUDIES.filter(s => s.status === k).length + ')']));
-    const nets = [...new Set(STUDIES.flatMap(s => s.network || []))].sort();
-    if (nets.length) sel(STX.networkLabel || 'Network', 'net', nets.map(n => [n, n + ' (' + STUDIES.filter(s => (s.network || []).includes(n)).length + ')']));
     sel(STX.dbLabel || 'Database', 'db', DBS.filter(x => stDbs(x.id).length || STUDIES.some(s => isCall(s) && fitOf(x, s).k === 'fit')).map(x => [x.id, x.label + ' (' + sCount(stDbs(x.id)) + ')']));
     sel(STX.orgLabel || 'Organisation', 'org', D.orgs.filter(o => stOrgs(o.id).length).sort((a, b) => a.label.localeCompare(b.label)).map(o => [o.id, o.label + ' (' + sCount(stOrgs(o.id)) + ')']));
     const reset = h('button', 'linkish', 'Clear filters'); reset.type = 'button'; tools.append(reset);
-    reset.addEventListener('click', () => { Object.keys(stF).forEach(k => { stF[k] = ''; }); q.value = ''; tools.querySelectorAll('select').forEach(s => { s.value = ''; }); studyChanged(); });
+    reset.addEventListener('click', () => { Object.keys(stF).forEach(k => { stF[k] = ''; }); q.value = ''; tools.querySelectorAll('select').forEach(s => { s.value = ''; }); resetStudyChips(); studyChanged(); });
+    tools.append(h('span', 'sub', STX.chipsNote || 'Status, network and the region\u2019s part: use the filters above the map.'));
     q.addEventListener('input', () => { stF.q = q.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); studyChanged(); });
     const count = h('p', 'pubcount'); count.setAttribute('aria-live', 'polite');
     const list = h('ol', 'publist stlist');
