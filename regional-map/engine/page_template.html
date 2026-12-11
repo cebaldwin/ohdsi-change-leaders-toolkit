@@ -338,6 +338,12 @@ svg:not(.studyv) .studyonly { display: none; }
 @media (max-width: 920px) { .main { grid-template-columns: minmax(0, 1fr); } }
 .mapbox { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
 .mapbox svg { display: block; width: 100%; min-width: 700px; height: auto; }
+.maplegend { border-top: 1px solid var(--line); padding: 10px 14px 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 6px 18px; font-size: 13px; line-height: 1.35; color: var(--ink); }
+.maplegend h3 { grid-column: 1 / -1; margin: 0 0 2px; font-size: 13px; }
+.maplegend div { display: flex; gap: 8px; align-items: flex-start; }
+.maplegend svg { flex: none; width: 22px; min-width: 0; height: 22px; margin-top: -2px; }
+.maplegend .lgpills { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; }
+body:not(.studyview) #studyLegend { display: none; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 20px; display: grid; gap: 14px; min-width: 0; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
 @media (max-width: 920px) { .panel { position: static; } }
 .panel h2 { font: 600 19px/1.25 var(--font-body); margin: 0; text-wrap: balance; }
@@ -569,7 +575,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   </div>
 
   <div class="main">
-    <div class="mapbox"><svg id="map" viewBox="0 0 1120 1120" role="img" aria-labelledby="mapTitle"><title id="mapTitle">{{MAP_TITLE}}</title></svg></div>
+    <div class="mapbox"><svg id="map" viewBox="0 0 1120 1120" role="img" aria-labelledby="mapTitle"><title id="mapTitle">{{MAP_TITLE}}</title></svg><div class="maplegend" id="studyLegend" role="group" aria-label="Map key" hidden></div></div>
     <aside class="panel" id="panel" aria-live="polite"></aside>
   </div>
 {{UNDER_MAP}}
@@ -2197,7 +2203,26 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     }
     stDraw = () => { drawList(); updStudyMap(); };
     studyChanged = () => { if (state.view === 'study') applyFilters(); else stDraw(); };
-    drawStrip(); drawList();
+    drawStrip(); drawList(); stLegend();
+    // Key below the map, Studies view only: what the bubbles, rings, lines and dots mean. region.json studies.legend may rewrite any line.
+    function stLegend() {
+      const box = $id('studyLegend'), LG = STX.legend || {}; box.hidden = false;
+      const sw = draw => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '-11 -11 22 22'); s.setAttribute('aria-hidden', 'true'); draw(s); return s; };
+      const item = (key, icon, text) => { const d = h('div'); d.append(icon, h('span', null, LG[key] || text)); box.append(d); };
+      box.append(h('h3', null, LG.title || 'Map key'));
+      item('bubble', sw(s => el('circle', { r: 9, fill: 'var(--v-ok)', 'fill-opacity': .16, stroke: 'var(--v-ok)', 'stroke-opacity': .5 }, s)), 'Green bubble: took part in studies. The bigger the bubble, the more studies; the number after the name counts them.');
+      if (STUDIES.some(isCall)) item('callRing', sw(s => el('circle', { r: 8, fill: 'none', stroke: 'var(--v-ok)', 'stroke-width': 2.5, 'stroke-dasharray': '4 2.5' }, s)), 'Green dashed ring: a database that could join an open call shown; its label says how many. Its holder stays on the map.');
+      item('partRing', sw(s => el('circle', { r: 8, fill: 'var(--v-ok)', 'fill-opacity': .25, stroke: 'var(--v-ok)', 'stroke-width': 2.2 }, s)), 'Solid green ring: after you click a study, a database that already takes part in it.');
+      item('dbRings', sw(s => el('circle', { r: 9, fill: 'none', stroke: 'color-mix(in srgb, var(--navy) 40%, var(--line))', 'stroke-width': 1.5, 'stroke-dasharray': '3 3' }, s)), 'Grey dashed circles: how mature a database is with OMOP, from the centre out: ' + DBORDER.map(k => DBLEVEL[k].label.toLowerCase()).join(', ') + '.');
+      item('db', sw(s => drawDb(s, { level: DBORDER[0], sources: [SRCKEYS[0]] }, 7)), 'Database (inside the rim): its colour shows the kind of data. Click it for details.');
+      item('org', sw(s => drawStatus(el('g', {}, s), 'active', STATUS.active.r)), 'Organisation (on the rim, grouped by type): the bigger its circle, the further it is with OMOP.');
+      item('line', sw(s => el('line', { x1: -9, y1: 6, x2: 9, y2: -6, stroke: 'var(--muted)', 'stroke-width': 1.5 }, s)), 'Line: links a database to the organisation that holds it.');
+      if (HASC) item('member', sw(s => { el('circle', { r: 3.4, cx: -4, fill: 'var(--member)' }, s); el('circle', { r: 3, cx: 5, fill: 'var(--surface)', stroke: 'var(--member)', 'stroke-width': 1.4 }, s); }), 'Pink dot: ' + CFG.hub.label + ' has a member there; pink outline: connected with ' + CFG.hub.label + ', no member yet.');
+      const pills = h('span', 'lgpills'); ['recruiting', 'running', 'results', 'published'].filter(k => STUDIES.some(s => s.status === k)).forEach(k => { const pl = h('span', 'pill stpill st-' + k); pl.append(h('i'), SST[k]); pills.append(pl); });
+      const pd = h('div'); pd.append(h('span', null, (LG.status || 'Study status, in the list and side panel:') + ' '), pills); box.append(pd);
+      if (STUDIES.some(s => s.grade)) item('grade', gradeTag('A'), 'Letter A to E on a study: how much we trust its best source (A official record or peer-reviewed paper, B the study\u2019s own repository or protocol).');
+      item('hidden', sw(() => {}), LG.hiddenText || 'Organisations and databases without a study that matches the filters are left off the map.');
+    }
   }
   const qs = $id('questions');
   // With feedback.questionsSheet set, each question links to its own row there (row n+1, answer in column D).
