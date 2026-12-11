@@ -1965,9 +1965,11 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       meeting: () => { qIn.focus(); qIn.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; },
       partners: HASP ? () => { only(state.partner, PKEYS.filter(k => k !== 'none')); openBar(); return true; } : null,
       join: HASO ? () => { only(state.open, ['open']); only(state.phase, ['running', 'planned']); openBar(); return true; } : null,
+      calls: STUDIES.some(isCall) ? () => { only(stSets.status, ['recruiting']); return true; } : null,
       outreach: HASC ? () => { only(state.member, CKEYS.filter(k => k !== 'member')); D.orgs.forEach(o => { if (o.status === 'none') state.orgStatus.delete(o.status); }); return true; } : null,
     };
-    const DEF = { meeting: 'Meeting prep', partners: 'Study partners', join: 'Projects open to join', outreach: 'Outreach targets' };
+    const DEF = { meeting: 'Meeting prep', partners: 'Study partners', join: 'Projects open to join', calls: 'Open calls', outreach: 'Outreach targets' };
+    const VIEWOF = { calls: 'study' }; // the view a quick view opens in (default: initiatives)
     const items = (SH.items || Object.keys(DEF).map(k => ({ key: k }))).filter(x => ACT[x.key]);
     if (!items.length) return;
     $id('startRow').hidden = false; if (SH.label) $id('startLabel').textContent = SH.label;
@@ -1977,9 +1979,9 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       b.addEventListener('click', () => {
         const on = b.getAttribute('aria-pressed') === 'true';
         box.querySelectorAll('.sbtn').forEach(o => o.setAttribute('aria-pressed', 'false'));
-        select(null); resetFilters(false);
-        if (on) { note.textContent = ''; return; }
-        if (state.view !== 'init' && x.key !== 'meeting') setView('init');
+        select(null); resetFilters(false); if (HASSTUDY) resetStudyChips();
+        if (on) { note.textContent = ''; applyFilters(); return; }
+        const want = VIEWOF[x.key] || 'init'; if (state.view !== want && x.key !== 'meeting') setView(want);
         const filt = ACT[x.key]();
         if (filt) { syncChips(); applyFilters(); b.setAttribute('aria-pressed', 'true'); note.textContent = x.note || ''; $id('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         else note.textContent = x.note || '';
