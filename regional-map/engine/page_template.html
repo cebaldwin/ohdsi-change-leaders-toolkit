@@ -559,7 +559,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <span id="verifyChips" class="controls"></span>
   </div>
   <div class="controls more" role="group" aria-labelledby="gradeRowLabel" id="gradeRow" hidden>
-    <span class="label" id="gradeRowLabel" tabindex="0" data-tip="How much we trust the best source behind each initiative, database or study. A: official record or peer-reviewed paper. B: official website or public scientific output. C: the node's own records only. D: low-trust public page. E: undated internal list. Organisations are not filtered by this; the grade of each fact is in their side panel.">Source trust</span>
+    <span class="label" id="gradeRowLabel" tabindex="0" data-tip="How much we trust the best source behind each initiative, database, publication or study. A: official record or peer-reviewed paper. B: official website or public scientific output. C: the node's own records only. D: low-trust public page. E: undated internal list. Organisations are not filtered by this; the grade of each fact is in their side panel.">Source trust</span>
     <span id="gradeChips" class="controls"></span>
     <span class="scorehelp" id="gradeHelp" hidden></span>
   </div>
@@ -701,7 +701,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   }
   const pubShown = () => PUBS.filter(p => (!pubF.q || pubMatch(p)) && (!pubF.author || (p.authorKeys || []).includes(pubF.author))
     && (!pubF.year || String(p.year) === pubF.year) && (!pubF.type || p.type === pubF.type) && (!pubF.inv || pInv(p) === pubF.inv)
-    && (!pubF.db || pLinks(p, 'dbs').includes(pubF.db)) && (!pubF.org || pubOrgs(pubF.org).includes(p)) && (!pubF.init || pLinks(p, 'inits').includes(pubF.init)));
+    && (!pubF.db || pLinks(p, 'dbs').includes(pubF.db)) && (!pubF.org || pubOrgs(pubF.org).includes(p)) && (!pubF.init || pLinks(p, 'inits').includes(pubF.init)) && gradeOk(p.grade));
   const doiUrl = p => p.url || (p.doi ? 'https://doi.org/' + p.doi : null);
   const pubById = Object.fromEntries(PUBS.map(p => [p.id, p]));
   // ---- Studies (optional, region studies.json, merged by build.py as D.studies): studies on OMOP data linked to the
@@ -1111,7 +1111,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
 
   // Source trust grade (optional): it.verify.grade and x.grade are the grade of the best source. Items without one always show.
   const GKEYS = ['A', 'B', 'C', 'D', 'E'];
-  let stDraw = null; // Studies view: redraws the study list and bubbles; applyFilters calls it first, so every filter (source trust too) reaches the studies
+  let stDraw = null, pubDraw = null; // Studies view: redraws the study list and bubbles; applyFilters calls it first, so every filter (source trust too) reaches the studies
   let GDEF = null; // region.json gradeDefault: the grades shown at first ("trusted")
   // Tick boxes beside Map view: "only trusted" = the trusted grades (gradeDefault, else A and B); "all" = every grade.
   const trustSet = () => GDEF || ['A', 'B'];
@@ -1220,9 +1220,10 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   qIn.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); qIn.value = ''; runSearch(''); } });
   function clearSearchBtn() { const b = h('button', 'linkish clear', 'Clear search'); b.type = 'button'; b.addEventListener('click', () => { qIn.value = ''; runSearch(''); qIn.focus(); }); return b; }
 
-  const dbVisible = x => state.dbLevel.has(x.level) && x.sources.some(k => state.dbSrc.has(k)) && (state.view === 'study' || gradeOk(x.grade));
+  const dbVisible = x => state.dbLevel.has(x.level) && x.sources.some(k => state.dbSrc.has(k)) && (state.view === 'study' || state.view === 'pub' || gradeOk(x.grade));
   function applyFilters() {
     if (state.view === 'study' && stDraw) stDraw();
+    if (state.view === 'pub' && pubDraw) pubDraw();
     DBS.forEach(x => { nodeEls['d:' + x.id].style.display = dbVisible(x) ? '' : 'none'; });
     dbLinkEls.forEach(l => { l.el.style.display = dbVisible(dbById[l.db]) && orgVisible(orgById[l.org]) ? '' : 'none'; });
     // With the OMOP status filter narrowed, initiatives with no organisation of a chosen status are dimmed.
@@ -1468,7 +1469,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     panel.append(h('h2', null, PUBX.title || 'Publications'));
     const st = h('div', 'stats'); const stat = (n, l) => { const d = h('div', 'stat'); d.append(h('b', null, String(n)), h('span', null, l)); return d; };
     const nd = PUBS.filter(p => pInv(p) === 'data').length;
-    st.append(stat(PUBS.length, 'peer-reviewed publications'), stat(nd, INVT.data), stat(PUBS.length - nd, INVT.authors));
+    const pAll = stat(PUBS.length, 'peer-reviewed publications'); const pT = trustedNote(PUBS, p => p.grade); if (pT) pAll.append(pT);
+    st.append(pAll, stat(nd, INVT.data), stat(PUBS.length - nd, INVT.authors));
     panel.append(st);
     panel.append(h('p', 'sub', PUBX.overview || 'The map shows how many papers each organisation and database is linked to: the bigger the bubble, the more papers. Click one for its papers; the list below the map has every paper, with filters.'));
     const top = (title, items) => { if (!items.length) return; panel.append(h('h3', null, title)); const ul = h('ul', 'ptop'); items.forEach(([label, n, ref]) => { const li = h('li'); const b = h('button', 'linkish', label); b.type = 'button'; b.addEventListener('click', () => select(ref)); li.append(b, ' \u00B7 ' + n); ul.append(li); }); panel.append(ul); };
@@ -1814,7 +1816,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   if (CFG.hideVerifyFilter) $id('verifyRow').remove();
   VORDER.forEach(k => { const ic = vDot(k); ic.style.cssText += ';width:10px;height:10px;border-radius:50%;display:inline-block'; toggleChip(verifyChips, state.verify, k, ic, VERIFY[k].short, D.orgs.filter(o => o.verify.level === k).length + D.initiatives.filter(it => it.verify.level === k).length); });
   // Source trust: one row for both views; the region may set gradeDefault (e.g. ["A","B"]) for what shows at first.
-  const HASG = D.initiatives.some(it => it.verify.grade) || DBS.some(x => x.grade) || STUDIES.some(s => s.grade);
+  const HASG = D.initiatives.some(it => it.verify.grade) || DBS.some(x => x.grade) || STUDIES.some(s => s.grade) || PUBS.some(p => p.grade);
   let updGradeCounts = () => {};
   if (HASG) {
     $id('gradeRow').hidden = false;
@@ -1823,7 +1825,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (Array.isArray(CFG.gradeDefault)) { GDEF = CFG.gradeDefault; state.grade.clear(); GDEF.forEach(k => state.grade.add(k)); if (CFG.gradeTrustedLabel) $id('showTrusted').textContent = CFG.gradeTrustedLabel; }
     const gc = $id('gradeChips');
     const gb = GKEYS.map(k => { const b = toggleChip(gc, state.grade, k, gradeTag(k), GL[k], 0); b.setAttribute('aria-pressed', String(state.grade.has(k))); return b; });
-    updGradeCounts = () => gb.forEach(b => { const k = b.dataset.key; const n = state.view === 'study' ? sCount(STUDIES.filter(s => s.grade === k)) : state.view !== 'init' ? DBS.filter(x => x.grade === k).length : D.initiatives.filter(it => it.verify.grade === k).length; b.querySelector('.n').textContent = '(' + n + ')'; });
+    updGradeCounts = () => gb.forEach(b => { const k = b.dataset.key; const n = state.view === 'study' ? sCount(STUDIES.filter(s => s.grade === k)) : state.view === 'pub' ? PUBS.filter(p => p.grade === k).length : state.view !== 'init' ? DBS.filter(x => x.grade === k).length : D.initiatives.filter(it => it.verify.grade === k).length; b.querySelector('.n').textContent = '(' + n + ')'; });
     updGradeCounts();
     // Tick boxes beside Map view. Ticking one unticks the other; changing the A–E chips by hand unticks both.
     $id('viewSwitch').hidden = false; $id('trustBox').hidden = false;
@@ -2134,6 +2136,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
         if (u) { const a = h('a', null, p.title + ' \u2197'); a.href = u; t.append(a); } else t.append(p.title);
         const m = h('div', 'pm'); const inv = h('span', 'pinv'); const ic = h('i'); ic.style.background = INVC[pInv(p)]; inv.append(ic, INV[pInv(p)]);
         m.append(h('span', null, String(p.year)), h('span', null, p.journal || ''), h('span', null, p.type || ''), inv);
+        if (p.grade) m.append(gradeTag(p.grade));
         if (p.read === 'abstract only') m.append(h('span', null, 'checked in the abstract only'));
         const ch = h('div', 'pchips');
         const chip = (label, cls, ref, tipText) => { const b = h('button', 'pchip ' + cls, label); b.type = 'button'; b.title = tipText; b.addEventListener('click', () => onMap(ref)); ch.append(b); };
@@ -2160,7 +2163,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       legend.replaceChildren(...['data', 'authors'].map(k => { const sp = h('span'); const i = h('i'); i.style.background = INVC[k]; sp.append(i, INV[k] + ' (' + ps.filter(p => pInv(p) === k).length + ')'); return sp; }));
       drawChart(ps);
     }
-    pubChanged = () => { drawList(); updPubMap(); if (state.view === 'pub') applyFilters(); };
+    pubDraw = () => { drawList(); updPubMap(); }; pubChanged = () => { if (state.view === 'pub') applyFilters(); else pubDraw(); };
     drawList();
   }
   // Studies list (optional: a #studyList element in the region's sections): open calls as cards, then filters and one row per study.

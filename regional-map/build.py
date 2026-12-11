@@ -162,7 +162,8 @@ def load_publications(region_dir, data):
     Each paper: id, title, year (int), doi or url, and links {"dbs": [...], "orgs": [...], "inits": [...]}
     naming database, organisation and initiative ids. links.dbs = the region's data used in the study;
     links.orgs = organisations of the region among the authors' affiliations; at least one of the two.
-    Optional: journal, type, omop, pmid, evidence, read ("full text" or "abstract only"), checked, other, note.
+    Optional: journal, type, omop, pmid, evidence, read ("full text" or "abstract only"), checked, other, note,
+    grade (A-E, the source trust grade; a peer-reviewed paper is A).
     """
     f = Path(region_dir) / "publications.json"
     if not f.exists():
@@ -194,6 +195,8 @@ def load_publications(region_dir, data):
                     errs.append(f"{where}: links.{k} {x!r} is not on the map")
         if not (links.get("dbs") or links.get("orgs")):
             errs.append(f"{where}: needs links.dbs (data used) or links.orgs (author organisations)")
+        if p.get("grade") is not None and p["grade"] not in ("A", "B", "C", "D", "E"):
+            errs.append(f"{where}: grade must be one of A, B, C, D, E")
         if p.get("read") not in (None, "full text", "abstract only"):
             errs.append(f"{where}: read must be 'full text' or 'abstract only'")
     return papers, errs
