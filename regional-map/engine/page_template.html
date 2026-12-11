@@ -263,6 +263,8 @@ svg:not(.pubv) .pubonly { display: none; }
 .panel ul.ptop .linkish { display: inline; white-space: normal; }
 .panel .publ li small { display: block; color: var(--muted); font-size: 12px; }
 .panel .publ li small.pau { color: var(--ink); }
+.panel .publ .oauth { margin: 6px 0 10px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--a-etl) 8%, var(--surface)); font-size: 13px; }
+.panel .publ .oauth p { margin: 0 0 4px; }
 .dbring { fill: none; stroke: color-mix(in srgb, var(--navy) 40%, var(--line)); stroke-width: 1.5; stroke-dasharray: 5 5; }
 .dbring-label { font: 700 13px/1 var(--font-label); letter-spacing: .07em; text-transform: uppercase; fill: var(--navy); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
 .srcdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
@@ -1272,11 +1274,28 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const au = p.authors || []; if (au.length) { const sm = h('small', 'pau'); au.slice(0, 3).forEach((n, i) => { if (i) sm.append(', '); sm.append(authorName(p, i, false)); }); if (au.length > 3) sm.append(' and ' + (au.length - 3) + ' more'); li.append(sm); }
     li.append(h('small', null, [p.year, p.journal, INV[pInv(p)]].filter(Boolean).join(' \u00B7 '))); return li;
   }
-  function addPubs(list, what) {
+  // Authors at one organisation: those whose affiliation on a paper is that organisation (orgAuthors), one per person.
+  function orgAuthorList(orgId) {
+    const m = new Map(); let papers = 0;
+    PUBS.forEach(p => { const ix = (p.orgAuthors || {})[orgId]; if (!ix || !ix.length) return; papers++;
+      ix.forEach(i => { const k = (p.authorKeys || [])[i] || p.authors[i]; let a = m.get(k); if (!a) m.set(k, a = { key: (p.authorKeys || [])[i], names: [], n: 0 }); a.names.push(p.authors[i]); a.n++; }); });
+    const list = [...m.values()].map(a => ({ key: a.key, n: a.n, name: a.names.sort((x, y) => y.length - x.length)[0] })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+    return { list, papers };
+  }
+  function addPubs(list, what, orgId) {
     if (!HASPUB || !list.length) return;
     const sec = h('div', 'publ');
     sec.append(h('h3', null, (PUBX.panelTitle || 'Publications') + ' (' + list.length + ')'));
     sec.append(h('p', 'sub', (what ? what + ' ' : '') + (PUBX.panelNote || 'Peer-reviewed, each checked in the paper itself.')));
+    const oa = orgId ? orgAuthorList(orgId) : null;
+    if (oa && oa.list.length) {
+      const box = h('div', 'oauth'); const TOP = 5;
+      const head = h('p'); head.append(h('b', null, oa.list.length + (oa.list.length === 1 ? ' author here' : ' authors here')), ' on ' + oa.papers + (oa.papers === 1 ? ' paper' : ' papers') + (PUBX.orgAuthorsNote || ', by their affiliation in PubMed (older papers may not list it). Most papers:'));
+      const names = h('p', 'oanames'); const put = (a, i) => { if (i) names.append(', '); const b = h('button', 'aubtn', a.name); b.type = 'button'; b.title = 'Show all papers by ' + a.name; if (a.key) b.addEventListener('click', () => pubAuthor(a.key, a.name)); names.append(b, ' (' + a.n + ')'); };
+      oa.list.slice(0, TOP).forEach(put); box.append(head, names);
+      if (oa.list.length > TOP) { const mb = h('button', 'linkish', 'Show all ' + oa.list.length); mb.type = 'button'; mb.addEventListener('click', () => { oa.list.slice(TOP).forEach((a, i) => put(a, TOP + i)); mb.remove(); }); box.append(mb); }
+      sec.append(box);
+    }
     const ul = h('ul'); const SH = 6; list.forEach((p, i) => { const li = pubItem(p); if (i >= SH) li.hidden = true; ul.append(li); }); sec.append(ul);
     if (list.length > SH) { const b = h('button', 'linkish', 'Show all ' + list.length); b.type = 'button'; b.addEventListener('click', () => { ul.querySelectorAll('li[hidden]').forEach(li => { li.hidden = false; }); b.remove(); }); sec.append(b); }
     const tg = panel.querySelector(':scope > .tags');
@@ -1449,7 +1468,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
         panel.append(h('h3', null, 'Ideas from map v1 (not verified)'));
         o.ideas.forEach(i => { const d = h('div', 'idea'); d.append(h('span', null, i.type), h('div', null, i.text)); panel.append(d); });
       }
-      addPubs(pubOrgs(o.id), 'Papers with an author here, or that used a database held here.');
+      addPubs(pubOrgs(o.id), 'Papers with an author here, or that used a database held here.', o.id);
       toTop(fbLink(o.label, false, o.verify));
       panel.append(clearBtn());
       return;

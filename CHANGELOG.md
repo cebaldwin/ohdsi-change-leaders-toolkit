@@ -15,7 +15,7 @@ would notice gets a line under "Unreleased" in the same commit.
 
 ### Changed
 
-- Map: the Publications list shows each paper's authors when `publications.json` has an `authors` list, and its search finds papers by author too (the matching author is highlighted); the side panels' paper lists show the first three authors as well. With `authorKeys` (surname and first initial per author), each name is a button that lists all papers by that person. The map search also finds authors: they get their own group in the search results, with their number of papers.
+- Map: the Publications list shows each paper's authors when `publications.json` has an `authors` list, and its search finds papers by author too (the matching author is highlighted); the side panels' paper lists show the first three authors as well. With `authorKeys` (surname and first initial per author), each name is a button that lists all papers by that person. The map search also finds authors: they get their own group in the search results, with their number of papers. With `orgAuthors` an organisation's side panel counts its own authors (by affiliation) and names those with the most papers.
 - Map: the view switch stands out more: the buttons sit in a lightly tinted panel and the selected view is filled in teal.
 
 ## [0.1.0] - 2026-12-10
