@@ -31,6 +31,9 @@ A region folder holds:
     logo.svg        optional: the node's logo, shown faintly in the centre of the map
     publications.json  optional: peer-reviewed papers linked to the map's databases, organisations and
                     initiatives; adds a "Publications" map view and fills a #pubList element in sections.html
+    studies.json    optional: studies on OMOP data linked to the map's databases, organisations and
+                    initiatives, with open calls for data partners; adds a "Studies" map view and fills a
+                    #studyList element in sections.html
 
 The output is one self-contained HTML file (it only loads fonts from Google Fonts).
 
@@ -196,6 +199,66 @@ def load_publications(region_dir, data):
     return papers, errs
 
 
+STUDY_STATUS = ("recruiting", "running", "results", "published", "stopped", "mixed")
+SOURCE_CODES = ("ehr_hosp", "ehr_gp", "icu", "claims", "pharmacy", "labs", "registry", "cohort", "trial", "proms", "genomics")
+
+
+def load_studies(region_dir, data, pubs):
+    """Read the optional studies.json ({"studies": [...]}) and check it against data.json and publications.json.
+
+    Each study: id, title, status (recruiting, running, results, published, stopped, or mixed for a grouped row),
+    links {"dbs": [...], "orgs": [...], "inits": [...]} with ids on the map (dbs = the region's data used,
+    orgs = the region's organisations involved). Optional: type, network (labels), statusBasis,
+    lead {orgs, text, person}, year, urls {protocol, repo, results, catalogue, forum, ...: https links},
+    papers (publication ids), paperDois, evidence, note, other, checked, grade, and for a grouped row
+    count, members [{title, u}] and ownRows. An open call (status "recruiting") has
+    recruiting {needs {sources, cdm, condition, period, minPersons}, partnerTask, until (YYYY-MM-DD),
+    contact {s, u}, fitNote, checked}.
+    """
+    f = Path(region_dir) / "studies.json"
+    if not f.exists():
+        return [], []
+    raw = json.loads(f.read_text(encoding="utf-8"))
+    studies = raw["studies"] if isinstance(raw, dict) else raw
+    errs, seen = [], set()
+    ids = {"dbs": {x["id"] for x in data.get("databases", [])}, "orgs": {o["id"] for o in data.get("orgs", [])},
+           "inits": {i["id"] for i in data.get("initiatives", [])}}
+    pub_ids = {p["id"] for p in pubs}
+    for s in studies:
+        where = f"study {s.get('id')!r}"
+        for k in ("id", "title", "status"):
+            if k not in s:
+                errs.append(f"{where}: missing '{k}'")
+        if s.get("id") in seen:
+            errs.append(f"{where}: duplicate id")
+        seen.add(s.get("id"))
+        if s.get("status") not in STUDY_STATUS:
+            errs.append(f"{where}: status must be one of {', '.join(STUDY_STATUS)}")
+        for k, v in (s.get("links") or {}).items():
+            if k not in ids:
+                errs.append(f"{where}: links.{k} is unknown; use dbs, orgs or inits")
+                continue
+            errs += [f"{where}: links.{k} {x!r} is not on the map" for x in v if x not in ids[k]]
+        errs += [f"{where}: lead.orgs {x!r} is not on the map" for x in (s.get("lead") or {}).get("orgs", []) if x not in ids["orgs"]]
+        errs += [f"{where}: paper {x!r} is not in publications.json" for x in s.get("papers", []) if x not in pub_ids]
+        for k, u in (s.get("urls") or {}).items():
+            if not str(u).startswith("https://"):
+                errs.append(f"{where}: urls.{k} must be an https link")
+        rec = s.get("recruiting")
+        if s.get("status") == "recruiting" and not rec:
+            errs.append(f"{where}: an open call (status recruiting) needs a 'recruiting' block")
+        if rec:
+            errs += [f"{where}: recruiting.needs.sources {x!r} is not a source code" for x in (rec.get("needs") or {}).get("sources") or [] if x not in SOURCE_CODES]
+            if rec.get("until") and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", rec["until"]):
+                errs.append(f"{where}: recruiting.until must be YYYY-MM-DD")
+            c = rec.get("contact") or {}
+            if c and not str(c.get("u", "")).startswith("https://"):
+                errs.append(f"{where}: recruiting.contact.u must be an https link")
+            if re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", json.dumps(rec)):
+                errs.append(f"{where}: no e-mail addresses in an open call; link to a public contact page")
+    return studies, errs
+
+
 def logo_markup(path, box=None):
     """Turn an SVG file into a nested <svg> centred on the hub (74 x 74 units unless hub.logoBox says otherwise)."""
     s = path.read_text(encoding="utf-8")
@@ -282,6 +345,10 @@ def build(region_dir, out=None, overlay=None):
     errs += perrs
     if pubs:
         data["publications"] = pubs
+    studies, serrs = load_studies(region_dir, data, pubs)
+    errs += serrs
+    if studies:
+        data["studies"] = studies
     if errs:
         print("Problems in the region files:", *errs, sep="\n  - ", file=sys.stderr)
         sys.exit(1)
@@ -296,7 +363,8 @@ def build(region_dir, out=None, overlay=None):
         "{{SEARCH_META}}": html.escape(cfg.get("searchMeta") or (
             f"{cfg['title']}: an interactive map of the organisations, initiatives and OMOP databases involved, "
             "linked to their sources. Filter, search and click a bubble to read the facts; switch between the "
-            "initiatives, databases" + (" and publications" if data.get("publications") else "") + " views."), quote=True),
+            "initiatives, databases" + (", publications" if data.get("publications") else "")
+            + (" and studies" if data.get("studies") else "") + " views."), quote=True),
         "{{EYEBROW}}": html.escape(cfg.get("eyebrow", "")),
         "{{TITLE}}": html.escape(cfg["title"]),
         "{{BYLINE}}": f'<p class="byline">{cfg["byline"]}</p>' if cfg.get("byline") else "",
@@ -321,7 +389,7 @@ def build(region_dir, out=None, overlay=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(t, encoding="utf-8")
     print(f"Built {out} ({len(data['orgs'])} organisations, {len(data['initiatives'])} initiatives"
-          + (f", {len(pubs)} publications" if pubs else "") + ")")
+          + (f", {len(pubs)} publications" if pubs else "") + (f", {len(studies)} studies" if studies else "") + ")")
     return out
 
 
