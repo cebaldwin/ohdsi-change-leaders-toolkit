@@ -248,6 +248,9 @@ svg:not(.pubv) .pubonly { display: none; }
 .publist .pt { font-weight: 600; color: var(--ink); }
 .publist .pt a { color: var(--navy); }
 .publist .pa { font-size: 13px; color: var(--ink); }
+.aubtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
+.aubtn:hover { color: var(--a-etl); text-decoration-style: solid; }
+.aubtn:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; border-radius: 2px; }
 .publist .pa mark { background: color-mix(in srgb, var(--a-etl) 22%, var(--surface)); color: inherit; border-radius: 3px; padding: 0 2px; }
 .publist .pm { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
 .pinv { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); }
@@ -617,16 +620,23 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   // An organisation's papers: those with its authors, plus those that used a database it holds.
   const pubOrgs = id => PUBS.filter(p => pLinks(p, 'orgs').includes(id) || pLinks(p, 'dbs').some(d => dbById[d] && dbById[d].holders.includes(id)));
   const pubInits = id => PUBS.filter(p => pLinks(p, 'inits').includes(id));
-  const pubF = { q: '', year: '', type: '', inv: '', db: '', org: '', init: '' };
+  const pubF = { q: '', year: '', type: '', inv: '', db: '', org: '', init: '', author: '' };
   const pubNorm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const HAS_AUTH = PUBS.some(p => (p.authors || []).length);
   // Author line: the first three, a count of the rest, and any others the title/journal/author search matched.
+  // An author's name; with a key (surname + first initial) it is a button that lists all papers by that person.
+  function authorName(p, i, marked) {
+    const n = p.authors[i], k = (p.authorKeys || [])[i]; const t = marked ? h('mark', null, n) : n;
+    if (!k) return t; const b = h('button', 'aubtn'); b.type = 'button'; b.append(t);
+    b.title = 'Show all papers by ' + n; b.addEventListener('click', e => { e.stopPropagation(); pubAuthor(k, n); }); return b;
+  }
   function authorLine(p) {
-    const a = p.authors || []; if (!a.length) return null;
-    const tj = pubNorm(p.title + ' ' + (p.journal || '')); const toks = pubF.q ? pubF.q.split(/\s+/).filter(t => !tj.includes(t)) : []; const hit = n => toks.length && toks.every(t => pubNorm(n).includes(t));
-    const d = h('div', 'pa'); const put = (n, i) => { if (i) d.append(', '); d.append(hit(n) ? h('mark', null, n) : n); };
-    a.slice(0, 3).forEach(put); const more = a.slice(3); const shown = more.filter(hit);
-    shown.forEach(n => put(n, 1)); const rest = more.length - shown.length;
+    const a = p.authors || []; if (!a.length) return null; const keys = p.authorKeys || [];
+    const tj = pubNorm(p.title + ' ' + (p.journal || '')); const toks = pubF.q ? pubF.q.split(/\s+/).filter(t => !tj.includes(t)) : [];
+    const hit = i => pubF.author ? keys[i] === pubF.author : toks.length && toks.every(t => pubNorm(a[i]).includes(t));
+    const d = h('div', 'pa'); const put = (i, first) => { if (!first) d.append(', '); d.append(authorName(p, i, hit(i))); };
+    [0, 1, 2].filter(i => i < a.length).forEach(i => put(i, i === 0)); const shown = a.map((_, i) => i).filter(i => i >= 3 && hit(i));
+    shown.forEach(i => put(i, false)); const rest = Math.max(0, a.length - 3) - shown.length;
     if (rest) d.append(' and ' + rest + ' more'); return d;
   }
   // A paper matches when every search word is in its title or journal, or the remaining words are all in one author's name.
@@ -634,7 +644,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const tj = pubNorm(p.title + ' ' + (p.journal || '')); const rest = pubF.q.split(/\s+/).filter(t => !tj.includes(t));
     return !rest.length || (p.authors || []).some(n => { const a = pubNorm(n); return rest.every(t => a.includes(t)); });
   }
-  const pubShown = () => PUBS.filter(p => (!pubF.q || pubMatch(p))
+  const pubShown = () => PUBS.filter(p => (!pubF.q || pubMatch(p)) && (!pubF.author || (p.authorKeys || []).includes(pubF.author))
     && (!pubF.year || String(p.year) === pubF.year) && (!pubF.type || p.type === pubF.type) && (!pubF.inv || pInv(p) === pubF.inv)
     && (!pubF.db || pLinks(p, 'dbs').includes(pubF.db)) && (!pubF.org || pubOrgs(pubF.org).includes(p)) && (!pubF.init || pLinks(p, 'inits').includes(pubF.init)));
   const doiUrl = p => p.url || (p.doi ? 'https://doi.org/' + p.doi : null);
@@ -1253,7 +1263,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   function pubItem(p) {
     const li = h('li'); const u = doiUrl(p);
     if (u) { const a = h('a', 'fb-inline', p.title + ' \u2197'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.style.fontWeight = '500'; li.append(a); } else li.append(p.title);
-    const au = p.authors || []; if (au.length) li.append(h('small', 'pau', au.slice(0, 3).join(', ') + (au.length > 3 ? ' and ' + (au.length - 3) + ' more' : '')));
+    const au = p.authors || []; if (au.length) { const sm = h('small', 'pau'); au.slice(0, 3).forEach((n, i) => { if (i) sm.append(', '); sm.append(authorName(p, i, false)); }); if (au.length > 3) sm.append(' and ' + (au.length - 3) + ' more'); li.append(sm); }
     li.append(h('small', null, [p.year, p.journal, INV[pInv(p)]].filter(Boolean).join(' \u00B7 '))); return li;
   }
   function addPubs(list, what) {
@@ -1633,7 +1643,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     $id('showAll').addEventListener('click', () => { box.querySelectorAll('.sbtn').forEach(o => o.setAttribute('aria-pressed', 'false')); note.textContent = ''; });
   })();
 
-  var onCardsFiltered = null, onDbCardsFiltered = null, pubChanged = () => {};
+  var onCardsFiltered = null, onDbCardsFiltered = null, pubChanged = () => {}, pubAuthor = () => {}, revealEl = () => {};
   const cards = $id('cards');
   // Cards run from high to low confidence score (unscored last); ties keep data order.
   const scoreOf = it => (typeof it.verify.score === 'number' ? it.verify.score : -1);
@@ -1726,7 +1736,9 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     sel('Initiative', 'init', D.initiatives.filter(it => pubInits(it.id).length).map(it => [it.id, it.label + ' (' + pubInits(it.id).length + ')']));
     const reset = h('button', 'linkish', 'Clear filters'); reset.type = 'button'; tools.append(reset);
     reset.addEventListener('click', () => { Object.keys(pubF).forEach(k => { pubF[k] = ''; }); q.value = ''; tools.querySelectorAll('select').forEach(s => { s.value = ''; }); pubChanged(); });
-    q.addEventListener('input', () => { pubF.q = pubNorm(q.value.trim()); pubChanged(); });
+    q.addEventListener('input', () => { pubF.author = ''; pubF.q = pubNorm(q.value.trim()); pubChanged(); });
+    // Clicking an author (in the list or a side panel) lists all papers by that person: same surname and first initial.
+    pubAuthor = (key, name) => { pubF.q = ''; pubF.author = key; q.value = name; pubChanged(); revealEl(pubBox); pubBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     const count = h('p', 'pubcount'); count.setAttribute('aria-live', 'polite');
     const legend = h('div', 'publegend');
     const chart = h('div', 'pubchart'); const tip = h('div', 'pubtip'); tip.hidden = true;
@@ -1937,6 +1949,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       const t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
       folds.forEach(f => { if (f.sec.classList.contains('folded') && f.sec.contains(t)) unfold(f); });
     }, true);
+    revealEl = t => { folds.forEach(f => { if (f.sec.classList.contains('folded') && f.sec.contains(t)) unfold(f); }); for (let d = t.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true; };
     collapseAll(); // the page always opens collapsed: only the map and its filters are shown in full
     keepOpen.forEach(d => { d.open = true; }); setMode('collapse');
     const first = tops[0], anchor = first.closest('section') || first;
