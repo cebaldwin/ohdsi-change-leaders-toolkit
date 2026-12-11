@@ -1552,7 +1552,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (CFG.dbNewNote) { const n = h('span', 'newnote'); n.append(h('b', null, '\u2190 ' + (CFG.dbNewBadge || 'New') + ' ')); n.append(document.createTextNode(CFG.dbNewNote)); $id('viewSwitch').append(n); }
   }
   function setView(v) {
-    state.view = v; const dbm = v !== 'init'; svg.classList.toggle('dbv', dbm); document.body.classList.toggle('dbview', dbm);
+    state.view = v; const dbm = v !== 'init'; const qPh = (CFG.searchPlaceholders || {})[v]; if (qPh) qIn.placeholder = qPh; svg.classList.toggle('dbv', dbm); document.body.classList.toggle('dbview', dbm);
     svg.classList.toggle('pubv', v === 'pub'); document.body.classList.toggle('pubview', v === 'pub'); updPubMap();
     $id('statusRow').classList.toggle('more', dbm); // in the databases view OMOP status sits under "Show more filters"
     document.querySelectorAll('#viewSwitch .vbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));

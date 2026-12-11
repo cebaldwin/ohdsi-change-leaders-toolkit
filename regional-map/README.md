@@ -118,7 +118,7 @@ Ids are lower-case words; an initiative may share an id with an organisation.
 See [`regions/_starter/region.json`](regions/_starter/region.json) for every field. The main ones:
 
 - `pageTitle`, `searchMeta` (optional; the page's short description for search, built from `title` if left out), `eyebrow` (small label above the title), `title`, `byline` (may contain `<b>`),
-  `mapTitle` (for screen readers), `searchPlaceholder`.
+  `mapTitle` (for screen readers), `searchPlaceholder`, and optionally `searchPlaceholders` (`{"init": …, "db": …, "pub": …}`: search box examples per map view, shown when that view is picked).
 - `hub`: `label` (the node's short name, written in the centre), `logo` (file name or `null`) and
   optionally `logoBox` (`[x, y, width, height]` around the centre, default `[-37, -37, 74, 74]`) to nudge the logo.
 - `feedback`: links to a feedback sheet for organisations (`sheet`) and initiatives
