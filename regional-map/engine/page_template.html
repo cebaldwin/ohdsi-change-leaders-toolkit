@@ -380,7 +380,8 @@ svg:not(.studyv) .studyonly { display: none; }
 .stat { background: var(--faint); border-radius: 8px; padding: 10px; }
 .stat b { display: block; font: 700 22px/1.1 var(--font-body); font-variant-numeric: tabular-nums; }
 .stat span { font-size: 12px; color: var(--muted); }
-.stat .trusted { display: block; margin-top: 4px; color: var(--ink); }
+.stat .trusted { display: block; margin-top: 4px; color: var(--muted); }
+.stat .trusted b { display: inline; font: inherit; font-weight: 700; color: var(--ink); }
 .mpill { border-color: var(--member); }
 .mline { font-size: 14px; margin: 8px 0 0; }
 .phpill i { background: var(--navy); }
@@ -1076,7 +1077,11 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   function trustedNote(items, gradeOf) {
     if (!items.some(x => gradeOf(x))) return null;
     const ts = trustSet(), n = items.filter(x => ts.includes(gradeOf(x))).length;
-    return h('span', 'trusted', (TX.trustedOfWhich || 'of which {n} from trusted sources ({g})').replace('{n}', n).replace('{g}', ts.join(' or ')));
+    // The number is bold in the colour of the tile's main count; the rest of the line in the muted label colour.
+    const parts = (TX.trustedOfWhich || 'of which {n} from trusted sources ({g})').replace('{g}', ts.join(' or ')).split('{n}');
+    const s = h('span', 'trusted', parts[0]);
+    if (parts.length > 1) s.append(h('b', null, String(n)), parts.slice(1).join(String(n)));
+    return s;
   }
   function syncTrust() {
     const t = $id('cbTrusted'); if (!t) return;
