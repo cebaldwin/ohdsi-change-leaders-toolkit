@@ -1452,6 +1452,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     (s.paperDois || []).forEach(d => add(extLink(STX.paperLabel || 'Paper', 'https://doi.org/' + d)));
     return sp.childNodes.length ? sp : null;
   }
+  // A study's row in the feedback sheet: rows follow the order of studies.json, under one header row.
+  const stRowLink = s => FB.studiesSheet ? FB.studiesSheet + '&range=A' + (STUDIES.indexOf(s) + 2) : null;
   function openStudy(id) { if (state.view !== 'study') setView('study'); select({ kind: 'study', id }); }
   function studyPanel(s) {
     panel.append(h('h2', null, s.title));
@@ -1492,6 +1494,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       panel.append(sec);
     }
     addPubs((s.papers || []).map(id => pubById[id]).filter(Boolean), STX.papersNote || 'Papers from this study.');
+    { const sr = stRowLink(s); if (sr) { const p = h('p', 'sub'); const a = h('a', 'fb-inline', (STX.reportText || 'Something wrong about this study? Correct it in its row of the feedback sheet.') + ' \u2197'); a.href = sr; a.target = '_blank'; a.rel = 'noopener'; p.append(a); panel.append(p); } }
     panel.append(clearBtn());
   }
   function studyOverview() {
@@ -2126,7 +2129,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
           if (s.note) d.append(h('p', null, s.note));
           if ((s.members || []).length) { const ul = h('ul'); s.members.forEach(x => { const l2 = h('li'); l2.append(extLink(x.title, x.u) || x.title); ul.append(l2); }); d.append(ul); }
           if (s.checked) d.append(h('p', null, (STX.checkedLabel || 'Checked') + ' ' + s.checked + (s.grade ? ', ' + (STX.gradeWord || 'source grade') + ' ' + s.grade : '') + '.'));
-          if (FB.studiesSheet) { const a = h('a', 'fb-inline', (FB.reportLabel || 'Report an error') + ' \u2197'); a.href = FB.studiesSheet; a.target = '_blank'; a.rel = 'noopener'; d.append(a); }
+          { const sr = stRowLink(s); if (sr) { const a = h('a', 'fb-inline', (FB.reportLabel || 'Report an error') + ' \u2197'); a.href = sr; a.target = '_blank'; a.rel = 'noopener'; d.append(a); } }
           li.append(d);
         }
         list.append(li);
