@@ -1,6 +1,7 @@
 <!-- OHDSI Change Leaders Toolkit: regional map engine. Built by build.py; {{...}} are filled from a region folder.
      Copyright 2026 Chris Baldwin and contributors. Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0 -->
 <title>{{PAGE_TITLE}}</title>
+<meta name="claude:search" content="{{SEARCH_META}}">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
@@ -216,6 +217,44 @@ body.dbview .initrow { display: none !important; }
 svg:not(.dbv) .dbonly { display: none; }
 svg.dbv .initonly { display: none; }
 svg.dbv [class*="sr-"] { display: none !important; }
+/* Publications view (optional publications.json): the databases map with paper counts, a list below the map */
+body:not(.pubview) .pubrow { display: none !important; }
+svg:not(.pubv) .pubonly { display: none; }
+#map.pubv .node.nopub { opacity: .22; }
+.pubbubble { fill: var(--orange); fill-opacity: .2; stroke: var(--orange); stroke-opacity: .55; stroke-width: 1; }
+.pubn { font-weight: 700; fill: var(--ink); }
+.pubtools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin: 12px 0 4px; }
+.pubtools label { display: grid; gap: 3px; font: 600 11px/1.2 var(--font-label); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.pubtools select, .pubtools input { font: 400 14px/1.2 var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; max-width: 220px; }
+.pubtools input { width: 220px; }
+.pubcount { margin: 8px 0 0; font-size: 14px; }
+.pubchart { position: relative; margin: 10px 0 6px; max-width: 760px; }
+.pubchart svg { width: 100%; height: auto; display: block; }
+.pubchart .bar { cursor: pointer; }
+.pubchart .bar:hover rect, .pubchart .bar:focus rect { opacity: .8; }
+.pubchart .bar:focus { outline: none; }
+.pubchart .bar:focus .hit { stroke: var(--ink); stroke-width: 1.5; }
+.pubchart .axis { font: 500 11px/1 var(--font-label); fill: var(--muted); }
+.pubchart .grid { stroke: var(--line); stroke-width: 1; }
+.pubtip { position: absolute; pointer-events: none; background: var(--ink); color: var(--surface); font: 500 12px/1.35 var(--font-body); padding: 6px 8px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -100%); margin-top: -8px; }
+.publegend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink); margin: 6px 0 0; }
+.publegend span { display: inline-flex; align-items: center; gap: 6px; }
+.publegend i, .pinv i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.publist { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.publist > li { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 4px; }
+.publist > li.collapsed { display: none; }
+.publist .pt { font-weight: 600; color: var(--ink); }
+.publist .pt a { color: var(--navy); }
+.publist .pm { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.pinv { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); }
+.pchips { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.pchip { font: 500 12px/1 var(--font-body); padding: 4px 8px; border-radius: 999px; background: var(--faint); color: var(--ink); border: 0; cursor: pointer; }
+.pchip:hover { text-decoration: underline; }
+.pchip.db { box-shadow: inset 0 0 0 1.5px var(--s-hosp); }
+.publist details { font-size: 13px; color: var(--muted); }
+.publist details summary { cursor: pointer; }
+.panel ul.ptop .linkish { display: inline; white-space: normal; }
+.panel .publ li small { display: block; color: var(--muted); font-size: 12px; }
 .dbring { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 5; }
 .dbring-label { font: 600 11px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; fill: var(--muted); }
 .srcdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
@@ -398,7 +437,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   <div class="viewswitch" id="viewSwitch" role="group" aria-labelledby="viewLabel" hidden>
     <span class="label" id="viewLabel" tabindex="0" data-tip="Pick what the map shows inside the rim: OMOP initiatives (projects and who takes part) or OMOP databases (which databases are in OMOP and how mature they are). The tick boxes show only items backed by trusted sources (grade A or B), or every source.">Map view</span>
     <span class="vbox"><button type="button" class="vbtn" data-view="init" aria-pressed="true">OMOP initiatives</button>
-    <button type="button" class="vbtn" data-view="db" aria-pressed="false">OMOP databases</button></span>
+    <button type="button" class="vbtn" data-view="db" aria-pressed="false">OMOP databases</button>
+    <button type="button" class="vbtn" data-view="pub" aria-pressed="false" hidden>Publications</button></span>
     <span class="tbox" id="trustBox" role="group" aria-label="Source trust" hidden>
       <label><input type="checkbox" id="cbTrusted"> <span id="cbTrustedText">Show only trusted sources</span></label>
       <label><input type="checkbox" id="cbAll"> Show all data sources</label>
@@ -558,6 +598,26 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   // Ring = maturity (the more mature, the closer to the centre); colour = main source data type, outer ring = second type.
   const DBS = D.databases || [], HASDB = DBS.length > 0;
   const dbById = Object.fromEntries(DBS.map(x => [x.id, x]));
+  // ---- Publications (optional, region publications.json, merged by build.py as D.publications): papers linked to the
+  // databases, organisations and initiatives on the map. links.dbs = the region's data used; links.orgs = author organisations.
+  const PUBS = (D.publications || []).slice().sort((a, b) => b.year - a.year || a.title.localeCompare(b.title)), HASPUB = PUBS.length > 0;
+  const PUBX = CFG.publications || {};
+  const INV = { data: PUBX.dataLabel || 'Regional data used', authors: PUBX.authorsLabel || 'Regional authors only' };
+  const INVC = { data: 'var(--s-hosp)', authors: 'var(--orange)' };
+  // the same labels inside a sentence (default: first letter lower-cased; set dataInText/authorsInText for proper nouns)
+  const INVT = { data: PUBX.dataInText || INV.data.charAt(0).toLowerCase() + INV.data.slice(1), authors: PUBX.authorsInText || INV.authors.charAt(0).toLowerCase() + INV.authors.slice(1) };
+  const pInv = p => (p.links.dbs || []).length ? 'data' : 'authors';
+  const pLinks = (p, k) => p.links[k] || [];
+  const pubDbs = id => PUBS.filter(p => pLinks(p, 'dbs').includes(id));
+  // An organisation's papers: those with its authors, plus those that used a database it holds.
+  const pubOrgs = id => PUBS.filter(p => pLinks(p, 'orgs').includes(id) || pLinks(p, 'dbs').some(d => dbById[d] && dbById[d].holders.includes(id)));
+  const pubInits = id => PUBS.filter(p => pLinks(p, 'inits').includes(id));
+  const pubF = { q: '', year: '', type: '', inv: '', db: '', org: '', init: '' };
+  const pubNorm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const pubShown = () => PUBS.filter(p => (!pubF.q || pubF.q.split(/\s+/).every(t => pubNorm(p.title + ' ' + (p.journal || '')).includes(t)))
+    && (!pubF.year || String(p.year) === pubF.year) && (!pubF.type || p.type === pubF.type) && (!pubF.inv || pInv(p) === pubF.inv)
+    && (!pubF.db || pLinks(p, 'dbs').includes(pubF.db)) && (!pubF.org || pubOrgs(pubF.org).includes(p)) && (!pubF.init || pLinks(p, 'inits').includes(pubF.init)));
+  const doiUrl = p => p.url || (p.doi ? 'https://doi.org/' + p.doi : null);
   const DBLEVEL = {
     study: { label: 'Study-proven', r: 130, text: 'Has taken part in at least one OMOP network study with results.' },
     network: { label: 'In a network', r: 210, text: 'Mapped and reachable by a federated OMOP network, such as EHDEN, DARWIN EU or a project network.' },
@@ -850,6 +910,21 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     });
   }
 
+  // ---- publications on the map: a bubble sized by the number of papers, and the count after the label
+  const pubMarks = {};
+  if (HASPUB) {
+    const mark = (key, g) => { const b = el('circle', { r: 0, class: 'pubonly pubbubble' }); g.insertBefore(b, g.firstChild); const t = g.querySelector('text'); const last = t.querySelector('tspan:last-of-type') || t; const n = el('tspan', { class: 'pubonly pubn' }, last); pubMarks[key] = { g, b, n }; };
+    D.orgs.forEach(o => mark('o:' + o.id, nodeEls['o:' + o.id]));
+    DBS.forEach(x => mark('d:' + x.id, nodeEls['d:' + x.id]));
+  }
+  function updPubMap() {
+    if (!HASPUB) return;
+    const shown = new Set(pubShown());
+    const set = (key, n) => { const m = pubMarks[key]; m.b.setAttribute('r', n ? (13 + 3.2 * Math.sqrt(n)).toFixed(1) : 0); m.n.textContent = n ? ' (' + n + ')' : ''; m.g.classList.toggle('nopub', !n); };
+    D.orgs.forEach(o => set('o:' + o.id, pubOrgs(o.id).filter(p => shown.has(p)).length));
+    DBS.forEach(x => set('d:' + x.id, pubDbs(x.id).filter(p => shown.has(p)).length));
+  }
+
   // ---- interaction
   function hookup(g, ref) {
     g.addEventListener('mouseenter', () => { if (!state.sel) highlight(ref); });
@@ -889,7 +964,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (!ref) return;
     const lit = new Set();
     if (ref.kind === 'db') { const x = dbById[ref.id]; lit.add('d:' + x.id); x.holders.forEach(m => lit.add('o:' + m)); }
-    else if (ref.kind === 'org' && state.view === 'db') { lit.add('o:' + ref.id); orgDbs(ref.id).forEach(x => { lit.add('d:' + x.id); x.holders.forEach(m => lit.add('o:' + m)); }); }
+    else if (ref.kind === 'org' && state.view !== 'init') { lit.add('o:' + ref.id); orgDbs(ref.id).forEach(x => { lit.add('d:' + x.id); x.holders.forEach(m => lit.add('o:' + m)); }); }
     else if (ref.kind === 'org') { lit.add('o:' + ref.id); orgInits(ref.id).forEach(it => { lit.add('i:' + it.id); it.members.forEach(m => lit.add('o:' + m)); }); }
     else { const it = initById[ref.id]; lit.add('i:' + it.id); it.members.forEach(m => lit.add('o:' + m)); }
     // An umbrella lights up its members on the map, and a member its umbrellas.
@@ -918,7 +993,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     state.hits.inits.forEach(it => { lit.add('i:' + it.id); links.add(it.id + '|'); it.members.forEach(m => { lit.add('o:' + m); links.add(it.id + '|' + m); }); });
     state.hits.orgs.forEach(o => { lit.add('o:' + o.id); orgInits(o.id).forEach(it => { lit.add('i:' + it.id); links.add(it.id + '|'); links.add(it.id + '|' + o.id); }); });
     const dbl = new Set(); (state.hits.dbs || []).forEach(x => { lit.add('d:' + x.id); x.holders.forEach(m => { lit.add('o:' + m); dbl.add(x.id + '|' + m); }); });
-    if (state.view === 'db') state.hits.orgs.forEach(o => orgDbs(o.id).forEach(x => { lit.add('d:' + x.id); dbl.add(x.id + '|' + o.id); }));
+    if (state.view !== 'init') state.hits.orgs.forEach(o => orgDbs(o.id).forEach(x => { lit.add('d:' + x.id); dbl.add(x.id + '|' + o.id); }));
     dbLinkEls.forEach(l => { if (dbl.has(l.db + '|' + l.org)) l.el.classList.add('lit'); });
     lit.forEach(k => nodeEls[k] && nodeEls[k].classList.add('lit'));
     linkEls.forEach(l => { if (links.has(l.init + '|' + (l.org || ''))) l.el.classList.add('lit'); });
@@ -974,7 +1049,9 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const no = D.orgs.filter(orgVisible).length, ni = D.initiatives.filter(initVisible).length;
     const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3 && (!HASC || state.member.size === CKEYS.length) && (!HASP || state.partner.size === PKEYS.length) && (!HASL || state.level.size === LKEYS.length) && (!HASO || state.open.size === OKEYS.length) && state.grade.size === GKEYS.length && state.dbLevel.size === DBORDER.length && state.dbSrc.size === SRCKEYS.length;
     const nd = DBS.filter(dbVisible).length;
-    document.getElementById('showing').textContent = state.view === 'db'
+    document.getElementById('showing').textContent = state.view === 'pub'
+      ? `Showing ${pubShown().length} of ${PUBS.length} publications, ${no} organisations and ${nd} OMOP databases.`
+      : state.view === 'db'
       ? (all ? `Showing everything: ${no} organisations, ${nd} OMOP databases.` : `Showing ${no} of ${D.orgs.length} organisations and ${nd} of ${DBS.length} OMOP databases.`)
       : (all ? `Showing everything: ${no} organisations, ${ni} initiatives.` : `Showing ${no} of ${D.orgs.length} organisations and ${ni} of ${D.initiatives.length} initiatives.`);
     document.getElementById('showAll').hidden = all;
@@ -1152,6 +1229,34 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     panel.append(h('p', 'sub', 'A ring around a database shows its second source type. Organisations keep their place on the rim.'));
     if (SHEET) { const p = h('p', 'sub'); const a = h('a', 'fb-inline', 'Know a database that is missing or wrong? Tell us in the feedback sheet \u2197'); a.href = SHEET; a.target = '_blank'; a.rel = 'noopener'; p.append(a); panel.append(p); }
   }
+  // A "Publications (n)" part in a side panel: the first few papers, a button for the rest.
+  function pubItem(p) {
+    const li = h('li'); const u = doiUrl(p);
+    if (u) { const a = h('a', 'fb-inline', p.title + ' \u2197'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.style.fontWeight = '500'; li.append(a); } else li.append(p.title);
+    li.append(h('small', null, [p.year, p.journal, INV[pInv(p)]].filter(Boolean).join(' \u00B7 '))); return li;
+  }
+  function addPubs(list, what) {
+    if (!HASPUB || !list.length) return;
+    const sec = h('div', 'publ');
+    sec.append(h('h3', null, (PUBX.panelTitle || 'Publications') + ' (' + list.length + ')'));
+    sec.append(h('p', 'sub', (what ? what + ' ' : '') + (PUBX.panelNote || 'Peer-reviewed, each checked in the paper itself.')));
+    const ul = h('ul'); const SH = 6; list.forEach((p, i) => { const li = pubItem(p); if (i >= SH) li.hidden = true; ul.append(li); }); sec.append(ul);
+    if (list.length > SH) { const b = h('button', 'linkish', 'Show all ' + list.length); b.type = 'button'; b.addEventListener('click', () => { ul.querySelectorAll('li[hidden]').forEach(li => { li.hidden = false; }); b.remove(); }); sec.append(b); }
+    const tg = panel.querySelector(':scope > .tags');
+    if (state.view === 'pub' && tg) tg.after(sec); else panel.append(sec);
+  }
+  function pubOverview() {
+    panel.append(h('h2', null, PUBX.title || 'Publications'));
+    const st = h('div', 'stats'); const stat = (n, l) => { const d = h('div', 'stat'); d.append(h('b', null, String(n)), h('span', null, l)); return d; };
+    const nd = PUBS.filter(p => pInv(p) === 'data').length;
+    st.append(stat(PUBS.length, 'peer-reviewed publications'), stat(nd, INVT.data), stat(PUBS.length - nd, INVT.authors));
+    panel.append(st);
+    panel.append(h('p', 'sub', PUBX.overview || 'The map shows how many papers each organisation and database is linked to: the bigger the bubble, the more papers. Click one for its papers; the list below the map has every paper, with filters.'));
+    const top = (title, items) => { if (!items.length) return; panel.append(h('h3', null, title)); const ul = h('ul', 'ptop'); items.forEach(([label, n, ref]) => { const li = h('li'); const b = h('button', 'linkish', label); b.type = 'button'; b.addEventListener('click', () => select(ref)); li.append(b, ' \u00B7 ' + n); ul.append(li); }); panel.append(ul); };
+    top(PUBX.topDbsTitle || 'Databases used most', DBS.map(x => [x.name, pubDbs(x.id).length, { kind: 'db', id: x.id }]).filter(r => r[1]).sort((a, b) => b[1] - a[1]).slice(0, 6));
+    top(PUBX.topOrgsTitle || 'Organisations with most papers', D.orgs.map(o => [o.name, pubOrgs(o.id).length, { kind: 'org', id: o.id }]).filter(r => r[1]).sort((a, b) => b[1] - a[1]).slice(0, 8));
+    const go = h('p', 'sub'); const a = h('a', 'fb-inline', 'Go to the list of publications \u2193'); a.href = '#pubList'; go.append(a); panel.append(go);
+  }
   function dbPanel(x) {
     panel.append(h('h2', null, x.name));
     const tg = h('div', 'tags'); const lp = h('span', 'pill'); lp.append(dbIcon(x.level), DBLEVEL[x.level].label); tg.append(lp);
@@ -1171,6 +1276,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       if (x.ref) row('Research notes', x.ref);
     } else row('Sources', x.ref);
     panel.append(dl);
+    addPubs(pubDbs(x.id), 'Papers that used this database as a data source.');
     const dbRow = dbRowLink(x) || SHEET;
     if (dbRow) toTop(reportP(dbRow, (FB.databasesSheet ? 'Something wrong about ' + x.label + '? Correct it in its row of the feedback sheet.' : 'Something wrong or missing about ' + x.label + '? Tell us in the feedback sheet.')));
     panel.append(clearBtn());
@@ -1223,6 +1329,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       panel.append(clearSearchBtn());
       return;
     }
+    if (!ref && state.view === 'pub') { pubOverview(); return; }
     if (!ref && state.view === 'db') { dbOverview(); return; }
     if (ref && ref.kind === 'db') { dbPanel(dbById[ref.id]); return; }
     if (!ref) {
@@ -1278,7 +1385,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       const dbs = orgDbs(o.id);
       if (dbs.length) {
         panel.append(h('h3', null, 'OMOP databases'));
-        const ul = h('ul'); dbs.forEach(x => { const li = h('li'); const b = h('button', 'linkish', x.name); b.type = 'button'; b.addEventListener('click', () => { if (state.view !== 'db') setView('db'); select({ kind: 'db', id: x.id }); }); li.append(b, ' \u00B7 ' + DBLEVEL[x.level].label); ul.append(li); }); panel.append(ul);
+        const ul = h('ul'); dbs.forEach(x => { const li = h('li'); const b = h('button', 'linkish', x.name); b.type = 'button'; b.addEventListener('click', () => { if (state.view === 'init') setView('db'); select({ kind: 'db', id: x.id }); }); li.append(b, ' \u00B7 ' + DBLEVEL[x.level].label); ul.append(li); }); panel.append(ul);
       }
       if (its.length) {
         // Grouped by activity: data networks first, then each initiative under its first support area.
@@ -1299,6 +1406,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
         panel.append(h('h3', null, 'Ideas from map v1 (not verified)'));
         o.ideas.forEach(i => { const d = h('div', 'idea'); d.append(h('span', null, i.type), h('div', null, i.text)); panel.append(d); });
       }
+      addPubs(pubOrgs(o.id), 'Papers with an author here, or that used a database held here.');
       toTop(fbLink(o.label, false, o.verify));
       panel.append(clearBtn());
       return;
@@ -1325,6 +1433,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (it.open) { panel.append(h('h3', null, 'Open question')); const qp = h('p', null, it.open); const qa = qAnswerLink(it); if (qa) qp.append(' ', qa); panel.append(qp); }
     panel.append(h('p', 'sub', 'Source: ' + it.source));
     { const lc = lastChk(it); if (lc) panel.append(lc); }
+    addPubs(pubInits(it.id), 'Papers that name this initiative.');
     toTop(fbLink(it.label, true, it.verify));
     panel.append(clearBtn());
   }
@@ -1392,7 +1501,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (Array.isArray(CFG.gradeDefault)) { GDEF = CFG.gradeDefault; state.grade.clear(); GDEF.forEach(k => state.grade.add(k)); if (CFG.gradeTrustedLabel) $id('showTrusted').textContent = CFG.gradeTrustedLabel; }
     const gc = $id('gradeChips');
     const gb = GKEYS.map(k => { const b = toggleChip(gc, state.grade, k, gradeTag(k), GL[k], 0); b.setAttribute('aria-pressed', String(state.grade.has(k))); return b; });
-    updGradeCounts = () => gb.forEach(b => { const k = b.dataset.key; const n = state.view === 'db' ? DBS.filter(x => x.grade === k).length : D.initiatives.filter(it => it.verify.grade === k).length; b.querySelector('.n').textContent = '(' + n + ')'; });
+    updGradeCounts = () => gb.forEach(b => { const k = b.dataset.key; const n = state.view !== 'init' ? DBS.filter(x => x.grade === k).length : D.initiatives.filter(it => it.verify.grade === k).length; b.querySelector('.n').textContent = '(' + n + ')'; });
     updGradeCounts();
     // Tick boxes beside Map view. Ticking one unticks the other; changing the A–E chips by hand unticks both.
     $id('viewSwitch').hidden = false; $id('trustBox').hidden = false;
@@ -1435,13 +1544,15 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     $id('viewSwitch').hidden = false;
     const lc = $id('dbLevelChips'); DBORDER.forEach(k => toggleChip(lc, state.dbLevel, k, dbIcon(k), DBLEVEL[k].label, DBS.filter(x => x.level === k).length));
     const sc = $id('dbSrcChips'); SRCKEYS.forEach(k => toggleChip(sc, state.dbSrc, k, srcDot(k), SRC[k].label, DBS.filter(x => x.sources.includes(k)).length));
+    if (HASPUB) document.querySelector('#viewSwitch .vbtn[data-view="pub"]').hidden = false;
     document.querySelectorAll('#viewSwitch .vbtn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
     if (CFG.dbNewBadge) { const b = document.querySelector('#viewSwitch .vbtn[data-view="db"]'); const t = h('span', 'newbadge', CFG.dbNewBadge); t.setAttribute('aria-hidden', 'true'); b.append(t); b.setAttribute('aria-label', 'OMOP databases (' + CFG.dbNewBadge + ')'); }
     if (CFG.dbNewNote) { const n = h('span', 'newnote'); n.append(h('b', null, '\u2190 ' + (CFG.dbNewBadge || 'New') + ' ')); n.append(document.createTextNode(CFG.dbNewNote)); $id('viewSwitch').append(n); }
   }
   function setView(v) {
-    state.view = v; svg.classList.toggle('dbv', v === 'db'); document.body.classList.toggle('dbview', v === 'db');
-    $id('statusRow').classList.toggle('more', v === 'db'); // in the databases view OMOP status sits under "Show more filters"
+    state.view = v; const dbm = v !== 'init'; svg.classList.toggle('dbv', dbm); document.body.classList.toggle('dbview', dbm);
+    svg.classList.toggle('pubv', v === 'pub'); document.body.classList.toggle('pubview', v === 'pub'); updPubMap();
+    $id('statusRow').classList.toggle('more', dbm); // in the databases view OMOP status sits under "Show more filters"
     document.querySelectorAll('#viewSwitch .vbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
     state.sel = null; updGradeCounts(); if (qIn.value) runSearch(qIn.value); applyFilters(); restore(); renderPanel();
   }
@@ -1501,7 +1612,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     $id('showAll').addEventListener('click', () => { box.querySelectorAll('.sbtn').forEach(o => o.setAttribute('aria-pressed', 'false')); note.textContent = ''; });
   })();
 
-  var onCardsFiltered = null, onDbCardsFiltered = null;
+  var onCardsFiltered = null, onDbCardsFiltered = null, pubChanged = () => {};
   const cards = $id('cards');
   // Cards run from high to low confidence score (unscored last); ties keep data order.
   const scoreOf = it => (typeof it.verify.score === 'number' ? it.verify.score : -1);
@@ -1556,7 +1667,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       fact('Size', x.size); fact('Networks', x.networks); fact('Studies with results', x.studies);
       const row = dbRowLink(x);
       if (row) c.append(reportP(row, 'Opens its row in the feedback sheet', 'cfb'));
-      const open = () => { if (state.view !== 'db') setView('db'); nextFrom = c; select({ kind: 'db', id: x.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+      const open = () => { if (state.view === 'init') setView('db'); nextFrom = c; select({ kind: 'db', id: x.id }); document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
       c.addEventListener('click', open);
       c.addEventListener('keydown', e => { if (e.target !== c) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
       dbCards.append(c);
@@ -1575,6 +1686,99 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     };
     dbMore.addEventListener('click', () => { dbOpen = !dbOpen; onDbCardsFiltered(); if (!dbOpen) dbCards.scrollIntoView({ block: 'nearest' }); });
     onDbCardsFiltered();
+  }
+  // Publications list (optional: a #pubList element in the region's sections): filters, papers per year, one row per paper.
+  const pubBox = $id('pubList');
+  if (pubBox && !HASPUB) pubBox.closest('section')?.remove();
+  if (pubBox && HASPUB) {
+    const tools = h('div', 'pubtools'); tools.setAttribute('role', 'group'); tools.setAttribute('aria-label', 'Filter the publications');
+    const field = (label, ctl) => { const l = h('label'); l.append(label, ctl); tools.append(l); return ctl; };
+    const q = field('Title or journal', h('input')); q.type = 'search'; q.placeholder = 'e.g. cancer, vaccine';
+    const sel = (label, key, opts) => { const s = h('select'); s.append(new Option('All', '')); opts.forEach(([v, t]) => s.append(new Option(t, v))); field(label, s); s.addEventListener('change', () => { pubF[key] = s.value; pubChanged(); }); return s; };
+    const uniq = (f) => [...new Set(PUBS.map(f).filter(Boolean))];
+    const years = uniq(p => p.year).sort((a, b) => b - a);
+    const ySel = sel('Year', 'year', years.map(y => [String(y), String(y)]));
+    sel('Type', 'type', uniq(p => p.type).sort().map(t => [t, t]));
+    sel('Involvement', 'inv', [['data', INV.data], ['authors', INV.authors]]);
+    sel('Database', 'db', DBS.filter(x => pubDbs(x.id).length).map(x => [x.id, x.label + ' (' + pubDbs(x.id).length + ')']));
+    sel('Organisation', 'org', D.orgs.filter(o => pubOrgs(o.id).length).sort((a, b) => a.label.localeCompare(b.label)).map(o => [o.id, o.label + ' (' + pubOrgs(o.id).length + ')']));
+    sel('Initiative', 'init', D.initiatives.filter(it => pubInits(it.id).length).map(it => [it.id, it.label + ' (' + pubInits(it.id).length + ')']));
+    const reset = h('button', 'linkish', 'Clear filters'); reset.type = 'button'; tools.append(reset);
+    reset.addEventListener('click', () => { Object.keys(pubF).forEach(k => { pubF[k] = ''; }); q.value = ''; tools.querySelectorAll('select').forEach(s => { s.value = ''; }); pubChanged(); });
+    q.addEventListener('input', () => { pubF.q = pubNorm(q.value.trim()); pubChanged(); });
+    const count = h('p', 'pubcount'); count.setAttribute('aria-live', 'polite');
+    const legend = h('div', 'publegend');
+    const chart = h('div', 'pubchart'); const tip = h('div', 'pubtip'); tip.hidden = true;
+    const list = h('ol', 'publist');
+    const more = h('button', 'cardsmore'); more.type = 'button'; more.setAttribute('aria-controls', 'pubList');
+    let open = false; const SHOWN = 25;
+    pubBox.append(tools, count, legend, chart, list, more);
+    more.addEventListener('click', () => { open = !open; drawList(); if (!open) list.scrollIntoView({ block: 'nearest' }); });
+    const onMap = ref => { if (state.view !== 'pub') setView('pub'); select(ref); $id('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    const Y0 = Math.min(...years), Y1 = Math.max(...years);
+    function drawChart(ps) {
+      const W = 720, H = 190, L = 34, B = 24, T = 8, n = Y1 - Y0 + 1, bw = (W - L - 6) / n;
+      const by = {}; for (let y = Y0; y <= Y1; y++) by[y] = { data: 0, authors: 0 };
+      ps.forEach(p => { by[p.year][pInv(p)]++; });
+      const max = Math.max(1, ...Object.values(by).map(v => v.data + v.authors));
+      const stepv = max <= 5 ? 1 : max <= 10 ? 2 : max <= 25 ? 5 : max <= 50 ? 10 : 20, top = Math.ceil(max / stepv) * stepv;
+      const yy = v => T + (H - T - B) * (1 - v / top);
+      const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.setAttribute('role', 'img');
+      s.setAttribute('aria-label', 'Publications per year, ' + Y0 + ' to ' + Y1 + ', split into ' + INV.data + ' and ' + INV.authors + '. ' + Object.entries(by).filter(([, v]) => v.data + v.authors).map(([y, v]) => y + ': ' + (v.data + v.authors)).join('; '));
+      for (let v = 0; v <= top; v += stepv) { el('line', { x1: L, x2: W - 4, y1: yy(v), y2: yy(v), class: 'grid' }, s); const t = el('text', { x: L - 6, y: yy(v) + 4, 'text-anchor': 'end', class: 'axis' }, s); t.textContent = v; }
+      const every = n > 14 ? (n > 24 ? 5 : 2) : 1;
+      Object.entries(by).forEach(([y, v], i) => {
+        const x = L + i * bw + 2, w = Math.max(2, bw - 4), g = el('g', { class: 'bar', tabindex: 0, role: 'button' }, s);
+        g.setAttribute('aria-label', `${y}: ${v.data + v.authors} publications, ${v.data} ${INVT.data}, ${v.authors} ${INVT.authors}. Click to show only ${y}.`);
+        el('rect', { x: L + i * bw, y: T, width: bw, height: H - T - B, fill: 'transparent', class: 'hit' }, g);
+        let base = 0;
+        [['data', v.data], ['authors', v.authors]].forEach(([k, c]) => { if (!c) return; const y0 = yy(base), y1 = yy(base + c); el('rect', { x, y: y1 + (base ? 0 : 0), width: w, height: Math.max(0, y0 - y1 - (base ? 2 : 0)), rx: 2, fill: INVC[k] }, g); base += c; });
+        if ((+y - Y0) % every === 0 || +y === Y1) { const t = el('text', { x: x + w / 2, y: H - 8, 'text-anchor': 'middle', class: 'axis' }, s); t.textContent = y; }
+        const show = () => { tip.hidden = false; tip.textContent = `${y}: ${v.data + v.authors} (${v.data} ${INVT.data}, ${v.authors} ${INVT.authors})`; const r = s.getBoundingClientRect(), k = r.width / W; tip.style.left = ((x + w / 2) * k) + 'px'; tip.style.top = (yy(v.data + v.authors) * k) + 'px'; };
+        g.addEventListener('mouseenter', show); g.addEventListener('focus', show);
+        g.addEventListener('mouseleave', () => { tip.hidden = true; }); g.addEventListener('blur', () => { tip.hidden = true; });
+        const pick = () => { const val = pubF.year === y ? '' : y; pubF.year = val; ySel.value = val; pubChanged(); };
+        g.addEventListener('click', pick); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      });
+      chart.replaceChildren(s, tip);
+    }
+    function drawList() {
+      const ps = pubShown();
+      list.replaceChildren();
+      ps.forEach((p, i) => {
+        const li = h('li'); if (!open && i >= SHOWN) li.classList.add('collapsed');
+        const t = h('div', 'pt'); const u = doiUrl(p);
+        if (u) { const a = h('a', null, p.title + ' \u2197'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; t.append(a); } else t.append(p.title);
+        const m = h('div', 'pm'); const inv = h('span', 'pinv'); const ic = h('i'); ic.style.background = INVC[pInv(p)]; inv.append(ic, INV[pInv(p)]);
+        m.append(h('span', null, String(p.year)), h('span', null, p.journal || ''), h('span', null, p.type || ''), inv);
+        if (p.read === 'abstract only') m.append(h('span', null, 'checked in the abstract only'));
+        const ch = h('div', 'pchips');
+        const chip = (label, cls, ref, tipText) => { const b = h('button', 'pchip ' + cls, label); b.type = 'button'; b.title = tipText; b.addEventListener('click', () => onMap(ref)); ch.append(b); };
+        pLinks(p, 'dbs').forEach(id => dbById[id] && chip(dbById[id].label, 'db', { kind: 'db', id }, 'Data source: ' + dbById[id].name + '. Show it on the map.'));
+        pLinks(p, 'orgs').forEach(id => orgById[id] && chip(orgById[id].label, 'org', { kind: 'org', id }, 'Author organisation: ' + orgById[id].name + '. Show it on the map.'));
+        pLinks(p, 'inits').forEach(id => initById[id] && chip(initById[id].label, 'init', { kind: 'init', id }, 'Initiative: ' + initById[id].label));
+        li.append(t, m); if (ch.children.length) li.append(ch);
+        if (p.evidence || p.other || p.note) {
+          const d = h('details'); d.append(h('summary', null, PUBX.evidenceLabel || 'How we checked'));
+          if (p.evidence) d.append(h('p', null, p.evidence));
+          if (p.other) d.append(h('p', null, (PUBX.otherLabel || 'Also involved, not on the map') + ': ' + p.other));
+          if (p.note) d.append(h('p', null, p.note));
+          d.append(h('p', null, 'Read: ' + (p.read || 'full text') + (p.checked ? ', ' + p.checked : '') + '.'));
+          if (FB.publicationsSheet) { const n = D.publications.indexOf(p) + 2; const a = h('a', 'fb-inline', (FB.reportLabel || 'Report an error') + ' \u2197'); a.href = FB.publicationsSheet + '&range=A' + n; a.target = '_blank'; a.rel = 'noopener'; d.append(a); }
+          li.append(d);
+        }
+        list.append(li);
+      });
+      more.style.display = ps.length <= SHOWN ? 'none' : '';
+      more.textContent = open ? 'Show fewer publications' : 'Show all ' + ps.length + ' publications';
+      more.setAttribute('aria-expanded', String(open));
+      const nd = ps.filter(p => pInv(p) === 'data').length;
+      count.textContent = (ps.length === PUBS.length ? 'All ' : ps.length + ' of ') + PUBS.length + ' publications: ' + nd + ' ' + INVT.data + ', ' + (ps.length - nd) + ' ' + INVT.authors + '.';
+      legend.replaceChildren(...['data', 'authors'].map(k => { const sp = h('span'); const i = h('i'); i.style.background = INVC[k]; sp.append(i, INV[k] + ' (' + ps.filter(p => pInv(p) === k).length + ')'); return sp; }));
+      drawChart(ps);
+    }
+    pubChanged = () => { drawList(); updPubMap(); if (state.view === 'pub') applyFilters(); };
+    drawList();
   }
   const qs = $id('questions');
   // With feedback.questionsSheet set, each question links to its own row there (row n+1, answer in column D).

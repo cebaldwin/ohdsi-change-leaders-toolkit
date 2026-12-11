@@ -29,6 +29,8 @@ A region folder holds:
     sections.html   sections below the map (cards per sector, initiatives, open questions, ...)
     footer.html     sources
     logo.svg        optional: the node's logo, shown faintly in the centre of the map
+    publications.json  optional: peer-reviewed papers linked to the map's databases, organisations and
+                    initiatives; adds a "Publications" map view and fills a #pubList element in sections.html
 
 The output is one self-contained HTML file (it only loads fonts from Google Fonts).
 
@@ -151,6 +153,49 @@ def check(data, cfg):
     return errs
 
 
+def load_publications(region_dir, data):
+    """Read the optional publications.json ({"papers": [...]}) and check it against data.json.
+
+    Each paper: id, title, year (int), doi or url, and links {"dbs": [...], "orgs": [...], "inits": [...]}
+    naming database, organisation and initiative ids. links.dbs = the region's data used in the study;
+    links.orgs = organisations of the region among the authors' affiliations; at least one of the two.
+    Optional: journal, type, omop, pmid, evidence, read ("full text" or "abstract only"), checked, other, note.
+    """
+    f = Path(region_dir) / "publications.json"
+    if not f.exists():
+        return [], []
+    raw = json.loads(f.read_text(encoding="utf-8"))
+    papers = raw["papers"] if isinstance(raw, dict) else raw
+    errs, seen = [], set()
+    ids = {"dbs": {x["id"] for x in data.get("databases", [])}, "orgs": {o["id"] for o in data.get("orgs", [])},
+           "inits": {i["id"] for i in data.get("initiatives", [])}}
+    for p in papers:
+        where = f"publication {p.get('id')!r}"
+        for k in ("id", "title", "year", "links"):
+            if k not in p:
+                errs.append(f"{where}: missing '{k}'")
+        if p.get("id") in seen:
+            errs.append(f"{where}: duplicate id")
+        seen.add(p.get("id"))
+        if not isinstance(p.get("year"), int):
+            errs.append(f"{where}: year must be a whole number")
+        if not (p.get("doi") or str(p.get("url", "")).startswith("https://")):
+            errs.append(f"{where}: needs a doi or an https url")
+        links = p.get("links") or {}
+        for k, v in links.items():
+            if k not in ids:
+                errs.append(f"{where}: links.{k} is unknown; use dbs, orgs or inits")
+                continue
+            for x in v:
+                if x not in ids[k]:
+                    errs.append(f"{where}: links.{k} {x!r} is not on the map")
+        if not (links.get("dbs") or links.get("orgs")):
+            errs.append(f"{where}: needs links.dbs (data used) or links.orgs (author organisations)")
+        if p.get("read") not in (None, "full text", "abstract only"):
+            errs.append(f"{where}: read must be 'full text' or 'abstract only'")
+    return papers, errs
+
+
 def logo_markup(path, box=None):
     """Turn an SVG file into a nested <svg> centred on the hub (74 x 74 units unless hub.logoBox says otherwise)."""
     s = path.read_text(encoding="utf-8")
@@ -233,6 +278,10 @@ def build(region_dir, out=None, overlay=None):
     cfg = {**json.loads(read_part(region_dir, "region.json", ov)), **ov.get("__region__", {})}
     data = patch_data(json.loads(read_part(region_dir, "data.json", ov)), ov.get("__data__", {}))
     errs = check(data, cfg)
+    pubs, perrs = load_publications(region_dir, data)
+    errs += perrs
+    if pubs:
+        data["publications"] = pubs
     if errs:
         print("Problems in the region files:", *errs, sep="\n  - ", file=sys.stderr)
         sys.exit(1)
@@ -244,6 +293,10 @@ def build(region_dir, out=None, overlay=None):
     t = TEMPLATE.read_text(encoding="utf-8")
     fills = {
         "{{PAGE_TITLE}}": html.escape(cfg["pageTitle"]),
+        "{{SEARCH_META}}": html.escape(cfg.get("searchMeta") or (
+            f"{cfg['title']}: an interactive map of the organisations, initiatives and OMOP databases involved, "
+            "linked to their sources. Filter, search and click a bubble to read the facts; switch between the "
+            "initiatives, databases" + (" and publications" if data.get("publications") else "") + " views."), quote=True),
         "{{EYEBROW}}": html.escape(cfg.get("eyebrow", "")),
         "{{TITLE}}": html.escape(cfg["title"]),
         "{{BYLINE}}": f'<p class="byline">{cfg["byline"]}</p>' if cfg.get("byline") else "",
@@ -267,7 +320,8 @@ def build(region_dir, out=None, overlay=None):
     out = Path(out) if out else HERE / "dist" / f"{region_dir.name}.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(t, encoding="utf-8")
-    print(f"Built {out} ({len(data['orgs'])} organisations, {len(data['initiatives'])} initiatives)")
+    print(f"Built {out} ({len(data['orgs'])} organisations, {len(data['initiatives'])} initiatives"
+          + (f", {len(pubs)} publications" if pubs else "") + ")")
     return out
 
 

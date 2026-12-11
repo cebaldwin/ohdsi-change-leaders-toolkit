@@ -7,6 +7,12 @@ would notice gets a line under "Unreleased" in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- Map: an optional third view, **Publications** (`publications.json` in a region folder): bubbles sized by
+  the number of papers per organisation and database, a "Publications (n)" part in the side panels, and a
+  filterable list of papers below the map with a papers-per-year chart, split into "data used" and "authors only".
+
 ## [0.1.0] - 2026-12-10
 
 First public version: everything from 5 to 10 December 2026.
