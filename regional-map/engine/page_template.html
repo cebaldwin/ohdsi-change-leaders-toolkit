@@ -263,8 +263,8 @@ svg:not(.pubv) .pubonly { display: none; }
 .panel ul.ptop .linkish { display: inline; white-space: normal; }
 .panel .publ li small { display: block; color: var(--muted); font-size: 12px; }
 .panel .publ li small.pau { color: var(--ink); }
-.dbring { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 5; }
-.dbring-label { font: 600 11px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; fill: var(--muted); }
+.dbring { fill: none; stroke: color-mix(in srgb, var(--navy) 40%, var(--line)); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.dbring-label { font: 700 13px/1 var(--font-label); letter-spacing: .07em; text-transform: uppercase; fill: var(--navy); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
 .srcdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .dbfacts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0; font-size: 14px; }
 .dbfacts dt { font-weight: 600; color: var(--muted); }
