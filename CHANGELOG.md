@@ -13,6 +13,10 @@ would notice gets a line under "Unreleased" in the same commit.
   the number of papers per organisation and database, a "Publications (n)" part in the side panels, and a
   filterable list of papers below the map with a papers-per-year chart, split into "data used" and "authors only".
 
+### Changed
+
+- Map: the view switch stands out more: the buttons sit in a lightly tinted panel and the selected view is filled in the accent colour.
+
 ## [0.1.0] - 2026-12-10
 
 First public version: everything from 5 to 10 December 2026.
