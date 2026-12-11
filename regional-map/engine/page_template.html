@@ -788,7 +788,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   const orgCards = o => (CARDS_BY_ORG[o.id] || CARDS_BY_CAT[o.cat] || []).filter(k => CARDS[k]);
   function cardLink(k) {
     const a = document.createElement('a'); a.className = 'bclink' + (k === '00' ? ' blank' : ''); a.href = CARDS[k].url;
-    a.target = '_blank'; a.rel = 'noopener'; a.textContent = CARDS[k].label + ' \u2197'; return a;
+    a.textContent = CARDS[k].label + ' \u2197'; return a;
   }
   const areaVar = id => `var(--a-${id})`;
   const areaLabel = id => D.areas.find(a => a.id === id).label;
@@ -1268,7 +1268,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (studs.length) box.append(line(PT.studiesLabel || 'Initiatives with OMOP studies', studs));
     if (!nets.length && !studs.length) box.append(h('p', null, PT.noStudies || 'OMOP work known, but no data network or study initiative on the map yet.'));
     const dh = h('p'); dh.append(h('b', null, (PT.dataLabel || 'Data held') + ': '), PT.dataUnknown || 'not on the map yet.');
-    const row = o.verify && o.verify.sheet; if (row || SHEET) { const a = h('a', 'fb-inline', PT.dataAsk || 'Know what data they hold? Add it in the feedback sheet \u2197'); a.href = row || SHEET; a.target = '_blank'; a.rel = 'noopener'; dh.append(' ', a); }
+    const row = o.verify && o.verify.sheet; if (row || SHEET) { const a = h('a', 'fb-inline', PT.dataAsk || 'Know what data they hold? Add it in the feedback sheet \u2197'); a.href = row || SHEET; dh.append(' ', a); }
     box.append(dh);
     const k = cKey(o), ap = h('p'); ap.append(h('b', null, (PT.approachLabel || 'How to approach') + ': '),
       k === 'member' ? (PT.approachMember || 'through a member of the node: ask the node coordinators for an introduction.')
@@ -1280,7 +1280,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   }
   function phasePill(it) { const p = h('span', 'pill phpill ph-' + it.phase); p.append(h('i'), it.status); const ph = { running: 'Running', planned: 'Planned or starting', ended: 'Completed or ended' }[it.phase]; if (ph) p.title = (TX.phaseTitle || 'Phase') + ': ' + ph; return p; }
   function lastChk(it) { const d = lastRead(it); return d ? h('p', 'lastchk', (TX.lastChecked || 'Sources last checked') + ': ' + d) : null; }
-  function extLink(text, u) { if (typeof u !== 'string' || !/^https:\/\//.test(u)) return null; const a = h('a', 'fb-inline', text + ' ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; }
+  function extLink(text, u) { if (typeof u !== 'string' || !/^https:\/\//.test(u)) return null; const a = h('a', 'fb-inline', text + ' ↗'); a.href = u; return a; }
   function openLine(it, full) {
     if (!it.openTo) return null;
     const o = it.openTo, k = oKey(it), p = h('p', 'opento');
@@ -1337,7 +1337,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const ul = h('ul', 'gsrc');
     basis.forEach(b => {
       const li = h('li'); li.append(gradeTag(b.g), ' ');
-      if (typeof b.u === 'string' && /^https:\/\//.test(b.u)) { const a = h('a', null, b.s); a.href = b.u; a.target = '_blank'; a.rel = 'noopener'; li.append(a); } else li.append(b.s);
+      if (typeof b.u === 'string' && /^https:\/\//.test(b.u)) { const a = h('a', null, b.s); a.href = b.u; li.append(a); } else li.append(b.s);
       if (b.r) { const c = h('span', 'chk', '\u2713 grade checked'); c.title = 'People reviewed this source and agreed its grade (' + b.r + ').'; li.append(c); }
       if (FG[b.g] && FG[b.g].weak) li.classList.add('weakfact'); ul.append(li);
     });
@@ -1367,7 +1367,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       sc.append(t, bar); if (Array.isArray(v.basis) && v.basis.length) sc.append(srcList(v.basis)); if (v.scoreWhy) sc.append(h('p', 'sub', v.scoreWhy)); d.append(sc);
     }
     if (v.approved) d.append(h('p', null, ((CFG.verify && CFG.verify.approvedText) || 'High confidence (since {date}): scored 95% or higher, with an official or peer-reviewed source and nothing left to confirm.').replace('{date}', v.approved.date).replace('{score}', v.approved.score)));
-    if (v.sheet) { const p = h('p'); const a = h('a', null, (v.level === 'confirmed' ? 'Something changed? Update ' : 'Know ' ) + name + (v.level === 'confirmed' ? '' : '? Confirm or correct it') + ' in its row of the feedback sheet \u2197'); a.href = v.sheet; a.target = '_blank'; a.rel = 'noopener'; p.append(a); d.append(p); }
+    if (v.sheet) { const p = h('p'); const a = h('a', null, (v.level === 'confirmed' ? 'Something changed? Update ' : 'Know ' ) + name + (v.level === 'confirmed' ? '' : '? Confirm or correct it') + ' in its row of the feedback sheet \u2197'); a.href = v.sheet; p.append(a); d.append(p); }
     return d;
   }
   function renderProgress() {
@@ -1398,12 +1398,12 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   // initiative, the correction (L) for an organisation. Without a row link it opens the tab.
   const rowLink = (v, col) => (v && v.sheet) ? (/&range=[A-Z]+\d+$/.test(v.sheet) ? v.sheet.replace(/&range=[A-Z]+(\d+)$/, '&range=' + col + '$1') : v.sheet) : null;
   // feedback.reportLabel: text of the "Report an error" button on every card and panel.
-  function reportP(href, hint, cls) { const p = h('p', 'rep' + (cls ? ' ' + cls : '')); const a = h('a', 'report'); a.append(h('span', 'flag', '\u2691'), (FB.reportLabel || 'Report an error') + ' \u2197'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.title = hint; a.addEventListener('click', e => e.stopPropagation()); p.append(a); if (hint) p.append(h('span', 'hint', hint)); return p; }
+  function reportP(href, hint, cls) { const p = h('p', 'rep' + (cls ? ' ' + cls : '')); const a = h('a', 'report'); a.append(h('span', 'flag', '\u2691'), (FB.reportLabel || 'Report an error') + ' \u2197'); a.href = href; a.title = hint; a.addEventListener('click', e => e.stopPropagation()); p.append(a); if (hint) p.append(h('span', 'hint', hint)); return p; }
   // In a panel the button goes right under the title and tags, so it is seen before the details.
   function toTop(p) { const tg = panel.querySelector(':scope > .tags'); if (tg) tg.after(p); else panel.append(p); }
   function fbLink(name, isInit, v) { const row = rowLink(v, isInit ? 'M' : 'L'); if (!SHEET && !row) return document.createTextNode(''); return reportP(row || (isInit ? SHEET_INITS : SHEET), isInit ? 'Something wrong or missing about ' + name + '? Fix it, its stakeholders and colours in its row of the feedback sheet.' : 'Something wrong about ' + name + '? Correct it in its row of the feedback sheet.'); }
   // The open-questions tab lists questions in map order from row 2; this finds an initiative's row there.
-  function qAnswerLink(it) { if (!FB.questionsSheet) return null; const n = D.initiatives.filter(x => x.open).indexOf(it) + 1; if (!n) return null; const a = h('a', 'fb-inline qans', 'Answer \u2197'); a.href = FB.questionsSheet + '&range=D' + (n + 1); a.target = '_blank'; a.rel = 'noopener'; a.title = 'Answer this question in the feedback sheet'; return a; }
+  function qAnswerLink(it) { if (!FB.questionsSheet) return null; const n = D.initiatives.filter(x => x.open).indexOf(it) + 1; if (!n) return null; const a = h('a', 'fb-inline qans', 'Answer \u2197'); a.href = FB.questionsSheet + '&range=D' + (n + 1); a.title = 'Answer this question in the feedback sheet'; return a; }
   function dbOverview() {
     panel.append(h('h2', null, 'OMOP databases'));
     const st = h('div', 'stats');
@@ -1417,12 +1417,12 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     panel.append(h('h3', null, 'Source data (colour)'));
     const sv = h('div', 'legend'); SRCKEYS.forEach(k => { const d = h('div'); d.append(srcDot(k), SRC[k].label + ' (' + DBS.filter(x => x.sources.includes(k)).length + ')'); sv.append(d); }); panel.append(sv);
     panel.append(h('p', 'sub', 'A ring around a database shows its second source type. Organisations keep their place on the rim.'));
-    if (SHEET) { const p = h('p', 'sub'); const a = h('a', 'fb-inline', 'Know a database that is missing or wrong? Tell us in the feedback sheet \u2197'); a.href = SHEET; a.target = '_blank'; a.rel = 'noopener'; p.append(a); panel.append(p); }
+    if (SHEET) { const p = h('p', 'sub'); const a = h('a', 'fb-inline', 'Know a database that is missing or wrong? Tell us in the feedback sheet \u2197'); a.href = SHEET; p.append(a); panel.append(p); }
   }
   // A "Publications (n)" part in a side panel: the first few papers, a button for the rest.
   function pubItem(p) {
     const li = h('li'); const u = doiUrl(p);
-    if (u) { const a = h('a', 'fb-inline', p.title + ' \u2197'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.style.fontWeight = '500'; li.append(a); } else li.append(p.title);
+    if (u) { const a = h('a', 'fb-inline', p.title + ' \u2197'); a.href = u; a.style.fontWeight = '500'; li.append(a); } else li.append(p.title);
     const au = p.authors || []; if (au.length) { const sm = h('small', 'pau'); au.slice(0, 3).forEach((n, i) => { if (i) sm.append(', '); sm.append(authorName(p, i, false)); }); if (au.length > 3) sm.append(' and ' + (au.length - 3) + ' more'); li.append(sm); }
     li.append(h('small', null, [p.year, p.journal, INV[pInv(p)]].filter(Boolean).join(' \u00B7 '))); return li;
   }
@@ -1529,7 +1529,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       panel.append(sec);
     }
     addPubs((s.papers || []).map(id => pubById[id]).filter(Boolean), STX.papersNote || 'Papers from this study.');
-    { const sr = stRowLink(s); if (sr) { const p = h('p', 'sub'); const a = h('a', 'fb-inline', (STX.reportText || 'Something wrong about this study? Correct it in its row of the feedback sheet.') + ' \u2197'); a.href = sr; a.target = '_blank'; a.rel = 'noopener'; p.append(a); panel.append(p); } }
+    { const sr = stRowLink(s); if (sr) { const p = h('p', 'sub'); const a = h('a', 'fb-inline', (STX.reportText || 'Something wrong about this study? Correct it in its row of the feedback sheet.') + ' \u2197'); a.href = sr; p.append(a); panel.append(p); } }
     panel.append(clearBtn());
   }
   function studyOverview() {
@@ -1673,7 +1673,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       if (!HASM && cKey(o) === 'engaged' && CN.engagedText) panel.append(h('p', 'mline', CN.engagedText));
       if (HASM) {
         const ml = h('p', 'mline' + (o.member ? '' : ' no'), o.member ? MB.yes : (isEng(o) && CN.engagedNoMemberText) ? CN.engagedNoMemberText : MB.no);
-        if (!o.member) { const row = rowLink(o.verify, 'L'); if (row || SHEET) { const a = h('a', 'fb-inline', 'Tell us in its row of the feedback sheet \u2197'); a.href = row || SHEET; a.target = '_blank'; a.rel = 'noopener'; ml.append(' ', a); } }
+        if (!o.member) { const row = rowLink(o.verify, 'L'); if (row || SHEET) { const a = h('a', 'fb-inline', 'Tell us in its row of the feedback sheet \u2197'); a.href = row || SHEET; ml.append(' ', a); } }
         panel.append(ml);
       }
       panel.append(verifyBox(o.verify, o.label));
@@ -2085,7 +2085,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       ps.forEach((p, i) => {
         const li = h('li'); if (!open && i >= SHOWN) li.classList.add('collapsed');
         const t = h('div', 'pt'); const u = doiUrl(p);
-        if (u) { const a = h('a', null, p.title + ' \u2197'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; t.append(a); } else t.append(p.title);
+        if (u) { const a = h('a', null, p.title + ' \u2197'); a.href = u; t.append(a); } else t.append(p.title);
         const m = h('div', 'pm'); const inv = h('span', 'pinv'); const ic = h('i'); ic.style.background = INVC[pInv(p)]; inv.append(ic, INV[pInv(p)]);
         m.append(h('span', null, String(p.year)), h('span', null, p.journal || ''), h('span', null, p.type || ''), inv);
         if (p.read === 'abstract only') m.append(h('span', null, 'checked in the abstract only'));
@@ -2101,7 +2101,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
           if (p.other) d.append(h('p', null, (PUBX.otherLabel || 'Also involved, not on the map') + ': ' + p.other));
           if (p.note) d.append(h('p', null, p.note));
           d.append(h('p', null, 'Read: ' + (p.read || 'full text') + (p.checked ? ', ' + p.checked : '') + '.'));
-          if (FB.publicationsSheet) { const n = D.publications.indexOf(p) + 2; const a = h('a', 'fb-inline', (FB.reportLabel || 'Report an error') + ' \u2197'); a.href = FB.publicationsSheet + '&range=A' + n; a.target = '_blank'; a.rel = 'noopener'; d.append(a); }
+          if (FB.publicationsSheet) { const n = D.publications.indexOf(p) + 2; const a = h('a', 'fb-inline', (FB.reportLabel || 'Report an error') + ' \u2197'); a.href = FB.publicationsSheet + '&range=A' + n; d.append(a); }
           li.append(d);
         }
         list.append(li);
@@ -2162,7 +2162,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       ss.forEach((s, i) => {
         const li = h('li'); if (!open && i >= SHOWN) li.classList.add('collapsed');
         const t = h('div', 'pt'); const u = stUrl(s);
-        if (u) { const a = h('a', null, s.title + ' \u2197'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; t.append(a); } else t.append(s.title);
+        if (u) { const a = h('a', null, s.title + ' \u2197'); a.href = u; t.append(a); } else t.append(s.title);
         const m = h('div', 'pm'); m.append(stPill(s));
         [s.year ? String(s.year) : '', s.count ? s.count + ' ' + (STX.studiesWord || 'studies') : '', s.type || '', (s.network || []).join(', '),
           (s.lead || {}).orgs && s.lead.orgs.length ? (STX.leadLabel || 'Led by') + ' ' + s.lead.orgs.map(o => orgById[o] ? orgById[o].label : o).join(', ') : (s.lead || {}).text ? (STX.leadLabel || 'Led by') + ' ' + s.lead.text : ''].filter(Boolean).forEach(x => m.append(h('span', null, x)));
@@ -2182,7 +2182,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
           if (s.note) d.append(h('p', null, s.note));
           if ((s.members || []).length) { const ul = h('ul'); s.members.forEach(x => { const l2 = h('li'); l2.append(extLink(x.title, x.u) || x.title); ul.append(l2); }); d.append(ul); }
           if (s.checked) d.append(h('p', null, (STX.checkedLabel || 'Checked') + ' ' + s.checked + (s.grade ? ', ' + (STX.gradeWord || 'source grade') + ' ' + s.grade : '') + '.'));
-          { const sr = stRowLink(s); if (sr) { const a = h('a', 'fb-inline', (FB.reportLabel || 'Report an error') + ' \u2197'); a.href = sr; a.target = '_blank'; a.rel = 'noopener'; d.append(a); } }
+          { const sr = stRowLink(s); if (sr) { const a = h('a', 'fb-inline', (FB.reportLabel || 'Report an error') + ' \u2197'); a.href = sr; d.append(a); } }
           li.append(d);
         }
         list.append(li);
@@ -2198,7 +2198,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   const qs = $id('questions');
   // With feedback.questionsSheet set, each question links to its own row there (row n+1, answer in column D).
   const QSHEET = FB.questionsSheet; let qn = 0;
-  const qAnswer = li => { qn++; if (!QSHEET) return; const a = h('a', 'fb-inline qans', 'Answer \u2197'); a.href = QSHEET + '&range=D' + (qn + 1); a.target = '_blank'; a.rel = 'noopener'; a.title = 'Answer question ' + qn + ' in the feedback sheet'; li.append(' ', a); };
+  const qAnswer = li => { qn++; if (!QSHEET) return; const a = h('a', 'fb-inline qans', 'Answer \u2197'); a.href = QSHEET + '&range=D' + (qn + 1); a.title = 'Answer question ' + qn + ' in the feedback sheet'; li.append(' ', a); };
   D.initiatives.filter(it => it.open).forEach(it => { const li = h('li'); const b = h('b', null, it.label + ': '); li.append(b, it.open); qAnswer(li); qs.append(li); });
   (CFG.extraQuestions || []).forEach(([k, t]) => { const li = h('li'); li.append(h('b', null, k + ': '), t); qAnswer(li); qs.append(li); });
   // Show the first few open questions; a button opens the rest.
