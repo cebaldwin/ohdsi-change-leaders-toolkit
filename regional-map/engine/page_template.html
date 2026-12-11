@@ -1275,22 +1275,24 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     li.append(h('small', null, [p.year, p.journal, INV[pInv(p)]].filter(Boolean).join(' \u00B7 '))); return li;
   }
   // Authors at one organisation: those whose affiliation on a paper is that organisation (orgAuthors), one per person.
-  function orgAuthorList(orgId) {
+  function orgAuthorList(orgIds, pubs) {
     const m = new Map(); let papers = 0;
-    PUBS.forEach(p => { const ix = (p.orgAuthors || {})[orgId]; if (!ix || !ix.length) return; papers++;
+    (pubs || PUBS).forEach(p => { const ix = [...new Set(orgIds.flatMap(o => (p.orgAuthors || {})[o] || []))]; if (!ix.length) return; papers++;
       ix.forEach(i => { const k = (p.authorKeys || [])[i] || p.authors[i]; let a = m.get(k); if (!a) m.set(k, a = { key: (p.authorKeys || [])[i], names: [], n: 0 }); a.names.push(p.authors[i]); a.n++; }); });
     const list = [...m.values()].map(a => ({ key: a.key, n: a.n, name: a.names.sort((x, y) => y.length - x.length)[0] })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
     return { list, papers };
   }
-  function addPubs(list, what, orgId) {
+  function addPubs(list, what, orgId, db) {
     if (!HASPUB || !list.length) return;
     const sec = h('div', 'publ');
     sec.append(h('h3', null, (PUBX.panelTitle || 'Publications') + ' (' + list.length + ')'));
     sec.append(h('p', 'sub', (what ? what + ' ' : '') + (PUBX.panelNote || 'Peer-reviewed, each checked in the paper itself.')));
-    const oa = orgId ? orgAuthorList(orgId) : null;
+    // Organisation: its own authors on all papers. Database: authors at its holders, on the papers that used it.
+    const oa = orgId ? orgAuthorList([orgId]) : db && (db.holders || []).length ? orgAuthorList(db.holders, list) : null;
     if (oa && oa.list.length) {
       const box = h('div', 'oauth'); const TOP = 5;
-      const head = h('p'); head.append(h('b', null, oa.list.length + (oa.list.length === 1 ? ' author here' : ' authors here')), ' on ' + oa.papers + (oa.papers === 1 ? ' paper' : ' papers') + (PUBX.orgAuthorsNote || ', by their affiliation in PubMed (older papers may not list it). Most papers:'));
+      const head = h('p'); const who = orgId ? (oa.list.length === 1 ? ' author here' : ' authors here') : (oa.list.length === 1 ? ' author at ' : ' authors at ') + db.holders.map(m => orgById[m] ? orgById[m].label : m).join(', ');
+      head.append(h('b', null, oa.list.length + who), ' on ' + oa.papers + (oa.papers === 1 ? ' paper' : ' papers') + (orgId ? '' : ' that used it') + (PUBX.orgAuthorsNote || ', by their affiliation in PubMed (older papers may not list it). Most papers:'));
       const names = h('p', 'oanames'); const put = (a, i) => { if (i) names.append(', '); const b = h('button', 'aubtn', a.name); b.type = 'button'; b.title = 'Show all papers by ' + a.name; if (a.key) b.addEventListener('click', () => pubAuthor(a.key, a.name)); names.append(b, ' (' + a.n + ')'); };
       oa.list.slice(0, TOP).forEach(put); box.append(head, names);
       if (oa.list.length > TOP) { const mb = h('button', 'linkish', 'Show all ' + oa.list.length); mb.type = 'button'; mb.addEventListener('click', () => { oa.list.slice(TOP).forEach((a, i) => put(a, TOP + i)); mb.remove(); }); box.append(mb); }
@@ -1332,7 +1334,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       if (x.ref) row('Research notes', x.ref);
     } else row('Sources', x.ref);
     panel.append(dl);
-    addPubs(pubDbs(x.id), 'Papers that used this database as a data source.');
+    addPubs(pubDbs(x.id), 'Papers that used this database as a data source.', null, x);
     const dbRow = dbRowLink(x) || SHEET;
     if (dbRow) toTop(reportP(dbRow, (FB.databasesSheet ? 'Something wrong about ' + x.label + '? Correct it in its row of the feedback sheet.' : 'Something wrong or missing about ' + x.label + '? Tell us in the feedback sheet.')));
     panel.append(clearBtn());
