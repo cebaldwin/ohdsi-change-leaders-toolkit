@@ -234,7 +234,9 @@ svg:not(.pubv) .pubonly { display: none; }
 body:not(.studyview) .studyrow { display: none !important; }
 body.studyview .dbrow { display: none !important; }
 svg:not(.studyv) .studyonly { display: none; }
-#map.studyv .node.nostudy { opacity: .22; }
+/* In the Studies view, items with no study shown leave the map (unless they fit an open call shown, hold such a database, or are lit by a selection), and so do their lines */
+#map.studyv .node.nostudy:not(.st-callfit):not(.st-callholder):not(.lit) { display: none; }
+#map.studyv .stgone:not(.lit) { display: none; }
 #map.studyv .node.nostudy.lit, #map.studyv .node.st-fit { opacity: 1; }
 .studybubble { fill: var(--v-ok); fill-opacity: .16; stroke: var(--v-ok); stroke-opacity: .5; stroke-width: 1; }
 .studyn { font-weight: 700; fill: var(--ink); }
@@ -1088,6 +1090,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       if (f) { x.holders.forEach(o => holders.add(o)); m.n.textContent += ' \u00B7 ' + (f === 1 ? (STX.fitsOneCall || 'fits 1 open call') : (STX.fitsCalls || 'fits {n} open calls').replace('{n}', f)); }
     });
     D.orgs.forEach(o => stMarks['o:' + o.id].g.classList.toggle('st-callholder', holders.has(o.id)));
+    const gone = g => g.classList.contains('nostudy') && !g.classList.contains('st-callfit') && !g.classList.contains('st-callholder');
+    dbLinkEls.forEach(l => l.el.classList.toggle('stgone', gone(stMarks['d:' + l.db].g) || gone(stMarks['o:' + l.org].g)));
   }
 
   // ---- interaction
