@@ -163,6 +163,8 @@ details.more[open] > summary { margin-bottom: 10px; }
 .ftag.gA { background: #2e7d4f; } .ftag.gB { background: #3f6e9e; } .ftag.gC { background: #1f3a52; } .ftag.gD { background: #b26a00; } .ftag.gE { background: #8a8f96; } .ftag.gQ { background: #b0b4b9; }
 li.weakfact { color: var(--muted); }
 .gsrc .chk { margin-left: 6px; color: #2e7d4f; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: help; }
+.pscore.hi { color: #2e7d4f; font-weight: 700; }
+.gsrc .ctx { font-size: 11px; color: var(--muted); border: 1px solid var(--line, #ccd); border-radius: 4px; padding: 0 4px; white-space: nowrap; cursor: help; }
 .gsrc a { overflow-wrap: anywhere; }
 .vscore .gsrc { margin: 6px 0 2px; font-size: 13px; }
 .pill.npill { background: transparent; border: 1.5px dashed var(--muted); color: var(--muted); }
@@ -1348,6 +1350,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       const li = h('li'); li.append(gradeTag(b.g), ' ');
       if (typeof b.u === 'string' && /^https:\/\//.test(b.u)) { const a = h('a', null, b.s); a.href = b.u; li.append(a); } else li.append(b.s);
       if (b.r) { const c = h('span', 'chk', '\u2713 grade checked'); c.title = 'People reviewed this source and agreed its grade (' + b.r + ').'; li.append(c); }
+      // b.c: a context source shows the item exists but not the key claim the map makes about it; not counted in the score.
+      if (b.c) { const c = h('span', 'ctx', 'context'); c.title = 'Shows that it exists, not the claim the map makes about it, so it does not count towards the confidence score.'; li.append(' ', c); li.classList.add('weakfact'); }
       if (FG[b.g] && FG[b.g].weak) li.classList.add('weakfact'); ul.append(li);
     });
     return ul;
@@ -1356,6 +1360,18 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   const noPublic = v => Array.isArray(v.basis) && v.basis.length && !v.basis.some(b => b.g === 'A' || b.g === 'B');
   function noPublicPill() { const p = h('span', 'pill npill', 'No public source yet'); p.title = 'Every source behind this initiative is an internal record or a low-trust page. Treat it as a lead to check.'; return p; }
   function approvedPill(a) { const p = h('span', 'pill apill', '\u2713 High confidence'); p.title = 'Sources make it at least 95% likely to be shown correctly (' + a.date + '). Not the same as confirmed by people involved.'; return p; }
+  // Confidence score (any item: an initiative's verify, a database, ...): v.score, v.basis, v.scoreWhy.
+  function scoreBox(v) {
+    const sc = h('div', 'vscore' + (v.score >= 95 ? ' hi' : ''));
+    const t = h('p'); t.append(h('b', null, 'Confidence score: ' + v.score + '%'));
+    t.title = 'Estimated by the OKR 1 team from the quality of the sources for what the map says, and how many agree; a judgement, not a measured value. 95% or higher, with an official or peer-reviewed source and nothing left to confirm, is marked High confidence. Separate from Confirmed, which means people involved have checked it.';
+    const bar = h('div', 'bar'); const fill = h('span'); fill.style.width = v.score + '%'; bar.append(fill); bar.setAttribute('aria-hidden', 'true');
+    sc.append(t, bar); if (Array.isArray(v.basis) && v.basis.length) sc.append(srcList(v.basis)); if (v.scoreWhy) sc.append(h('p', 'sub', v.scoreWhy));
+    return sc;
+  }
+  // Overview tiles: "N with high confidence" under a count, when items carry a confidence score.
+  function hcNote(items, cnt = a => a.length) { const n = cnt(items.filter(x => x.approved)); if (!n) return null; const t = h('span', 'trusted'); t.append(h('b', null, String(n)), ' with high confidence'); return t; }
+  const approvedText = a => h('p', null, ((CFG.verify && CFG.verify.approvedText) || 'High confidence (since {date}): scored 95% or higher, with an official or peer-reviewed source and nothing left to confirm.').replace('{date}', a.date).replace('{score}', a.score));
   function verifyBox(v, name) {
     const d = h('div', 'verify'); d.append(verifyPill(v.level)); if (v.approved) { d.append(' ', approvedPill(v.approved)); } if (noPublic(v)) { d.append(' ', noPublicPill()); }
     const txt = {
@@ -1368,14 +1384,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     // verify.searched: what a public search found (or didn't), shown under the check level.
     if (v.searched) d.append(h('p', 'sub', v.searched));
     if (v.grade) { const gp = h('p'); gp.append(h('b', null, 'Source trust: '), gradeTag(v.grade), ' ' + ((FG[v.grade] || {}).t || '') + ' (its best source).'); d.append(gp); }
-    if (typeof v.score === 'number') {
-      const sc = h('div', 'vscore' + (v.score >= 95 ? ' hi' : ''));
-      const t = h('p'); t.append(h('b', null, 'Confidence score: ' + v.score + '%'));
-      t.title = 'Estimated by the OKR 1 team from the quality of the sources and how many agree; a judgement, not a measured value. 95% or higher, with an official or peer-reviewed source and nothing left to confirm, is marked High confidence. Separate from Confirmed, which means people involved have checked it.';
-      const bar = h('div', 'bar'); const fill = h('span'); fill.style.width = v.score + '%'; bar.append(fill); bar.setAttribute('aria-hidden', 'true');
-      sc.append(t, bar); if (Array.isArray(v.basis) && v.basis.length) sc.append(srcList(v.basis)); if (v.scoreWhy) sc.append(h('p', 'sub', v.scoreWhy)); d.append(sc);
-    }
-    if (v.approved) d.append(h('p', null, ((CFG.verify && CFG.verify.approvedText) || 'High confidence (since {date}): scored 95% or higher, with an official or peer-reviewed source and nothing left to confirm.').replace('{date}', v.approved.date).replace('{score}', v.approved.score)));
+    if (typeof v.score === 'number') d.append(scoreBox(v));
+    if (v.approved) d.append(approvedText(v.approved));
     if (v.sheet) { const p = h('p'); const a = h('a', null, (v.level === 'confirmed' ? 'Something changed? Update ' : 'Know ' ) + name + (v.level === 'confirmed' ? '' : '? Confirm or correct it') + ' in its row of the feedback sheet \u2197'); a.href = v.sheet; p.append(a); d.append(p); }
     return d;
   }
@@ -1383,7 +1393,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const all = [...D.orgs, ...D.initiatives], n = all.length;
     const cnt = Object.fromEntries(VORDER.map(k => [k, all.filter(x => x.verify.level === k).length]));
     const box = $id('vprogress'); box.replaceChildren();
-    const p = h('div'); p.append(h('b', null, cnt.confirmed + ' of ' + n), ' organisations and initiatives confirmed by people involved; ', h('b', null, String(cnt.toconfirm)), ' have a key point still to confirm.'); const nApp = all.filter(x => x.verify.approved).length; if (nApp) p.append(' ', h('b', null, String(nApp)), ' initiatives have high confidence from their sources.');
+    const p = h('div'); p.append(h('b', null, cnt.confirmed + ' of ' + n), ' organisations and initiatives confirmed by people involved; ', h('b', null, String(cnt.toconfirm)), ' have a key point still to confirm.'); const nApp = D.initiatives.filter(x => x.verify.approved).length, oApp = D.orgs.filter(x => x.verify.approved).length; if (nApp || oApp) p.append(' High confidence from their sources: ', h('b', null, String(nApp)), ' initiatives and ', h('b', null, String(oApp)), ' organisations.');
     const bar = h('div', 'vbar'); bar.setAttribute('aria-hidden', 'true');
     VORDER.forEach(k => { const sp = document.createElement('span'); sp.style.width = (100 * cnt[k] / n) + '%'; sp.style.background = VERIFY[k].c; if (!VERIFY[k].fill) sp.style.background = 'repeating-linear-gradient(45deg,' + VERIFY[k].c + ' 0 3px,transparent 3px 6px)'; bar.append(sp); });
     const VHELP = { confirmed: 'Someone who works on it has checked it, for example in the feedback sheet.', node: CFG.verify.nodeText, public: 'Taken from public sources such as project websites, CORDIS or papers; nobody involved has checked it yet.', toconfirm: 'A key point is still open and needs someone involved to confirm it.' };
@@ -1418,6 +1428,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const st = h('div', 'stats');
     const stat = (n, l) => { const d = h('div', 'stat'); d.append(h('b', null, String(n)), h('span', null, l)); return d; };
     const dbStat = stat(DBS.length, 'OMOP databases'); const dbT = trustedNote(DBS, x => x.grade); if (dbT) dbStat.append(dbT);
+    const dbHC = hcNote(DBS); if (dbHC) dbStat.append(dbHC);
     st.append(dbStat, stat(DBS.filter(x => x.level !== 'planned').length, 'with data in OMOP'), stat(DBS.filter(x => x.level === 'study').length, 'study-proven'));
     panel.append(st);
     panel.append(h('p', 'sub', 'Each database sits on the ring of its maturity, linked to the organisations that hold it; the more mature, the closer to the centre. One item per OMOP instance, planned ones included. Built from public sources; click a database for its size, CDM version, networks, studies and how to approach it.'));
@@ -1469,7 +1480,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     panel.append(h('h2', null, PUBX.title || 'Publications'));
     const st = h('div', 'stats'); const stat = (n, l) => { const d = h('div', 'stat'); d.append(h('b', null, String(n)), h('span', null, l)); return d; };
     const nd = PUBS.filter(p => pInv(p) === 'data').length;
-    const pAll = stat(PUBS.length, 'peer-reviewed publications'); const pT = trustedNote(PUBS, p => p.grade); if (pT) pAll.append(pT);
+    const pAll = stat(PUBS.length, 'peer-reviewed publications'); const pT = trustedNote(PUBS, p => p.grade); if (pT) pAll.append(pT); const pH = hcNote(PUBS); if (pH) pAll.append(pH);
     st.append(pAll, stat(nd, INVT.data), stat(PUBS.length - nd, INVT.authors));
     panel.append(st);
     panel.append(h('p', 'sub', PUBX.overview || 'The map shows how many papers each organisation and database is linked to: the bigger the bubble, the more papers. Click one for its papers; the list below the map has every paper, with filters.'));
@@ -1502,7 +1513,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   function openStudy(id) { if (state.view !== 'study') setView('study'); select({ kind: 'study', id }); }
   function studyPanel(s) {
     panel.append(h('h2', null, s.title));
-    const tg = h('div', 'tags'); tg.append(stPill(s)); (s.network || []).forEach(n => tg.append(h('span', 'pill', n))); if (s.grade) tg.append(trustPill(s.grade)); panel.append(tg);
+    const tg = h('div', 'tags'); tg.append(stPill(s)); (s.network || []).forEach(n => tg.append(h('span', 'pill', n))); if (s.approved) tg.append(approvedPill(s.approved)); if (s.grade) tg.append(trustPill(s.grade)); panel.append(tg);
     const dl = h('dl', 'dbfacts');
     const row = (k, v) => { if (!v) return; dl.append(h('dt', null, k)); const dd = h('dd'); if (typeof v === 'string') dd.textContent = v; else dd.append(v); dl.append(dd); };
     const btns = (ids, kind, lab) => { if (!ids.length) return null; const sp = h('span'); ids.forEach((id, i) => { const b = h('button', 'linkish', lab(id)); b.type = 'button'; b.addEventListener('click', () => select({ kind, id })); sp.append(b); if (i < ids.length - 1) sp.append(', '); }); return sp; };
@@ -1524,6 +1535,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     row(STX.statusBasisLabel || 'Status based on', s.statusBasis);
     row(STX.evidenceLabel || 'How we checked', [s.evidence !== s.statusBasis ? s.evidence : '', s.note, s.checked ? (STX.checkedLabel || 'Checked') + ' ' + s.checked + '.' : ''].filter(Boolean).join(' '));
     panel.append(dl);
+    if (typeof s.score === 'number') { const vb = h('div', 'verify'); vb.append(scoreBox(s)); if (s.approved) vb.append(approvedText(s.approved)); panel.append(vb); }
     if (R) {
       const fits = DBS.map(x => [x, fitOf(x, s)]).filter(([, f]) => f.k !== 'no');
       const sec = h('div', 'publ'); sec.append(h('h3', null, (STX.fitTitle || 'Databases on the map that could join') + ' (' + fits.length + ')'));
@@ -1546,7 +1558,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     panel.append(h('h2', null, STX.title || 'Studies'));
     const st = h('div', 'stats'); const stat = (n, l) => { const d = h('div', 'stat'); d.append(h('b', null, String(n)), h('span', null, l)); return d; };
     const calls = STUDIES.filter(isCall);
-    const sAll = stat(sCount(STUDIES), STX.studiesWord || 'studies'); const sT = trustedNote(STUDIES, s => s.grade, sCount); if (sT) sAll.append(sT);
+    const sAll = stat(sCount(STUDIES), STX.studiesWord || 'studies'); const sT = trustedNote(STUDIES, s => s.grade, sCount); if (sT) sAll.append(sT); const sH = hcNote(STUDIES, sCount); if (sH) sAll.append(sH);
     st.append(sAll, stat(calls.length, STX.callsWord || 'open calls for data partners'), stat(sCount(STUDIES.filter(s => sLinks(s, 'dbs').length)), STX.dataWord || 'used data on the map'));
     panel.append(st);
     panel.append(h('p', 'sub', STX.overview || 'The bigger the bubble, the more studies an organisation or database took part in. Click an open call to see which databases on the map could join it; the list below the map has every study, with filters.'));
@@ -1574,6 +1586,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     panel.append(h('h2', null, x.name));
     const tg = h('div', 'tags'); const lp = h('span', 'pill'); lp.append(dbIcon(x.level), DBLEVEL[x.level].label); tg.append(lp);
     x.sources.forEach(k => { const sp = h('span', 'pill'); sp.append(srcDot(k), SRC[k].label); tg.append(sp); });
+    if (x.approved) tg.append(approvedPill(x.approved));
     if (x.grade) tg.append(trustPill(x.grade));
     panel.append(tg);
     panel.append(h('p', 'sub', DBLEVEL[x.level].text));
@@ -1585,10 +1598,12 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     row('Source data', x.sources.map(k => SRC[k].label).join(', '));
     row('Size and years', x.size); row('CDM version', x.cdm); row('Networks', x.networks); row('Studies with results', x.studies); row('How to approach', x.access); row('Note', x.note);
     if (Array.isArray(x.basis) && x.basis.length) {
-      row('Sources and trust grades', srcList(x.basis)); row('Source trust', (FG[x.grade] || {}).t ? x.grade + ': ' + FG[x.grade].t + ' (its best source)' : x.grade);
+      if (typeof x.score !== 'number') row('Sources and trust grades', srcList(x.basis));
+      row('Source trust', (FG[x.grade] || {}).t ? x.grade + ': ' + FG[x.grade].t + ' (its best source)' : x.grade);
       if (x.ref) row('Research notes', x.ref);
     } else row('Sources', x.ref);
     panel.append(dl);
+    if (typeof x.score === 'number') { const vb = h('div', 'verify'); vb.append(scoreBox(x)); if (x.approved) vb.append(approvedText(x.approved)); panel.append(vb); }
     addPubs(pubDbs(x.id), 'Papers that used this database as a data source.', null, x);
     addStudies(stDbs(x.id), STX.dbNote || 'Studies that used this database.', x);
     const dbRow = dbRowLink(x) || SHEET;
@@ -2043,6 +2058,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       const c = h('div', 'card'); c.tabIndex = 0; c.setAttribute('role', 'button'); c.dataset.db = x.id;
       const tg = h('div', 'tags'); const lp = h('span', 'pill'); lp.append(dbIcon(x.level), DBLEVEL[x.level].label); tg.append(lp);
       x.sources.forEach(k => { const sp = h('span', 'pill'); sp.append(srcDot(k), SRC[k].label); tg.append(sp); });
+      if (x.approved) tg.append(approvedPill(x.approved));
       if (x.grade) tg.append(trustPill(x.grade));
       c.append(h('h3', null, x.label), h('div', 'who', [...x.holders.map(m => orgById[m].label), ...(x.holderText ? [x.holderText] : [])].join(' \u00B7 ')), tg);
       if (x.name && x.name !== x.label) c.append(h('p', null, x.name));
@@ -2137,6 +2153,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
         const m = h('div', 'pm'); const inv = h('span', 'pinv'); const ic = h('i'); ic.style.background = INVC[pInv(p)]; inv.append(ic, INV[pInv(p)]);
         m.append(h('span', null, String(p.year)), h('span', null, p.journal || ''), h('span', null, p.type || ''), inv);
         if (p.grade) m.append(gradeTag(p.grade));
+        if (typeof p.score === 'number') { const sc = h('span', 'pscore' + (p.approved ? ' hi' : ''), (p.approved ? '\u2713 ' : '') + 'Confidence ' + p.score + '%'); sc.title = p.scoreWhy || ''; m.append(sc); }
         if (p.read === 'abstract only') m.append(h('span', null, 'checked in the abstract only'));
         const ch = h('div', 'pchips');
         const chip = (label, cls, ref, tipText) => { const b = h('button', 'pchip ' + cls, label); b.type = 'button'; b.title = tipText; b.addEventListener('click', () => onMap(ref)); ch.append(b); };
@@ -2150,6 +2167,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
           if (p.other) d.append(h('p', null, (PUBX.otherLabel || 'Also involved, not on the map') + ': ' + p.other));
           if (p.note) d.append(h('p', null, p.note));
           d.append(h('p', null, 'Read: ' + (p.read || 'full text') + (p.checked ? ', ' + p.checked : '') + '.'));
+          if (p.scoreWhy) d.append(h('p', null, 'Confidence s' + p.scoreWhy.slice(1)));
           if (FB.publicationsSheet) { const n = D.publications.indexOf(p) + 2; const a = h('a', 'fb-inline', (FB.reportLabel || 'Report an error') + ' \u2197'); a.href = FB.publicationsSheet + '&range=A' + n; d.append(a); }
           li.append(d);
         }
