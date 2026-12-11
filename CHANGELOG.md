@@ -15,7 +15,7 @@ would notice gets a line under "Unreleased" in the same commit.
 
 ### Changed
 
-- Map: the view switch stands out more: the buttons sit in a lightly tinted panel and the selected view is filled in the accent colour.
+- Map: the view switch stands out more: the buttons sit in a lightly tinted panel and the selected view is filled in teal.
 
 ## [0.1.0] - 2026-12-10
 
