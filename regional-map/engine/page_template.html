@@ -230,6 +230,28 @@ body:not(.pubview) .pubrow { display: none !important; }
 svg:not(.pubv) .pubonly { display: none; }
 #map.pubv .node.nopub { opacity: .22; }
 .pubbubble { fill: var(--orange); fill-opacity: .2; stroke: var(--orange); stroke-opacity: .55; stroke-width: 1; }
+/* Studies view: bubbles sized by studies; for a selected open call a ring marks the databases that fit, a filled ring those taking part */
+body:not(.studyview) .studyrow { display: none !important; }
+svg:not(.studyv) .studyonly { display: none; }
+#map.studyv .node.nostudy { opacity: .22; }
+#map.studyv .node.nostudy.lit, #map.studyv .node.st-fit { opacity: 1; }
+.studybubble { fill: var(--v-ok); fill-opacity: .16; stroke: var(--v-ok); stroke-opacity: .5; stroke-width: 1; }
+.studyn { font-weight: 700; fill: var(--ink); }
+.stfitring { fill: none; stroke: none; }
+.node.st-fit .stfitring { stroke: var(--v-ok); stroke-width: 3; stroke-dasharray: 5 3; }
+.node.st-part .stfitring { fill: var(--v-ok); fill-opacity: .25; stroke: var(--v-ok); stroke-width: 2.5; }
+.stpill i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--muted); }
+.stpill.st-recruiting i { background: var(--v-ok); } .stpill.st-running i, .stpill.st-mixed i { background: var(--navy); }
+.stpill.st-results i { background: var(--orange); } .stpill.st-published i { background: var(--s-hosp); }
+.stcalls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 12px 0 16px; }
+.stcard { border: 2px solid var(--v-ok); border-radius: 10px; padding: 12px 14px; background: var(--surface); display: grid; gap: 6px; align-content: start; font-size: 13px; }
+.stcard.stale { border-style: dashed; border-color: var(--muted); }
+.stcard .sttitle { font: 600 14px/1.3 var(--font-body); color: var(--navy); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.stcard .sttitle:hover { text-decoration: underline; }
+.stcard .stmeta { color: var(--muted); }
+.stempty { border: 1px dashed var(--line); border-radius: 10px; padding: 12px 14px; color: var(--muted); font-size: 14px; }
+.stlist .stneeds { font-size: 13px; color: var(--ink); }
+.stlist .stlinks { font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .pubn { font-weight: 700; fill: var(--ink); }
 .pubtools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin: 12px 0 4px; }
 .pubtools label { display: grid; gap: 3px; font: 600 11px/1.2 var(--font-label); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
@@ -454,7 +476,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <span class="label" id="viewLabel" tabindex="0" data-tip="Pick what the map shows inside the rim: OMOP initiatives (projects and who takes part) or OMOP databases (which databases are in OMOP and how mature they are). The tick boxes show only items backed by trusted sources (grade A or B), or every source.">Map view</span>
     <span class="vbox"><button type="button" class="vbtn" data-view="init" aria-pressed="true">OMOP initiatives</button>
     <button type="button" class="vbtn" data-view="db" aria-pressed="false">OMOP databases</button>
-    <button type="button" class="vbtn" data-view="pub" aria-pressed="false" hidden>Publications</button></span>
+    <button type="button" class="vbtn" data-view="pub" aria-pressed="false" hidden>Publications</button>
+    <button type="button" class="vbtn" data-view="study" aria-pressed="false" hidden>Studies</button></span>
     <span class="tbox" id="trustBox" role="group" aria-label="Source trust" hidden>
       <label><input type="checkbox" id="cbTrusted"> <span id="cbTrustedText">Show only trusted sources</span></label>
       <label><input type="checkbox" id="cbAll"> Show all data sources</label>
@@ -656,6 +679,61 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     && (!pubF.year || String(p.year) === pubF.year) && (!pubF.type || p.type === pubF.type) && (!pubF.inv || pInv(p) === pubF.inv)
     && (!pubF.db || pLinks(p, 'dbs').includes(pubF.db)) && (!pubF.org || pubOrgs(pubF.org).includes(p)) && (!pubF.init || pLinks(p, 'inits').includes(pubF.init)));
   const doiUrl = p => p.url || (p.doi ? 'https://doi.org/' + p.doi : null);
+  const pubById = Object.fromEntries(PUBS.map(p => [p.id, p]));
+  // ---- Studies (optional, region studies.json, merged by build.py as D.studies): studies on OMOP data linked to the
+  // databases, organisations and initiatives on the map, and open calls for data partners (status 'recruiting').
+  // links.dbs = the region's data used; links.orgs = the region's organisations involved; lead.orgs = who leads it.
+  // A grouped row (status 'mixed', with count and members) stands for several studies of one database.
+  const STUDIES = D.studies || [], HASSTUDY = STUDIES.length > 0;
+  const stById = Object.fromEntries(STUDIES.map(s => [s.id, s]));
+  const STX = CFG.studies || {};
+  const SST = Object.assign({ recruiting: 'Recruiting partners', running: 'Running', results: 'Results available', published: 'Published', stopped: 'Stopped', mixed: 'Running and finished' }, STX.statusLabels || {});
+  const SSTORDER = ['recruiting', 'running', 'mixed', 'results', 'published', 'stopped'];
+  const sLinks = (s, k) => (s.links || {})[k] || [];
+  // How many studies a row stands for: 1, or a grouped row's count minus the studies that also have their own row.
+  const sWeight = s => s.count ? Math.max(1, s.count - (s.ownRows || []).length) : 1;
+  const sCount = list => list.reduce((a, s) => a + sWeight(s), 0);
+  const stDbs = id => STUDIES.filter(s => sLinks(s, 'dbs').includes(id));
+  const stOrgs = id => STUDIES.filter(s => sLinks(s, 'orgs').includes(id) || ((s.lead || {}).orgs || []).includes(id) || sLinks(s, 'dbs').some(d => dbById[d] && dbById[d].holders.includes(id)));
+  const stInits = id => STUDIES.filter(s => sLinks(s, 'inits').includes(id));
+  const isCall = s => s.status === 'recruiting';
+  // An open call goes stale after its deadline, or without one 90 days after it was last checked.
+  const DAY = 864e5, NOW = Date.now();
+  function parseDay(d) { if (!d) return null; let m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]); m = String(d).match(/(\d{1,2}) ([A-Z][a-z]{2})[a-z]* (\d{4})/); return m && MON[m[2].toLowerCase()] !== undefined ? Date.UTC(+m[3], MON[m[2].toLowerCase()], +m[1]) : null; }
+  function callStale(s) { const r = s.recruiting || {}; const u = parseDay(r.until), c = parseDay(r.checked || s.checked); if (u) return u + DAY < NOW; return c ? c + 90 * DAY < NOW : false; }
+  const cdmNum = v => { const m = String(v || '').match(/(\d+)(?:\.(\d+))?/); return m ? +m[1] + (m[2] ? +m[2] / 10 : 0) : null; };
+  const srcLabel = k => SRC[k] ? SRC[k].label : k;
+  // How a database fits a study: 'part' (takes part), 'fit' (an open call whose source data and CDM version match,
+  // and the database is in OMOP and not closed to studies; x.openToStudies: yes | request | no) or 'no'.
+  function fitOf(x, s) {
+    if (sLinks(s, 'dbs').includes(x.id)) return { k: 'part', why: STX.partLabel || 'Takes part' };
+    if (!isCall(s)) return { k: 'no', why: '' };
+    if (x.level === 'planned') return { k: 'no', why: STX.notInOmop || 'Not in OMOP yet' };
+    if (x.openToStudies === 'no') return { k: 'no', why: STX.closedLabel || 'Not open to studies' };
+    const nd = (s.recruiting || {}).needs || {}, srcs = nd.sources || [], why = [];
+    if (srcs.length) {
+      const hit = srcs.filter(k => x.sources.includes(k));
+      if (!hit.length) return { k: 'no', why: (STX.srcNo || 'Source data {have}; the study needs {need}').replace('{have}', x.sources.map(srcLabel).join(', ')).replace('{need}', srcs.map(srcLabel).join(' or ')) };
+      why.push(hit.map(srcLabel).join(', '));
+    } else why.push(STX.anySource || 'the study names no source type');
+    const need = cdmNum(nd.cdm), have = cdmNum(x.cdm), hv = String(x.cdm || '').split(/[ ,(;]/)[0];
+    if (need && have) {
+      const ok = String(nd.cdm).includes('.') ? have >= need : Math.floor(have) >= need;
+      if (!ok) return { k: 'no', why: (STX.cdmNo || 'CDM {have}; the study needs CDM {need}').replace('{have}', hv).replace('{need}', nd.cdm) };
+      why.push('CDM ' + hv);
+    } else if (need) why.push(STX.cdmUnknown || 'CDM version not known');
+    why.push(x.openToStudies === 'yes' ? (STX.openYes || 'open to studies') : x.openToStudies === 'request' ? (STX.openRequest || 'open to studies on request') : (STX.openUnknown || 'open to studies: not known yet'));
+    return { k: 'fit', why: why.join('; ') };
+  }
+  const stF = { q: '', status: '', net: '', db: '', org: '' };
+  const stText = Object.fromEntries(STUDIES.map(s => [s.id, (s.title + ' ' + [s.type, (s.network || []).join(' '), (s.lead || {}).text, (s.lead || {}).person, ((s.recruiting || {}).needs || {}).condition, ...(s.members || []).map(m => m.title)].filter(Boolean).join(' ')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()]));
+  // The database filter also keeps the open calls that database could join.
+  const stShown = () => STUDIES.filter(s => (!stF.q || stF.q.split(/\s+/).every(w => stText[s.id].includes(w))) && (!stF.status || s.status === stF.status)
+    && (!stF.net || (s.network || []).includes(stF.net)) && (!stF.db || sLinks(s, 'dbs').includes(stF.db) || (isCall(s) && dbById[stF.db] && fitOf(dbById[stF.db], s).k === 'fit'))
+    && (!stF.org || stOrgs(stF.org).includes(s)));
+  // The study's main link: its paper once published, else its repository, protocol, results, forum post or catalogue entry.
+  const stUrl = s => { const u = s.urls || {}; const p = (s.papers || []).map(id => pubById[id]).find(Boolean); const paper = p ? doiUrl(p) : (s.paperDois || [])[0] ? 'https://doi.org/' + s.paperDois[0] : null;
+    return (s.status === 'published' ? [paper, u.repo, u.protocol] : [u.repo, u.protocol, u.results, u.forum, paper]).concat([u.catalogue]).find(Boolean) || null; };
   const DBLEVEL = {
     study: { label: 'Study-proven', r: 130, text: 'Has taken part in at least one OMOP network study with results.' },
     network: { label: 'In a network', r: 210, text: 'Mapped and reachable by a federated OMOP network, such as EHDEN, DARWIN EU or a project network.' },
@@ -963,6 +1041,23 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     DBS.forEach(x => set('d:' + x.id, pubDbs(x.id).filter(p => shown.has(p)).length));
   }
 
+  // ---- studies on the map: a bubble sized by the number of studies, the count after the label, and on databases
+  // a ring that marks, for a selected open call, the databases that fit (dashed) or take part (filled)
+  const stMarks = {};
+  if (HASSTUDY) {
+    const mark = (key, g, ring) => { const b = el('circle', { r: 0, class: 'studyonly studybubble' }); g.insertBefore(b, g.firstChild); if (ring) g.insertBefore(el('circle', { r: 19, class: 'studyonly stfitring' }), b.nextSibling);
+      const t = g.querySelector('text'); const last = t.querySelector('tspan:last-of-type') || t; const n = el('tspan', { class: 'studyonly studyn' }, last); stMarks[key] = { g, b, n }; };
+    D.orgs.forEach(o => mark('o:' + o.id, nodeEls['o:' + o.id]));
+    DBS.forEach(x => mark('d:' + x.id, nodeEls['d:' + x.id], true));
+  }
+  function updStudyMap() {
+    if (!HASSTUDY) return;
+    const shown = new Set(stShown()); const n = list => sCount(list.filter(s => shown.has(s)));
+    const set = (key, c) => { const m = stMarks[key]; m.b.setAttribute('r', c ? (13 + 3.2 * Math.sqrt(c)).toFixed(1) : 0); m.n.textContent = c ? ' (' + c + ')' : ''; m.g.classList.toggle('nostudy', !c); };
+    D.orgs.forEach(o => set('o:' + o.id, n(stOrgs(o.id))));
+    DBS.forEach(x => set('d:' + x.id, n(stDbs(x.id))));
+  }
+
   // ---- interaction
   function hookup(g, ref) {
     g.addEventListener('mouseenter', () => { if (!state.sel) highlight(ref); });
@@ -999,8 +1094,17 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   function highlight(ref) {
     svg.classList.toggle('dimming', !!ref);
     document.querySelectorAll('#map .lit').forEach(e => e.classList.remove('lit'));
+    document.querySelectorAll('#map .st-fit, #map .st-part').forEach(e => e.classList.remove('st-fit', 'st-part'));
     if (!ref) return;
     const lit = new Set();
+    if (ref.kind === 'study') {
+      const s = stById[ref.id];
+      DBS.forEach(x => { const f = fitOf(x, s); if (f.k === 'no') return; lit.add('d:' + x.id); nodeEls['d:' + x.id].classList.add(f.k === 'part' ? 'st-part' : 'st-fit'); if (f.k === 'part') x.holders.forEach(m => lit.add('o:' + m)); });
+      sLinks(s, 'orgs').concat((s.lead || {}).orgs || []).forEach(o => lit.add('o:' + o));
+      lit.forEach(k => nodeEls[k] && nodeEls[k].classList.add('lit'));
+      dbLinkEls.forEach(l => { if (sLinks(s, 'dbs').includes(l.db) && lit.has('o:' + l.org)) l.el.classList.add('lit'); });
+      return;
+    }
     if (ref.kind === 'db') { const x = dbById[ref.id]; lit.add('d:' + x.id); x.holders.forEach(m => lit.add('o:' + m)); }
     else if (ref.kind === 'org' && state.view !== 'init') { lit.add('o:' + ref.id); orgDbs(ref.id).forEach(x => { lit.add('d:' + x.id); x.holders.forEach(m => lit.add('o:' + m)); }); }
     else if (ref.kind === 'org') { lit.add('o:' + ref.id); orgInits(ref.id).forEach(it => { lit.add('i:' + it.id); it.members.forEach(m => lit.add('o:' + m)); }); }
@@ -1095,6 +1199,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const nd = DBS.filter(dbVisible).length;
     document.getElementById('showing').textContent = state.view === 'pub'
       ? `Showing ${pubShown().length} of ${PUBS.length} publications, ${no} organisations and ${nd} OMOP databases.`
+      : state.view === 'study'
+      ? `Showing ${stShown().length} of ${STUDIES.length} studies, ${no} organisations and ${nd} OMOP databases.`
       : state.view === 'db'
       ? (all ? `Showing everything: ${no} organisations, ${nd} OMOP databases.` : `Showing ${no} of ${D.orgs.length} organisations and ${nd} of ${DBS.length} OMOP databases.`)
       : (all ? `Showing everything: ${no} organisations, ${ni} initiatives.` : `Showing ${no} of ${D.orgs.length} organisations and ${ni} of ${D.initiatives.length} initiatives.`);
@@ -1322,6 +1428,94 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     top(PUBX.topOrgsTitle || 'Organisations with most papers', D.orgs.map(o => [o.name, pubOrgs(o.id).length, { kind: 'org', id: o.id }]).filter(r => r[1]).sort((a, b) => b[1] - a[1]).slice(0, 8));
     const go = h('p', 'sub'); const a = h('a', 'fb-inline', 'Go to the list of publications \u2193'); a.href = '#pubList'; go.append(a); panel.append(go);
   }
+  function stPill(s) {
+    const p = h('span', 'pill stpill st-' + s.status); p.append(h('i'), SST[s.status] || s.status);
+    if (isCall(s) && callStale(s)) { p.append(' ?'); p.title = (STX.staleText || 'Still recruiting? Last checked') + ' ' + ((s.recruiting || {}).checked || s.checked || ''); }
+    return p;
+  }
+  function needsText(s) {
+    const nd = (s.recruiting || {}).needs || {}, parts = [];
+    if ((nd.sources || []).length) parts.push(nd.sources.map(srcLabel).join(' or '));
+    if (nd.cdm) parts.push('CDM ' + nd.cdm); if (nd.condition) parts.push(nd.condition); if (nd.period) parts.push(nd.period);
+    if (nd.minPersons) parts.push((STX.atLeast || 'at least {n} people').replace('{n}', nd.minPersons));
+    return parts.join('; ');
+  }
+  const URLLAB = Object.assign({ protocol: 'Protocol', repo: 'Study repository', results: 'Results', catalogue: 'Catalogue entry', forum: 'Forum post' }, STX.urlLabels || {});
+  function stLinks(s) {
+    const sp = h('span', 'stlinks'); const add = a => { if (a) sp.append(a); };
+    Object.entries(s.urls || {}).forEach(([k, u]) => add(extLink(URLLAB[k] || k, u)));
+    (s.paperDois || []).forEach(d => add(extLink(STX.paperLabel || 'Paper', 'https://doi.org/' + d)));
+    return sp.childNodes.length ? sp : null;
+  }
+  function openStudy(id) { if (state.view !== 'study') setView('study'); select({ kind: 'study', id }); }
+  function studyPanel(s) {
+    panel.append(h('h2', null, s.title));
+    const tg = h('div', 'tags'); tg.append(stPill(s)); (s.network || []).forEach(n => tg.append(h('span', 'pill', n))); if (s.grade) tg.append(trustPill(s.grade)); panel.append(tg);
+    const dl = h('dl', 'dbfacts');
+    const row = (k, v) => { if (!v) return; dl.append(h('dt', null, k)); const dd = h('dd'); if (typeof v === 'string') dd.textContent = v; else dd.append(v); dl.append(dd); };
+    const btns = (ids, kind, lab) => { if (!ids.length) return null; const sp = h('span'); ids.forEach((id, i) => { const b = h('button', 'linkish', lab(id)); b.type = 'button'; b.addEventListener('click', () => select({ kind, id })); sp.append(b); if (i < ids.length - 1) sp.append(', '); }); return sp; };
+    const L = s.lead || {}, lead = h('span'); const lo = btns(L.orgs || [], 'org', id => orgById[id] ? orgById[id].name : id);
+    if (lo) lead.append(lo); else if (L.text) lead.append(L.text);
+    if (L.person) lead.append((lead.childNodes.length ? '; ' : '') + (STX.leadPersonLabel || 'study lead') + ': ' + L.person);
+    row(STX.leadLabel || 'Led by', lead.childNodes.length ? lead : null);
+    row(STX.dbsLabel || 'Databases on the map', btns(sLinks(s, 'dbs'), 'db', id => dbById[id] ? dbById[id].name : id));
+    row(STX.orgsLabel || 'Organisations on the map', btns(sLinks(s, 'orgs'), 'org', id => orgById[id] ? orgById[id].name : id));
+    row(STX.otherLabel || 'Also involved', s.other);
+    row(STX.typeLabel || 'Type', s.type); if (s.count) row(STX.countLabel || 'Studies', String(s.count)); if (s.year) row(STX.yearLabel || 'Year', String(s.year));
+    const R = s.recruiting;
+    if (R) {
+      row(STX.needsLabel || 'Data needed', needsText(s)); row(STX.taskLabel || 'What a data partner does', R.partnerTask);
+      row(STX.untilLabel || 'Join by', R.until || (STX.noDeadline || 'No deadline given'));
+      if (R.contact) row(STX.contactLabel || 'Contact', extLink(R.contact.s || 'Contact', R.contact.u));
+    }
+    row(STX.linksLabel || 'Links', stLinks(s));
+    row(STX.statusBasisLabel || 'Status based on', s.statusBasis);
+    row(STX.evidenceLabel || 'How we checked', [s.evidence !== s.statusBasis ? s.evidence : '', s.note, s.checked ? (STX.checkedLabel || 'Checked') + ' ' + s.checked + '.' : ''].filter(Boolean).join(' '));
+    panel.append(dl);
+    if (R) {
+      const fits = DBS.map(x => [x, fitOf(x, s)]).filter(([, f]) => f.k !== 'no');
+      const sec = h('div', 'publ'); sec.append(h('h3', null, (STX.fitTitle || 'Databases on the map that could join') + ' (' + fits.length + ')'));
+      sec.append(h('p', 'sub', STX.fitNote || 'By source data and CDM version only: a fit is a reason to talk, not a promise. On the map a dashed ring marks each one.'));
+      const ul = h('ul'); fits.forEach(([x, f]) => { const li = h('li'); const b = h('button', 'linkish', x.name); b.type = 'button'; b.addEventListener('click', () => select({ kind: 'db', id: x.id })); li.append(b, h('small', null, f.why)); ul.append(li); });
+      if (!fits.length) ul.append(h('li', null, STX.noFit || 'None of the databases on the map fits yet.')); sec.append(ul); panel.append(sec);
+    }
+    if ((s.members || []).length) {
+      const sec = h('div', 'publ'); sec.append(h('h3', null, (STX.membersTitle || 'The studies') + ' (' + s.members.length + ')'));
+      const ul = h('ul'); const SH = 6; s.members.forEach((m, i) => { const li = h('li'); li.append(extLink(m.title, m.u) || m.title); if (i >= SH) li.hidden = true; ul.append(li); }); sec.append(ul);
+      if (s.members.length > SH) { const b = h('button', 'linkish', 'Show all ' + s.members.length); b.type = 'button'; b.addEventListener('click', () => { ul.querySelectorAll('li[hidden]').forEach(li => { li.hidden = false; }); b.remove(); }); sec.append(b); }
+      if ((s.ownRows || []).length) sec.append(h('p', 'sub', (STX.ownRowsNote || '{n} of them also have their own row, because they have a paper.').replace('{n}', s.ownRows.length)));
+      panel.append(sec);
+    }
+    addPubs((s.papers || []).map(id => pubById[id]).filter(Boolean), STX.papersNote || 'Papers from this study.');
+    panel.append(clearBtn());
+  }
+  function studyOverview() {
+    panel.append(h('h2', null, STX.title || 'Studies'));
+    const st = h('div', 'stats'); const stat = (n, l) => { const d = h('div', 'stat'); d.append(h('b', null, String(n)), h('span', null, l)); return d; };
+    const calls = STUDIES.filter(isCall);
+    st.append(stat(sCount(STUDIES), STX.studiesWord || 'studies'), stat(calls.length, STX.callsWord || 'open calls for data partners'), stat(sCount(STUDIES.filter(s => sLinks(s, 'dbs').length)), STX.dataWord || 'used data on the map'));
+    panel.append(st);
+    panel.append(h('p', 'sub', STX.overview || 'The bigger the bubble, the more studies an organisation or database took part in. Click an open call to see which databases on the map could join it; the list below the map has every study, with filters.'));
+    const list = (title, items) => { if (!items.length) return; panel.append(h('h3', null, title)); const ul = h('ul', 'ptop'); items.forEach(([label, sub, fn]) => { const li = h('li'); const b = h('button', 'linkish', label); b.type = 'button'; b.addEventListener('click', fn); li.append(b, sub ? ' \u00B7 ' + sub : ''); ul.append(li); }); panel.append(ul); };
+    list((STX.callsTitle || 'Open calls') + ' (' + calls.length + ')', calls.map(s => [s.title, DBS.filter(x => fitOf(x, s).k === 'fit').length + ' ' + (STX.fitWord || 'could join'), () => select({ kind: 'study', id: s.id })]));
+    list(STX.topDbsTitle || 'Databases in most studies', DBS.map(x => [x.name, sCount(stDbs(x.id)), () => select({ kind: 'db', id: x.id })]).filter(r => r[1]).sort((a, b) => b[1] - a[1]).slice(0, 6));
+    const go = h('p', 'sub'); const a = h('a', 'fb-inline', (STX.goToList || 'Go to the list of studies') + ' \u2193'); a.href = '#studyList'; go.append(a); panel.append(go);
+  }
+  function addStudies(list, what, db) {
+    if (!HASSTUDY) return;
+    const calls = db ? STUDIES.filter(s => isCall(s) && fitOf(db, s).k === 'fit') : [];
+    if (!list.length && !calls.length) return;
+    const sec = h('div', 'publ');
+    const item = s => { const li = h('li'); const b = h('button', 'linkish', s.title); b.type = 'button'; b.addEventListener('click', () => openStudy(s.id)); li.append(b, h('small', null, [SST[s.status], s.count ? s.count + ' ' + (STX.studiesWord || 'studies') : '', s.year].filter(Boolean).join(' \u00B7 '))); return li; };
+    if (calls.length) { sec.append(h('h3', null, (STX.couldJoinTitle || 'Open calls it could join') + ' (' + calls.length + ')')); const ul = h('ul'); calls.forEach(s => ul.append(item(s))); sec.append(ul); }
+    if (list.length) {
+      sec.append(h('h3', null, (STX.panelTitle || 'Studies') + ' (' + sCount(list) + ')')); if (what) sec.append(h('p', 'sub', what));
+      const ul = h('ul'); const SH = 6; list.forEach((s, i) => { const li = item(s); if (i >= SH) li.hidden = true; ul.append(li); }); sec.append(ul);
+      if (list.length > SH) { const b = h('button', 'linkish', 'Show all ' + list.length); b.type = 'button'; b.addEventListener('click', () => { ul.querySelectorAll('li[hidden]').forEach(li => { li.hidden = false; }); b.remove(); }); sec.append(b); }
+    }
+    const tg = panel.querySelector(':scope > .tags');
+    if (state.view === 'study' && tg) tg.after(sec); else panel.append(sec);
+  }
   function dbPanel(x) {
     panel.append(h('h2', null, x.name));
     const tg = h('div', 'tags'); const lp = h('span', 'pill'); lp.append(dbIcon(x.level), DBLEVEL[x.level].label); tg.append(lp);
@@ -1342,6 +1536,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     } else row('Sources', x.ref);
     panel.append(dl);
     addPubs(pubDbs(x.id), 'Papers that used this database as a data source.', null, x);
+    addStudies(stDbs(x.id), STX.dbNote || 'Studies that used this database.', x);
     const dbRow = dbRowLink(x) || SHEET;
     if (dbRow) toTop(reportP(dbRow, (FB.databasesSheet ? 'Something wrong about ' + x.label + '? Correct it in its row of the feedback sheet.' : 'Something wrong or missing about ' + x.label + '? Tell us in the feedback sheet.')));
     panel.append(clearBtn());
@@ -1400,6 +1595,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       panel.append(clearSearchBtn());
       return;
     }
+    if (ref && ref.kind === 'study') { studyPanel(stById[ref.id]); return; }
+    if (!ref && state.view === 'study') { studyOverview(); return; }
     if (!ref && state.view === 'pub') { pubOverview(); return; }
     if (!ref && state.view === 'db') { dbOverview(); return; }
     if (ref && ref.kind === 'db') { dbPanel(dbById[ref.id]); return; }
@@ -1478,6 +1675,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
         o.ideas.forEach(i => { const d = h('div', 'idea'); d.append(h('span', null, i.type), h('div', null, i.text)); panel.append(d); });
       }
       addPubs(pubOrgs(o.id), 'Papers with an author here, or that used a database held here.', o.id);
+      addStudies(stOrgs(o.id), STX.orgNote || 'Studies led here or with this organisation, or that used a database held here.');
       toTop(fbLink(o.label, false, o.verify));
       panel.append(clearBtn());
       return;
@@ -1505,6 +1703,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     panel.append(h('p', 'sub', 'Source: ' + it.source));
     { const lc = lastChk(it); if (lc) panel.append(lc); }
     addPubs(pubInits(it.id), 'Papers that name this initiative.', null, null, it);
+    addStudies(stInits(it.id), STX.initNote || 'Studies within this initiative.');
     toTop(fbLink(it.label, true, it.verify));
     panel.append(clearBtn());
   }
@@ -1616,6 +1815,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const lc = $id('dbLevelChips'); DBORDER.forEach(k => toggleChip(lc, state.dbLevel, k, dbIcon(k), DBLEVEL[k].label, DBS.filter(x => x.level === k).length));
     const sc = $id('dbSrcChips'); SRCKEYS.forEach(k => toggleChip(sc, state.dbSrc, k, srcDot(k), SRC[k].label, DBS.filter(x => x.sources.includes(k)).length));
     if (HASPUB) document.querySelector('#viewSwitch .vbtn[data-view="pub"]').hidden = false;
+    if (HASSTUDY) document.querySelector('#viewSwitch .vbtn[data-view="study"]').hidden = false;
     document.querySelectorAll('#viewSwitch .vbtn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
     if (CFG.dbNewBadge) { const b = document.querySelector('#viewSwitch .vbtn[data-view="db"]'); const t = h('span', 'newbadge', CFG.dbNewBadge); t.setAttribute('aria-hidden', 'true'); b.append(t); b.setAttribute('aria-label', 'OMOP databases (' + CFG.dbNewBadge + ')'); }
     if (CFG.dbNewNote) { const n = h('span', 'newnote'); n.append(h('b', null, '\u2190 ' + (CFG.dbNewBadge || 'New') + ' ')); n.append(document.createTextNode(CFG.dbNewNote)); $id('viewSwitch').append(n); }
@@ -1623,6 +1823,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   function setView(v) {
     state.view = v; const dbm = v !== 'init'; const qPh = (CFG.searchPlaceholders || {})[v]; if (qPh) qIn.placeholder = qPh; svg.classList.toggle('dbv', dbm); document.body.classList.toggle('dbview', dbm);
     svg.classList.toggle('pubv', v === 'pub'); document.body.classList.toggle('pubview', v === 'pub'); updPubMap();
+    svg.classList.toggle('studyv', v === 'study'); document.body.classList.toggle('studyview', v === 'study'); updStudyMap();
     $id('statusRow').classList.toggle('more', dbm); // in the databases view OMOP status sits under "Show more filters"
     document.querySelectorAll('#viewSwitch .vbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
     state.sel = null; updGradeCounts(); if (qIn.value) runSearch(qIn.value); applyFilters(); restore(); renderPanel();
@@ -1683,7 +1884,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     $id('showAll').addEventListener('click', () => { box.querySelectorAll('.sbtn').forEach(o => o.setAttribute('aria-pressed', 'false')); note.textContent = ''; });
   })();
 
-  var onCardsFiltered = null, onDbCardsFiltered = null, pubChanged = () => {}, pubAuthor = () => {}, revealEl = () => {};
+  var onCardsFiltered = null, onDbCardsFiltered = null, pubChanged = () => {}, pubAuthor = () => {}, revealEl = () => {}, studyChanged = () => {};
   const cards = $id('cards');
   // Cards run from high to low confidence score (unscored last); ties keep data order.
   const scoreOf = it => (typeof it.verify.score === 'number' ? it.verify.score : -1);
@@ -1852,6 +2053,86 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     }
     pubChanged = () => { drawList(); updPubMap(); if (state.view === 'pub') applyFilters(); };
     drawList();
+  }
+  // Studies list (optional: a #studyList element in the region's sections): open calls as cards, then filters and one row per study.
+  const stBox = $id('studyList');
+  if (stBox && !HASSTUDY) stBox.closest('section')?.remove();
+  if (stBox && HASSTUDY) {
+    const onMap = id => { openStudy(id); $id('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    const strip = h('div', 'stcalls'); strip.setAttribute('aria-label', STX.callsTitle || 'Open calls');
+    const tools = h('div', 'pubtools'); tools.setAttribute('role', 'group'); tools.setAttribute('aria-label', 'Filter the studies');
+    const field = (label, ctl) => { const l = h('label'); l.append(label, ctl); tools.append(l); return ctl; };
+    const q = field(STX.searchLabel || 'Title, condition or lead', h('input')); q.type = 'search'; q.placeholder = STX.searchExample || 'e.g. cancer, diabetes';
+    const sel = (label, key, opts) => { const s = h('select'); s.append(new Option('All', '')); opts.forEach(([v, t]) => s.append(new Option(t, v))); field(label, s); s.addEventListener('change', () => { stF[key] = s.value; studyChanged(); }); return s; };
+    sel(STX.statusLabel || 'Status', 'status', SSTORDER.filter(k => STUDIES.some(s => s.status === k)).map(k => [k, SST[k] + ' (' + STUDIES.filter(s => s.status === k).length + ')']));
+    const nets = [...new Set(STUDIES.flatMap(s => s.network || []))].sort();
+    if (nets.length) sel(STX.networkLabel || 'Network', 'net', nets.map(n => [n, n + ' (' + STUDIES.filter(s => (s.network || []).includes(n)).length + ')']));
+    sel(STX.dbLabel || 'Database', 'db', DBS.filter(x => stDbs(x.id).length || STUDIES.some(s => isCall(s) && fitOf(x, s).k === 'fit')).map(x => [x.id, x.label + ' (' + sCount(stDbs(x.id)) + ')']));
+    sel(STX.orgLabel || 'Organisation', 'org', D.orgs.filter(o => stOrgs(o.id).length).sort((a, b) => a.label.localeCompare(b.label)).map(o => [o.id, o.label + ' (' + sCount(stOrgs(o.id)) + ')']));
+    const reset = h('button', 'linkish', 'Clear filters'); reset.type = 'button'; tools.append(reset);
+    reset.addEventListener('click', () => { Object.keys(stF).forEach(k => { stF[k] = ''; }); q.value = ''; tools.querySelectorAll('select').forEach(s => { s.value = ''; }); studyChanged(); });
+    q.addEventListener('input', () => { stF.q = q.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); studyChanged(); });
+    const count = h('p', 'pubcount'); count.setAttribute('aria-live', 'polite');
+    const list = h('ol', 'publist stlist');
+    const more = h('button', 'cardsmore'); more.type = 'button'; more.setAttribute('aria-controls', 'studyList');
+    let open = false; const SHOWN = 25;
+    const callsHead = h('h3', null, (STX.callsTitle || 'Open calls for data partners'));
+    stBox.append(callsHead, strip, h('h3', null, STX.allTitle || 'All studies'), tools, count, list, more);
+    more.addEventListener('click', () => { open = !open; drawList(); if (!open) list.scrollIntoView({ block: 'nearest' }); });
+    function drawStrip() {
+      const calls = STUDIES.filter(isCall).sort((a, b) => callStale(a) - callStale(b));
+      strip.replaceChildren();
+      calls.forEach(s => {
+        const c = h('div', 'stcard' + (callStale(s) ? ' stale' : '')); const R = s.recruiting || {};
+        const b = h('button', 'sttitle', s.title); b.type = 'button'; b.title = STX.showOnMap || 'Show on the map'; b.addEventListener('click', () => onMap(s.id)); c.append(b);
+        if (callStale(s)) c.append(h('div', 'stmeta', (STX.staleText || 'Still recruiting? Last checked') + ' ' + (R.checked || s.checked || '')));
+        const nt = needsText(s); if (nt) c.append(h('div', null, (STX.needsLabel || 'Data needed') + ': ' + nt));
+        c.append(h('div', 'stmeta', (STX.untilLabel || 'Join by') + ': ' + (R.until || (STX.noDeadline || 'No deadline given'))));
+        const fits = DBS.filter(x => fitOf(x, s).k === 'fit'); c.append(h('div', null, (STX.fitTitle || 'Databases on the map that could join') + ': ' + (fits.map(x => x.label).join(', ') || (STX.noneYet || 'none yet'))));
+        const cl = R.contact && extLink(R.contact.s || (STX.contactLabel || 'Contact'), R.contact.u); if (cl) { const d = h('div'); d.append(cl); c.append(d); }
+        strip.append(c);
+      });
+      if (!calls.length) { const e = h('div', 'stempty', STX.noCalls || 'No open calls known right now.'); strip.append(e); }
+      if (STX.addCallUrl) { const e = h('div', 'stempty'); e.append((STX.addCallText || 'Running a study that needs data from this region?') + ' '); e.append(extLink(STX.addCallLabel || 'Add your open call', STX.addCallUrl)); strip.append(e); }
+    }
+    function drawList() {
+      const ss = stShown();
+      list.replaceChildren();
+      ss.forEach((s, i) => {
+        const li = h('li'); if (!open && i >= SHOWN) li.classList.add('collapsed');
+        const t = h('div', 'pt'); const u = stUrl(s);
+        if (u) { const a = h('a', null, s.title + ' \u2197'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; t.append(a); } else t.append(s.title);
+        const m = h('div', 'pm'); m.append(stPill(s));
+        [s.year ? String(s.year) : '', s.count ? s.count + ' ' + (STX.studiesWord || 'studies') : '', s.type || '', (s.network || []).join(', '),
+          (s.lead || {}).orgs && s.lead.orgs.length ? (STX.leadLabel || 'Led by') + ' ' + s.lead.orgs.map(o => orgById[o] ? orgById[o].label : o).join(', ') : (s.lead || {}).text ? (STX.leadLabel || 'Led by') + ' ' + s.lead.text : ''].filter(Boolean).forEach(x => m.append(h('span', null, x)));
+        li.append(t, m);
+        if (isCall(s)) { const nd = h('div', 'stneeds'); const fits = DBS.filter(x => fitOf(x, s).k === 'fit'); nd.append((STX.needsLabel || 'Data needed') + ': ' + (needsText(s) || '\u2013') + '. ' + (STX.fitTitle || 'Databases on the map that could join') + ': ' + (fits.map(x => x.label).join(', ') || (STX.noneYet || 'none yet')) + '.'); li.append(nd); }
+        const ch = h('div', 'pchips');
+        const chip = (label, cls, fn, tipText) => { const b = h('button', 'pchip ' + cls, label); b.type = 'button'; b.title = tipText; b.addEventListener('click', fn); ch.append(b); };
+        chip(STX.showOnMap || 'Show on the map', 'init', () => onMap(s.id), STX.showOnMapTip || 'Select this study on the map');
+        sLinks(s, 'dbs').forEach(id => dbById[id] && chip(dbById[id].label, 'db', () => { if (state.view !== 'study') setView('study'); select({ kind: 'db', id }); $id('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 'Data source: ' + dbById[id].name + '. Show it on the map.'));
+        sLinks(s, 'orgs').forEach(id => orgById[id] && chip(orgById[id].label, 'org', () => { if (state.view !== 'study') setView('study'); select({ kind: 'org', id }); $id('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 'Organisation: ' + orgById[id].name + '. Show it on the map.'));
+        li.append(ch);
+        const lk = stLinks(s); if (lk) li.append(lk);
+        if (s.evidence || s.statusBasis || s.note || (s.members || []).length) {
+          const d = h('details'); d.append(h('summary', null, STX.evidenceLabel || 'How we checked'));
+          if (s.statusBasis) d.append(h('p', null, (STX.statusBasisLabel || 'Status based on') + ': ' + s.statusBasis));
+          if (s.evidence && s.evidence !== s.statusBasis) d.append(h('p', null, s.evidence));
+          if (s.note) d.append(h('p', null, s.note));
+          if ((s.members || []).length) { const ul = h('ul'); s.members.forEach(x => { const l2 = h('li'); l2.append(extLink(x.title, x.u) || x.title); ul.append(l2); }); d.append(ul); }
+          if (s.checked) d.append(h('p', null, (STX.checkedLabel || 'Checked') + ' ' + s.checked + (s.grade ? ', ' + (STX.gradeWord || 'source grade') + ' ' + s.grade : '') + '.'));
+          if (FB.studiesSheet) { const a = h('a', 'fb-inline', (FB.reportLabel || 'Report an error') + ' \u2197'); a.href = FB.studiesSheet; a.target = '_blank'; a.rel = 'noopener'; d.append(a); }
+          li.append(d);
+        }
+        list.append(li);
+      });
+      more.style.display = ss.length <= SHOWN ? 'none' : '';
+      more.textContent = open ? 'Show fewer studies' : 'Show all ' + ss.length + ' studies';
+      more.setAttribute('aria-expanded', String(open));
+      count.textContent = (ss.length === STUDIES.length ? 'All ' : ss.length + ' of ') + STUDIES.length + ' ' + (STX.rowsWord || 'rows') + ', standing for ' + sCount(ss) + ' ' + (STX.studiesWord || 'studies') + '.';
+    }
+    studyChanged = () => { drawList(); updStudyMap(); if (state.view === 'study') applyFilters(); };
+    drawStrip(); drawList();
   }
   const qs = $id('questions');
   // With feedback.questionsSheet set, each question links to its own row there (row n+1, answer in column D).
