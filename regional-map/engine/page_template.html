@@ -240,6 +240,8 @@ svg:not(.studyv) .studyonly { display: none; }
 .studyn { font-weight: 700; fill: var(--ink); }
 .stfitring { fill: none; stroke: none; }
 .node.st-fit .stfitring { stroke: var(--v-ok); stroke-width: 3; stroke-dasharray: 5 3; }
+.node.st-callfit .stfitring { stroke: var(--v-ok); stroke-width: 3; stroke-dasharray: 5 3; }
+#map.studyv .node.st-callfit, #map.studyv .node.st-callholder { opacity: 1; }
 .node.st-part .stfitring { fill: var(--v-ok); fill-opacity: .25; stroke: var(--v-ok); stroke-width: 2.5; }
 .stpill i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--muted); }
 .stpill.st-recruiting i { background: var(--v-ok); } .stpill.st-running i, .stpill.st-mixed i { background: var(--navy); }
@@ -1077,6 +1079,15 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     const set = (key, c) => { const m = stMarks[key]; m.b.setAttribute('r', c ? (13 + 3.2 * Math.sqrt(c)).toFixed(1) : 0); m.n.textContent = c ? ' (' + c + ')' : ''; m.g.classList.toggle('nostudy', !c); };
     D.orgs.forEach(o => set('o:' + o.id, n(stOrgs(o.id))));
     DBS.forEach(x => set('d:' + x.id, n(stDbs(x.id))));
+    // Open calls use no data from the region yet, so they show through the databases that could join them:
+    // a dashed ring on each, with the number of open calls it fits, and its holders kept in view.
+    const calls = [...shown].filter(isCall), holders = new Set();
+    DBS.forEach(x => {
+      const f = calls.filter(s => fitOf(x, s).k === 'fit').length, m = stMarks['d:' + x.id];
+      m.g.classList.toggle('st-callfit', f > 0);
+      if (f) { x.holders.forEach(o => holders.add(o)); m.n.textContent += ' \u00B7 ' + (f === 1 ? (STX.fitsOneCall || 'fits 1 open call') : (STX.fitsCalls || 'fits {n} open calls').replace('{n}', f)); }
+    });
+    D.orgs.forEach(o => stMarks['o:' + o.id].g.classList.toggle('st-callholder', holders.has(o.id)));
   }
 
   // ---- interaction
@@ -1225,7 +1236,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     document.getElementById('showing').textContent = state.view === 'pub'
       ? `Showing ${pubShown().length} of ${PUBS.length} publications, ${no} organisations and ${nd} OMOP databases.`
       : state.view === 'study'
-      ? `Showing ${stShown().length} of ${STUDIES.length} studies, ${no} organisations and ${nd} OMOP databases.`
+      ? `Showing ${stShown().length} of ${STUDIES.length} studies, ${no} organisations and ${nd} OMOP databases.` + (stShown().some(isCall) ? ' ' + (STX.callRingNote || 'A dashed ring marks a database that could join an open call shown.') : '')
       : state.view === 'db'
       ? (all ? `Showing everything: ${no} organisations, ${nd} OMOP databases.` : `Showing ${no} of ${D.orgs.length} organisations and ${nd} of ${DBS.length} OMOP databases.`)
       : (all ? `Showing everything: ${no} organisations, ${ni} initiatives.` : `Showing ${no} of ${D.orgs.length} organisations and ${ni} of ${D.initiatives.length} initiatives.`);
