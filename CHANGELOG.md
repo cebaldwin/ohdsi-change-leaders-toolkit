@@ -18,6 +18,10 @@ would notice gets a line under "Unreleased" in the same commit.
 - Map: the Publications list shows each paper's authors when `publications.json` has an `authors` list, and its search finds papers by author too (the matching author is highlighted); the side panels' paper lists show the first three authors as well. With `authorKeys` (surname and first initial per author), each name is a button that lists all papers by that person. The map search also finds authors: they get their own group in the search results, with their number of papers. With `orgAuthors` an organisation's side panel counts its own authors (by affiliation) and names those with the most papers. A database's side panel does the same for the authors at the organisations that hold it, on the papers that used it. An initiative's side panel counts the authors at any organisation on the map, on the papers that name it.
 - Map: the view switch stands out more: the buttons sit in a lightly tinted panel and the selected view is filled in teal.
 
+### Fixed
+
+- Map: the page declares its character set (`<meta charset="utf-8">`), so letters such as å, ä, ö and ë show correctly when the HTML file is opened from disk or served without a charset header.
+
 ## [0.1.0] - 2026-12-10
 
 First public version: everything from 5 to 10 December 2026.
