@@ -9,6 +9,8 @@ would notice gets a line under "Unreleased" in the same commit.
 
 ### Added
 
+- Map: optional `hub.labelY` and `hub.labelSize` in `region.json` move and resize the name in the centre circle,
+  so a larger logo fits above it. Maps without them look the same as before.
 - Map: an optional third view, **Publications** (`publications.json` in a region folder): bubbles sized by
   the number of papers per organisation and database, a "Publications (n)" part in the side panels, and a
   filterable list of papers below the map with a papers-per-year chart, split into "data used" and "authors only".

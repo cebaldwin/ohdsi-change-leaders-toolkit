@@ -954,7 +954,8 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   el('circle', { r: 46, fill: 'none', stroke: 'var(--orange)', 'stroke-width': 3 }, hub);
   // the node's logo (region config, optional), faint behind the name
   if (CFG.hub.logo) { const mill = el('g', { class: 'hub-mill', 'aria-hidden': 'true' }, hub); mill.innerHTML = CFG.hub.logo; }
-  const ht = el('text', { class: 'hub-text', 'text-anchor': 'middle', y: 5 }, hub); ht.textContent = CFG.hub.label;
+  const ht = el('text', { class: 'hub-text', 'text-anchor': 'middle', y: CFG.hub.labelY ?? 5 }, hub); ht.textContent = CFG.hub.label;
+  if (CFG.hub.labelSize) ht.style.fontSize = CFG.hub.labelSize + 'px';
   ht.setAttribute('fill', 'var(--surface)');
   nodeA11y(hub, CFG.hub.label + ': show the overview and reset all filters');
   // the centre resets everything: overview in the panel and every filter option shown (same as Show all)
