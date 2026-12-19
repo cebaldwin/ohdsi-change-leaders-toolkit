@@ -301,8 +301,9 @@ Papers go through their own pipeline, not a free research brief:
    over two or more agents.
 3. Load the kept papers into `publications.json`, then re-apply the status rule to the organisations.
 
-Both files are being added to the toolkit alongside this playbook. If Europe PMC or another source is down,
-skip it and record that in the region's log.
+The collector fails loudly when a source is down (exit code 2, "FAILED" in its output): a failed source is
+never "no papers". Rerun it later; only with `--allow-partial` go on without that source, and record it as an open
+question and in "What this draft does not show yet".
 
 ## Order of work and timing
 

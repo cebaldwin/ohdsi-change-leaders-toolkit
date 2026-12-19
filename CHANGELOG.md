@@ -27,6 +27,12 @@ would notice gets a line under "Unreleased" in the same commit.
 - `regional-map/NEW-REGION-PROMPT.md`: a prompt template with placeholders (country, requester, centre label,
   deadline, scope, names policy, reference region) that walks a new map through set-up, research, publications,
   checks and hand-over in order, and records every open question as it is found.
+- Map: research scripts for any region in `regional-map/tools/`, with the country settings in a region's
+  `research.json`: `collect_publications.py` (fails loudly when a source is down, and searches full text for the
+  region's own database names), `paper_text.py`, `load_publications.py` (asks to add databases used by a paper
+  that are not on the map) and `score_items.py` (official sources and national domains from `research.json`;
+  keeps approval dates and each file's format; counts the views the map has). `research/PAPER-CHECK-BRIEF.md`
+  asks checkers for the full text and marks "abstract only" papers for a recheck.
 - Research guides in `regional-map/research/`: `SOURCE-KINDS.md` (the kinds of sources a map should cover, EU-wide
   ones filled in, a column for the national equivalent, and the standard questions for the regional contact) and
   `RESEARCH-PLAYBOOK.md` (copy-paste briefs for research agents, the A–E grades and one status rule for every map).

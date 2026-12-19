@@ -179,6 +179,25 @@ Scripts in [`tools/`](tools/), each with `--help`. All use the standard library,
 - `feedback_sheet.py` (needs `openpyxl`, see `tools/requirements.txt`): builds the feedback sheet from a region
   folder, writes its links into `region.json` and `data.json` (`link`), and keeps the live sheet in step with
   the map (`sync`, `check`). Steps in [`PUBLISHING.md`](PUBLISHING.md).
+- Research pipeline for the Publications view and the scores (country settings in the region's `research.json`:
+  `country`, `pubmedAffiliation`, `dashboardAffiliation`, `nationalDomains`, `officialSources`, `databaseNames`,
+  `language`; see `regions/_full-example/research.json`):
+  - `collect_publications.py REGION`: leads from the map's own DOIs, the OHDSI dashboard, PubMed and a Europe PMC
+    full-text search that includes the region's own database names. A source that does not answer is retried,
+    then reported as FAILED with exit code 2 (never as 0 papers); `--allow-partial` goes on without it.
+    `--record DIR` saves the responses and `--fixtures DIR` replays them offline.
+  - `paper_text.py ID --region REGION`: a paper's metadata, affiliations, abstract and (from PubMed Central) full
+    text, with the lines to check; it ends with `READ: full text (PMC)` or `READ: abstract only`.
+  - [`research/PAPER-CHECK-BRIEF.md`](research/PAPER-CHECK-BRIEF.md): the brief for checker agents and the batch
+    formats; full text whenever it exists, and "abstract only" papers marked for a recheck.
+  - `load_publications.py REGION`: turns checked batches into `publications.json` through the name patterns in
+    `research/patterns.json`, lists what it left out and why, and asks "add <name> as a database node?" for
+    databases a paper used that are not on the map.
+  - `score_items.py REGION`: confidence scores for every item in every view from `sources-trust.json` (A 95 to
+    E 50), and the Sources section between `<!-- SOURCES:START -->` and `<!-- SOURCES:END -->`. Keeps each
+    file's own format and an approval's date while its score is unchanged; a second run changes nothing
+    (`--check` exits 1 if a run would change a file).
+  - `regionio.py`: shared helper for these scripts (JSON in the file's own format, `research.json`).
 - `audit.py`: run before every share and after every batch of changes; `--links` checks every link and DOI,
   `--sheet` the live feedback sheet. Ends with the checks that need a browser.
 - `parity.py`: what a reference region (default `regions/_full-example`) has that yours lacks: files, settings,
