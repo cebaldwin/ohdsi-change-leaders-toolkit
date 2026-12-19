@@ -176,8 +176,14 @@ Scripts in [`tools/`](tools/), each with `--help`. All use the standard library,
 - `feedback_sheet.py` (needs `openpyxl`, see `tools/requirements.txt`): builds the feedback sheet from a region
   folder, writes its links into `region.json` and `data.json` (`link`), and keeps the live sheet in step with
   the map (`sync`, `check`). Steps in [`PUBLISHING.md`](PUBLISHING.md).
+- `audit.py`: run before every share and after every batch of changes; `--links` checks every link and DOI,
+  `--sheet` the live feedback sheet. Ends with the checks that need a browser.
+- `parity.py`: what a reference region (default `regions/_full-example`) has that yours lacks: files, settings,
+  fields, sections and menu entries.
 - `logo_fit.py`: the `hub.logoBox` that makes a logo as large as the centre circle allows.
-- `checkslib.py`: helpers for a region's `checks.py` (count by the right field, no fixed counts).
+- `checkslib.py`: helpers for a region's `checks.py` (`from checkslib import *`; build.py puts `tools/` on the
+  import path): count by the field the text means (`in_network` for one network's databases, not every database
+  at the network level), `views(data)` instead of a fixed number of views, `open_questions`, `status_counts`.
 - `mapshot.py` (needs `playwright`): a picture of just the map, for slides.
 
 ## Keeping some details out of the repository

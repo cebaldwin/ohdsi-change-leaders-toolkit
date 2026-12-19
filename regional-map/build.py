@@ -349,6 +349,9 @@ def run_checks(region_dir, data, page):
     path = Path(region_dir) / "checks.py"
     if not path.exists():
         return []
+    for d in (HERE, HERE / "tools"):  # so checks.py can import checkslib (and build's own helpers)
+        if str(d) not in sys.path:
+            sys.path.insert(0, str(d))
     spec = importlib.util.spec_from_file_location("region_checks", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

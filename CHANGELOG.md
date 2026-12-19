@@ -19,6 +19,11 @@ would notice gets a line under "Unreleased" in the same commit.
   sources, Answer open questions, Add something missing; dropdowns and colours that survive the upload to Google
   Sheets), writes its links into the region (`link`), and keeps a live sheet in step with the map, in place
   (`sync`, `check`). `regional-map/PUBLISHING.md` has the steps to upload, link, share and update a map.
+- Map: `tools/audit.py` checks a region before it is shared: data integrity, the status rule, every number in the
+  texts, dates, each feedback row link, the built page (anchors, duplicate ids, menu targets), and with `--links`
+  every link and DOI (through the doi.org handle API), listing sites that block scripts for a browser check.
+  `tools/parity.py` lists the features a reference region has and a new one lacks, in one command.
+  `tools/checkslib.py` gives a region's `checks.py` helpers that count by the right field.
 - Research guides in `regional-map/research/`: `SOURCE-KINDS.md` (the kinds of sources a map should cover, EU-wide
   ones filled in, a column for the national equivalent, and the standard questions for the regional contact) and
   `RESEARCH-PLAYBOOK.md` (copy-paste briefs for research agents, the A–E grades and one status rule for every map).
