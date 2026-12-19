@@ -1,0 +1,5 @@
+{
+ "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%28%22OMOP%22+OR+%22OHDSI%22+OR+%22Observational+Medical+Outcomes+Partnership%22+OR+%22DARWIN+EU%22%29+AND+%28%22UMC+EHR%22+OR+%22Example+UMC+hospital+EHR+data+in+OMOP%22+OR+%22Example+Registry%22+OR+%22North+GP+data%22+OR+%22Region+North+primary+care+data%22+OR+%22National+registers%22+OR+%22National+health+registers+in+OMOP%22+OR+%22Example+National+Patient+Register%22+OR+%22Example+Prescribed+Drug+Register%22+OR+%22Example+Birth+Cohort%22%29&format=json&pageSize=200&cursorMark=%2A&resultType=lite",
+ "post": null,
+ "error": "HTTP 503"
+}

@@ -1,0 +1,23 @@
+[
+ {
+  "cid": "c0007", "doi": null, "pmid": null, "url": "https://example.org/papers/consortium-review-2025",
+  "title": "An invented review of OMOP adoption that lists Exampleland only among consortium members",
+  "journal": "Example Reviews", "year": 2025,
+  "include": true, "exclude_reason": null, "type": "review", "omop": "about OMOP",
+  "local": {"data": [], "orgs": ["Example University"], "initiatives": []},
+  "networkData": [],
+  "evidence": "Appendix: Example University is named in the consortium list.",
+  "read": "full text", "readFrom": "PMC", "checked": "19 Dec 2026",
+  "note": "Example University is in the consortium list, not in the author affiliations."
+ },
+ {
+  "cid": "c0008", "doi": null, "pmid": null, "url": "https://example.org/papers/private-clinic-2024",
+  "title": "An invented single-clinic OMOP conversion",
+  "journal": "Example Clinical Data", "year": 2024,
+  "include": true, "exclude_reason": null, "type": "single-database study", "omop": "data in OMOP",
+  "local": {"data": [], "orgs": ["Example Private Clinic"], "initiatives": []},
+  "networkData": [],
+  "evidence": "Methods: the clinic's records were converted to the OMOP CDM; affiliation Example Private Clinic.",
+  "read": "full text", "readFrom": "PMC", "checked": "19 Dec 2026", "note": null
+ }
+]

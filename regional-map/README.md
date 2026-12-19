@@ -10,7 +10,10 @@ them. One region folder in, one self-contained HTML page out.
 - **Centre:** the node. Clicking it resets all filters.
 - **Side panel:** details, sources, how each item was checked, and the OHDSI Battle Card that fits.
 
-Example: [`regions/_starter`](regions/_starter/), a small region to copy. A node's own region folder can
+Examples: [`regions/_starter`](regions/_starter/), a small region to copy, and
+[`regions/_full-example`](regions/_full-example/), invented data that shows every optional feature (all four views,
+feedback links everywhere, verify box, sectors, change log, centre logo, research files and an example feedback
+sheet in `feedback-sheet/`). Copy `_full-example` for a map that should start complete. A node's own region folder can
 live outside this repository (`build.py path/to/region`), so its data stays with the node.
 
 ## Make a map of your region

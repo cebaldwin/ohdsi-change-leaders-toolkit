@@ -1,0 +1,5 @@
+{
+ "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=90000004&retmode=json",
+ "post": null,
+ "body": "{\"result\": {\"uids\": [\"90000004\"], \"90000004\": {\"uid\": \"90000004\", \"title\": \"Mapping the Example Registry to the OMOP CDM: an invented methods paper.\", \"source\": \"Example Methods J\", \"pubdate\": \"2024 Mar\", \"pubtype\": [\"Journal Article\"], \"articleids\": [{\"idtype\": \"pubmed\", \"value\": \"90000004\"}, {\"idtype\": \"doi\", \"value\": \"10.0000/example.2024.002\"}, {\"idtype\": \"pmc\", \"value\": \"PMC9000004\"}]}}}"
+}

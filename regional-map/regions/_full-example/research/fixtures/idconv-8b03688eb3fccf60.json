@@ -1,0 +1,5 @@
+{
+ "url": "https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/?ids=10.0000%2Fexample.2024.002%2C10.0000%2Fexample.2026.003&format=json&tool=ohdsi-regional-map&idtype=doi",
+ "post": null,
+ "body": "{\"status\": \"ok\", \"records\": [{\"doi\": \"10.0000/example.2024.002\", \"pmid\": \"90000004\", \"pmcid\": \"PMC9000004\"}, {\"doi\": \"10.0000/example.2026.003\", \"pmid\": \"90000002\"}]}"
+}

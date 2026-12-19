@@ -33,6 +33,10 @@ would notice gets a line under "Unreleased" in the same commit.
   that are not on the map) and `score_items.py` (official sources and national domains from `research.json`;
   keeps approval dates and each file's format; counts the views the map has). `research/PAPER-CHECK-BRIEF.md`
   asks checkers for the full text and marks "abstract only" papers for a recheck.
+- Map: a second example region, `regions/_full-example`, with invented data and every optional feature: four
+  views, "Report an error" and "Answer" links everywhere, the human verification box, the OHDSI Battle Cards
+  section, key findings with suggestions, sectors, umbrella layer, contact pages, open-to-join, database details,
+  quick views, a change log, a centre logo, its research files and an example feedback sheet. `_starter` stays minimal.
 - Research guides in `regional-map/research/`: `SOURCE-KINDS.md` (the kinds of sources a map should cover, EU-wide
   ones filled in, a column for the national equivalent, and the standard questions for the regional contact) and
   `RESEARCH-PLAYBOOK.md` (copy-paste briefs for research agents, the A–E grades and one status rule for every map).

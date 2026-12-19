@@ -1,0 +1,56 @@
+{
+ "studies": [
+  {
+   "id": "s-call",
+   "title": "Example network study on drug use in older adults (invented)",
+   "status": "recruiting",
+   "type": "network study",
+   "links": {"dbs": [], "orgs": ["exuni"], "inits": ["exstudy"]},
+   "lead": {"orgs": ["exuni"]},
+   "year": 2026,
+   "urls": {"protocol": "https://example.org/studies/older-adults/protocol"},
+   "grade": "B",
+   "evidence": "The study's protocol page lists the call for data partners.",
+   "checked": "19 Dec 2026",
+   "recruiting": {
+    "needs": {"sources": ["ehr_gp", "pharmacy"], "cdm": "OMOP CDM 5.3 or later", "condition": "People aged 65 and over", "period": "2015 to 2025", "minPersons": 10000},
+    "partnerTask": "Run the study package on your own OMOP data and share the aggregate results.",
+    "until": "2027-03-31",
+    "contact": {"s": "Study protocol page", "u": "https://example.org/studies/older-adults/protocol"},
+    "fitNote": "Primary care data with prescriptions fit best.",
+    "checked": "19 Dec 2026"
+   },
+   "basis": [
+    {
+     "s": "Study protocol",
+     "g": "B",
+     "u": "https://example.org/studies/older-adults/protocol"
+    }
+   ],
+   "score": 85,
+   "scoreWhy": "Score 85 = 85 for the best source (B)."
+  },
+  {
+   "id": "s-done",
+   "title": "Example characterisation study of hospital admissions (invented)",
+   "status": "results",
+   "type": "network study",
+   "links": {"dbs": ["umcehr"], "orgs": ["exumc"], "inits": ["exnet"]},
+   "lead": {"text": "A partner outside Exampleland"},
+   "year": 2025,
+   "urls": {"results": "https://example.org/studies/admissions/results"},
+   "grade": "A",
+   "evidence": "The results page names the Example UMC EHR data among the data sources.",
+   "checked": "19 Dec 2026",
+   "basis": [
+    {
+     "s": "Results site",
+     "g": "B",
+     "u": "https://example.org/studies/admissions/results"
+    }
+   ],
+   "score": 85,
+   "scoreWhy": "Score 85 = 85 for the best source (B)."
+  }
+ ]
+}

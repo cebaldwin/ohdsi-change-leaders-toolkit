@@ -1,0 +1,25 @@
+{
+ "_about": "Maps the names the paper checkers recorded to ids in data.json. Used by regional-map/tools/load_publications.py; see the top of that script.",
+ "orgs": [
+  ["Example University Medical Cent(re|er)|Example UMC", "exumc"],
+  ["^Example University$|^Example University, ", "exuni"],
+  ["Example Region North|Region North", "exnorth"],
+  ["Example Registry Centre", "exregctr"],
+  ["Example Institute of Public Health", "exinst"]
+ ],
+ "dbs": [
+  ["^Example UMC hospital EHR data|^UMC EHR$", "umcehr"],
+  ["^Example Registry$", "exregistry"],
+  ["^Region North primary care (data|database)$", "northgp"]
+ ],
+ "inits": {
+  "Example Data Network": "exnet",
+  "Example Study-a-thon": "exstudy"
+ },
+ "drop": {
+  "c0007": "The region's organisation appears only in the consortium list, not among the authors (reviewer decision, 19 Dec 2026)"
+ },
+ "extraInits": {
+  "c0002": ["exnet"]
+ }
+}

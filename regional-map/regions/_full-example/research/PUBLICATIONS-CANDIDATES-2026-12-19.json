@@ -1,0 +1,115 @@
+{
+ "date": "2026-12-19",
+ "region": "Exampleland",
+ "complete": false,
+ "queries": {
+  "pubmed": "(\"OMOP\"[tiab] OR \"OHDSI\"[tiab] OR \"Observational Medical Outcomes Partnership\"[tiab] OR \"Observational Health Data Sciences\"[tiab] OR \"DARWIN EU\"[tiab] OR \"EHDEN\"[tiab] OR \"European Health Data and Evidence Network\"[tiab] OR \"common data model\"[tiab]) AND Exampleland[ad]",
+  "epmc": "(\"OMOP\" OR \"OHDSI\" OR \"Observational Medical Outcomes Partnership\" OR \"DARWIN EU\") AND (\"UMC EHR\" OR \"Example UMC hospital EHR data in OMOP\" OR \"Example Registry\" OR \"North GP data\" OR \"Region North primary care data\" OR \"National registers\" OR \"National health registers in OMOP\" OR \"Example National Patient Register\" OR \"Example Prescribed Drug Register\" OR \"Example Birth Cohort\")",
+  "dash": "author affiliation contains: Exampleland"
+ },
+ "sources": {
+  "map": {
+   "ok": true,
+   "count": 0
+  },
+  "dash": {
+   "ok": true,
+   "count": 3,
+   "itemsScanned": 4
+  },
+  "pubmed": {
+   "ok": true,
+   "count": 3,
+   "hitCount": 3
+  },
+  "epmc": {
+   "ok": false,
+   "error": "HTTP 503"
+  },
+  "enrich": {
+   "ok": true
+  }
+ },
+ "candidates": [
+  {
+   "cid": "c0001",
+   "sources": [
+    "pubmed"
+   ],
+   "pmid": "90000002",
+   "doi": "10.0000/example.2026.003",
+   "title": "An invented study of a European registry in the OMOP CDM.",
+   "journal": "Example Epidemiol",
+   "year": 2026,
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "cid": "c0002",
+   "sources": [
+    "dash"
+   ],
+   "title": "Invented poster: OMOP training days in Exampleland",
+   "year": 2025,
+   "type": "poster",
+   "local_affs": [
+    "Example University, Exampleland"
+   ]
+  },
+  {
+   "cid": "c0003",
+   "sources": [
+    "dash",
+    "pubmed"
+   ],
+   "doi": "10.0000/example.2025.001",
+   "title": "An invented network study of statin use across five OMOP data sources",
+   "journal": "Example Journal of Data Science",
+   "year": 2025,
+   "type": "paper",
+   "local_affs": [
+    "Example University Medical Centre, Example City, Exampleland."
+   ],
+   "pmid": "90000001",
+   "pmcid": "PMC9000001",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "cid": "c0004",
+   "sources": [
+    "dash"
+   ],
+   "doi": "10.0000/example.2024.002",
+   "title": "Mapping the Example Registry to the OMOP CDM: an invented methods paper",
+   "journal": "Example Methods Journal",
+   "year": 2024,
+   "type": "paper",
+   "local_affs": [
+    "Example Registry Centre, Example City, Exampleland"
+   ],
+   "pmid": "90000004",
+   "pmcid": "PMC9000004",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "cid": "c0005",
+   "sources": [
+    "pubmed"
+   ],
+   "pmid": "90000003",
+   "pmcid": "PMC9000003",
+   "doi": "10.0000/example.2023.004",
+   "title": "An invented primary care data quality study in OMOP.",
+   "journal": "Example Med Inform",
+   "year": 2023,
+   "pubtypes": [
+    "Journal Article"
+   ]
+  }
+ ]
+}

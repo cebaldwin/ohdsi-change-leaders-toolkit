@@ -1,0 +1,49 @@
+{
+ "_about": "Trust grades for the sources behind the map. regional-map/tools/score_items.py turns each item's graded sources into its confidence score and writes the Sources section of sections.html. To change a grade, edit it here (or ask through the feedback sheet) and run the script again.",
+ "grades": [
+  {
+   "id": "A",
+   "value": 95,
+   "label": "Official record or peer-reviewed",
+   "what": "Official registers and catalogues (data network partner lists, real-world data catalogues, trial registries), EU project records and deliverables, government reports, research funder awards, and peer-reviewed papers."
+  },
+  {
+   "id": "B",
+   "value": 85,
+   "label": "Official site or public scientific output",
+   "what": "The project's or organisation's own website, news or press release; OHDSI symposium posters, showcases and community call slides; public code (GitHub, Zenodo); preprints."
+  },
+  {
+   "id": "C",
+   "value": 70,
+   "label": "Node record",
+   "what": "The node's own dated records: node meetings, calls, notes and trackers. Written down by the node, but not published."
+  },
+  {
+   "id": "D",
+   "value": 60,
+   "label": "Low-trust public source",
+   "what": "Blogs, vendor webinar or marketing pages, vacancy texts and other informal pages."
+  },
+  {
+   "id": "E",
+   "value": 50,
+   "label": "Undated internal list",
+   "what": "Internal lists without a date or author."
+  }
+ ],
+ "rules": {
+  "extraPerSource": 3,
+  "extraMax": 6,
+  "extraGrades": [
+   "A",
+   "B",
+   "C"
+  ],
+  "confirmedBonus": 5,
+  "cap": 98
+ },
+ "reviewed": {
+  "_about": "Sources whose grade people reviewed (for example in a 'Score sources' tab of the feedback sheet) and the map team approved. g is the approved grade (it overrides the grade given in data.json); date is when it was applied."
+ }
+}

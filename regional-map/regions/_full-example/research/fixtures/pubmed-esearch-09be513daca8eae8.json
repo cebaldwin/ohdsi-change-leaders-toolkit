@@ -1,0 +1,5 @@
+{
+ "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%28%22OMOP%22%5Btiab%5D+OR+%22OHDSI%22%5Btiab%5D+OR+%22Observational+Medical+Outcomes+Partnership%22%5Btiab%5D+OR+%22Observational+Health+Data+Sciences%22%5Btiab%5D+OR+%22DARWIN+EU%22%5Btiab%5D+OR+%22EHDEN%22%5Btiab%5D+OR+%22European+Health+Data+and+Evidence+Network%22%5Btiab%5D+OR+%22common+data+model%22%5Btiab%5D%29+AND+Exampleland%5Bad%5D&retmax=2000&retmode=json",
+ "post": null,
+ "body": "{\"esearchresult\": {\"count\": \"3\", \"idlist\": [\"90000001\", \"90000002\", \"90000003\"]}}"
+}
