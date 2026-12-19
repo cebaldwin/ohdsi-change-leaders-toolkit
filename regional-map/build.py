@@ -45,6 +45,10 @@ The overlay may also hold structured changes, applied after the text replacement
     "region": {...}                       keys merged into region.json (e.g. "members", see README)
     "data": {"orgs": {"<id>": {...}},     fields set on existing organisations (e.g. {"member": true})
              "addOrgs": [{...}, ...]}     extra organisations, in the same shape as in data.json
+Opt-in settings (see README): region.json "changelog" and "sectors" add sections that build.py writes into the
+page, hub.logoOpacity, hub.labelOutline and feedback.missingSheet switch on small engine parts, and
+{{feedback.<key>}} in an HTML part is replaced by that link from region.json. A region that uses none of them
+builds to the same bytes as before they existed.
 Python 3.8+ standard library only.
 """
 import argparse
@@ -150,6 +154,23 @@ def check(data, cfg):
             for k in ks:
                 if k not in cards:
                     errs.append(f"battleCards.{kind}[{key!r}]: card {k!r} is not in battleCards.cards")
+    sc = cfg.get("sectors")
+    if sc is not None:
+        if not (isinstance(sc, dict) and isinstance(sc.get("map"), dict)):
+            errs.append("region.json sectors: needs a 'map' of category id -> sector name")
+        else:
+            for c in sorted(cats - set(sc["map"])):
+                errs.append(f"region.json sectors.map: category {c!r} has no sector")
+            for c in sorted(set(sc["map"]) - cats):
+                errs.append(f"region.json sectors.map: {c!r} is not a category")
+            for s in sc.get("order", []):
+                if s not in sc["map"].values():
+                    errs.append(f"region.json sectors.order: {s!r} is not a sector in sectors.map")
+    cl = cfg.get("changelog")
+    if cl is not None:
+        days = cl.get("days") if isinstance(cl, dict) else cl
+        if not isinstance(days, list) or not all(isinstance(d, dict) and d.get("date") and isinstance(d.get("items"), list) and d["items"] for d in days):
+            errs.append("region.json changelog: a list of {\"date\": ..., \"items\": [...]} (or {\"days\": [...]}), newest first, each day with at least one item")
     for k in ("pageTitle", "title", "hub", "statusLabels", "verify"):
         if k not in cfg:
             errs.append(f"region.json: missing '{k}'")
@@ -340,6 +361,121 @@ def run_checks(region_dir, data, page):
     return errs
 
 
+OPTIONAL_PARTS = re.compile(r"(?:/\*|<!--)@if:(\w+)(?:\*/|-->)(.*?)(?:/\*|<!--)@end:\1(?:\*/|-->)", re.S)
+
+
+def engine_flags(cfg):
+    """The opt-in engine parts a region switches on (template blocks between @if:name and @end:name)."""
+    hub, fb = cfg.get("hub") or {}, cfg.get("feedback") or {}
+    return {
+        "sectors": bool(cfg.get("sectors")),
+        "logoOpacity": hub.get("logoOpacity") is not None,
+        "labelOutline": bool(hub.get("labelOutline")),
+        "missingSheet": bool(fb.get("missingSheet")),
+    }
+
+
+def apply_flags(template, flags):
+    """Keep the optional template parts whose flag is on, drop the others (with their markers)."""
+    return OPTIONAL_PARTS.sub(lambda m: m.group(2) if flags.get(m.group(1)) else "", template)
+
+
+def fill_links(text, cfg, name):
+    """Replace {{feedback.<key>}} in an HTML part with that link from region.json (HTML-escaped)."""
+    def one(m):
+        v = (cfg.get("feedback") or {}).get(m.group(1))
+        if not v:
+            sys.exit(f"{name}: {{{{feedback.{m.group(1)}}}}} is used, but region.json feedback.{m.group(1)} is not set")
+        return html.escape(v, quote=True)
+    return re.sub(r"\{\{feedback\.(\w+)\}\}", one, text)
+
+
+def sector_rows(data, sc):
+    """(sector, orgs with known OMOP work, orgs on the map, share %, running %, names), most OMOP work first."""
+    omop = [o for o in data["orgs"] if o["status"] in ("active", "lead")]
+    order = list(dict.fromkeys(list(sc.get("order", [])) + list(sc["map"].values())))
+    rows = []
+    for s in order:
+        mine = [o for o in omop if sc["map"][o["cat"]] == s]
+        rows.append((s, mine, sum(1 for o in data["orgs"] if sc["map"][o["cat"]] == s)))
+    rows.sort(key=lambda r: (-len(r[1]), order.index(r[0])))
+    n, cum, out = len(omop), 0, []
+    for s, mine, m in rows:
+        cum += len(mine)
+        out.append((s, len(mine), m, round(100 * len(mine) / n) if n else 0, round(100 * cum / n) if n else 0,
+                    [o["label"] for o in mine]))
+    return out
+
+
+def sectors_html(data, sc):
+    """The "Who takes part, by sector" section (a Pareto table), from region.json "sectors"."""
+    T = {"title": "Who takes part, by sector",
+         "sub": "Organisations with known OMOP work, by sector, largest first, with the running total (a Pareto view). "
+                "&ldquo;On the map&rdquo; also counts those that plan OMOP work or have none known yet.",
+         "sector": "Sector", "omop": "Known OMOP work", "onMap": "On the map", "share": "Share",
+         "running": "Running total", "names": "Organisations with known OMOP work"}
+    T.update(sc.get("texts") or {})
+    rows = sector_rows(data, sc)
+    top = max([r[1] for r in rows] + [1])
+    body = "\n".join(
+        f'        <tr><th scope="row">{html.escape(s)}</th><td>{k}</td><td>{m}</td><td>{share}%</td><td>{cum}%</td>'
+        f'<td><span class="sbar" style="width:{round(88 * k / top)}px"></span></td>'
+        f'<td class="snames">{html.escape(", ".join(names)) or "&ndash;"}</td></tr>'
+        for s, k, m, share, cum, names in rows)
+    return f"""  <section class="box" id="sectors">
+    <h2>{T["title"]}</h2>
+    <p class="sub">{T["sub"]}</p>
+    <style>.sectab td,.sectab th{{vertical-align:top}}.sbar{{display:inline-block;height:10px;border-radius:3px;background:#3A9D5D}}.snames{{font-size:12px;color:var(--muted)}}</style>
+    <div class="tablewrap"><table class="bctable sectab"><thead><tr><th scope="col">{T["sector"]}</th><th scope="col">{T["omop"]}</th><th scope="col">{T["onMap"]}</th><th scope="col">{T["share"]}</th><th scope="col">{T["running"]}</th><th scope="col"></th><th scope="col">{T["names"]}</th></tr></thead><tbody>
+{body}
+    </tbody></table></div>
+  </section>"""
+
+
+def changelog_html(cl):
+    """The change log section from region.json "changelog": one folded block per day, newest first and open."""
+    days = cl.get("days") if isinstance(cl, dict) else cl
+    T = {"title": "Change log", "sub": "Every change to the map, newest first, with where it came from. Open the log "
+         "to see every day, then click a date to see its changes.", "show": "Show the change log"}
+    T.update(cl.get("texts") or {} if isinstance(cl, dict) else {})
+    blocks = []
+    for i, d in enumerate(days):
+        n = len(d["items"])
+        items = "\n".join(f"        <li>{x}</li>" for x in d["items"])
+        blocks.append(f"""    <details class="cl"{" open" if i == 0 else ""}>
+      <summary><span class="cld">{html.escape(d["date"])}</span> <span class="cln">({n} change{"s" if n != 1 else ""})</span></summary>
+      <ul>
+{items}
+      </ul>
+    </details>""")
+    return f"""  <section class="box changelog" id="changelog">
+    <h2>{T["title"]}</h2>
+    <p class="sub">{T["sub"]}</p>
+    <details class="more" id="clAll">
+      <summary>{T["show"]}</summary>
+{chr(10).join(blocks)}
+    </details>
+  </section>"""
+
+
+def add_sections(sections, cfg, data):
+    """Write the opt-in sections (sectors, change log) at their marker in sections.html, or at the end; add their
+    "Jump to" menu entries when the region has a menu."""
+    nav = cfg.get("nav")
+    for key, marker, target, label, make in (
+            ("sectors", "<!-- SECTORS -->", "sectors", "Who by sector", lambda v: sectors_html(data, v)),
+            ("changelog", "<!-- CHANGELOG -->", "changelog", "Change log", changelog_html)):
+        v = cfg.get(key)
+        if not v:
+            continue
+        part = make(v)
+        sections = sections.replace(marker, part, 1) if marker in sections else sections.rstrip() + "\n\n" + part
+        lab = v.get("nav", label) if isinstance(v, dict) else label
+        if nav is not None and lab and not any(n.get("target") == target for n in nav):
+            nav.append({"label": lab, "target": target})
+    return sections
+
+
 def build(region_dir, out=None, overlay=None):
     region_dir = Path(region_dir)
     ov = load_overlay(overlay)
@@ -362,7 +498,11 @@ def build(region_dir, out=None, overlay=None):
     logo = hub.get("logo")
     hub["logo"] = logo_markup(region_dir / logo, hub.pop("logoBox", None)) if logo else None
     cfg = {**cfg, "hub": hub}
-    t = TEMPLATE.read_text(encoding="utf-8")
+    if cfg.get("nav") is not None:
+        cfg["nav"] = [dict(n) for n in cfg["nav"]]
+    sections = add_sections(part("sections.html").rstrip(), cfg, data)
+    links = lambda name, text: fill_links(text, cfg, name)
+    t = apply_flags(TEMPLATE.read_text(encoding="utf-8"), engine_flags(cfg))
     fills = {
         "{{PAGE_TITLE}}": html.escape(cfg["pageTitle"]),
         "{{SEARCH_META}}": html.escape(cfg.get("searchMeta") or (
@@ -376,10 +516,10 @@ def build(region_dir, out=None, overlay=None):
         "{{MAP_TITLE}}": html.escape(cfg.get("mapTitle", cfg["title"])),
         "{{SEARCH_PLACEHOLDER}}": html.escape(cfg.get("searchPlaceholder", "Organisation, initiative or keyword"), quote=True),
         "{{HUB_LABEL}}": html.escape(hub["label"]),
-        "{{INTRO}}": part("intro.html").rstrip(),
-        "{{UNDER_MAP}}": part("undermap.html").rstrip(),
-        "{{SECTIONS}}": part("sections.html").rstrip(),
-        "{{FOOTER}}": part("footer.html").rstrip(),
+        "{{INTRO}}": links("intro.html", part("intro.html").rstrip()),
+        "{{UNDER_MAP}}": links("undermap.html", part("undermap.html").rstrip()),
+        "{{SECTIONS}}": links("sections.html", sections),
+        "{{FOOTER}}": links("footer.html", part("footer.html").rstrip()),
     }
     for k, v in fills.items():
         if k not in t:

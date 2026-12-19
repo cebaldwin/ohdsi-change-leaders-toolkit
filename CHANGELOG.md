@@ -9,6 +9,14 @@ would notice gets a line under "Unreleased" in the same commit.
 
 ### Added
 
+- Map: opt-in settings in `region.json`, each off unless set, so existing maps build to the same bytes:
+  `changelog` writes a dated "Change log" section (newest day open) with a menu entry; `sectors` groups the
+  categories into sectors, writes a "Who takes part, by sector" Pareto table and adds a Sector filter;
+  `hub.logoOpacity` and `hub.labelOutline` show a logo in its own colours with the name readable over it;
+  `feedback.missingSheet` sends "Know a database that is missing?" to the "Add something missing" tab; and
+  `{{feedback.<key>}}` in an HTML part is filled with that sheet link at build time.
+- Map: `tools/logo_fit.py` computes the `hub.logoBox` that makes a logo as large as the centre circle allows,
+  and the README has a recipe for a logo in the centre (with the logo owner's OK first).
 - Map: optional `hub.labelY` and `hub.labelSize` in `region.json` move and resize the name in the centre circle,
   so a larger logo fits above it. Maps without them look the same as before.
 - Map: an optional third view, **Publications** (`publications.json` in a region folder): bubbles sized by
