@@ -169,6 +169,17 @@ to fill. Recipe, worked out on an earlier map after six rounds by hand:
    the name), and if needed a smaller name with `labelSize` (for example `11`) and `labelY` to centre it.
 5. Build, look at the map in light and dark mode, and adjust `labelY` by a unit or two if the name sits off-centre.
 
+## Tools for a region
+
+Scripts in [`tools/`](tools/), each with `--help`. All use the standard library, except where noted.
+
+- `feedback_sheet.py` (needs `openpyxl`, see `tools/requirements.txt`): builds the feedback sheet from a region
+  folder, writes its links into `region.json` and `data.json` (`link`), and keeps the live sheet in step with
+  the map (`sync`, `check`). Steps in [`PUBLISHING.md`](PUBLISHING.md).
+- `logo_fit.py`: the `hub.logoBox` that makes a logo as large as the centre circle allows.
+- `checkslib.py`: helpers for a region's `checks.py` (count by the right field, no fixed counts).
+- `mapshot.py` (needs `playwright`): a picture of just the map, for slides.
+
 ## Keeping some details out of the repository
 
 A node may want to show details on its own published map that should not sit in a public repository,

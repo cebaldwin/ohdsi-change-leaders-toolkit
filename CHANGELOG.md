@@ -15,6 +15,10 @@ would notice gets a line under "Unreleased" in the same commit.
   `hub.logoOpacity` and `hub.labelOutline` show a logo in its own colours with the name readable over it;
   `feedback.missingSheet` sends "Know a database that is missing?" to the "Add something missing" tab; and
   `{{feedback.<key>}}` in an HTML part is filled with that sheet link at build time.
+- Map: `tools/feedback_sheet.py` builds the feedback sheet for any region (a Verify tab per kind of item, Score
+  sources, Answer open questions, Add something missing; dropdowns and colours that survive the upload to Google
+  Sheets), writes its links into the region (`link`), and keeps a live sheet in step with the map, in place
+  (`sync`, `check`). `regional-map/PUBLISHING.md` has the steps to upload, link, share and update a map.
 - Research guides in `regional-map/research/`: `SOURCE-KINDS.md` (the kinds of sources a map should cover, EU-wide
   ones filled in, a column for the national equivalent, and the standard questions for the regional contact) and
   `RESEARCH-PLAYBOOK.md` (copy-paste briefs for research agents, the A–E grades and one status rule for every map).
