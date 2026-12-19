@@ -15,6 +15,9 @@ would notice gets a line under "Unreleased" in the same commit.
   `hub.logoOpacity` and `hub.labelOutline` show a logo in its own colours with the name readable over it;
   `feedback.missingSheet` sends "Know a database that is missing?" to the "Add something missing" tab; and
   `{{feedback.<key>}}` in an HTML part is filled with that sheet link at build time.
+- Research guides in `regional-map/research/`: `SOURCE-KINDS.md` (the kinds of sources a map should cover, EU-wide
+  ones filled in, a column for the national equivalent, and the standard questions for the regional contact) and
+  `RESEARCH-PLAYBOOK.md` (copy-paste briefs for research agents, the A–E grades and one status rule for every map).
 - Map: `tools/logo_fit.py` computes the `hub.logoBox` that makes a logo as large as the centre circle allows,
   and the README has a recipe for a logo in the centre (with the logo owner's OK first).
 - Map: optional `hub.labelY` and `hub.labelSize` in `region.json` move and resize the name in the centre circle,
