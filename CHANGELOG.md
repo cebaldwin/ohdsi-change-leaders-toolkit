@@ -24,6 +24,9 @@ would notice gets a line under "Unreleased" in the same commit.
   every link and DOI (through the doi.org handle API), listing sites that block scripts for a browser check.
   `tools/parity.py` lists the features a reference region has and a new one lacks, in one command.
   `tools/checkslib.py` gives a region's `checks.py` helpers that count by the right field.
+- `regional-map/NEW-REGION-PROMPT.md`: a prompt template with placeholders (country, requester, centre label,
+  deadline, scope, names policy, reference region) that walks a new map through set-up, research, publications,
+  checks and hand-over in order, and records every open question as it is found.
 - Research guides in `regional-map/research/`: `SOURCE-KINDS.md` (the kinds of sources a map should cover, EU-wide
   ones filled in, a column for the national equivalent, and the standard questions for the regional contact) and
   `RESEARCH-PLAYBOOK.md` (copy-paste briefs for research agents, the A–E grades and one status rule for every map).

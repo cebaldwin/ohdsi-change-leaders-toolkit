@@ -15,6 +15,9 @@ live outside this repository (`build.py path/to/region`), so its data stays with
 
 ## Make a map of your region
 
+For a map that starts complete, with every feature, research, papers, a feedback sheet and an audit, fill in
+[`NEW-REGION-PROMPT.md`](NEW-REGION-PROMPT.md) and give it to Claude Code. By hand:
+
 ```bash
 cp -R regional-map/regions/_starter regional-map/regions/my-region
 # edit the files below, then:
