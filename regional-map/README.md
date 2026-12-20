@@ -206,10 +206,12 @@ Scripts in [`tools/`](tools/), each with `--help`. All use the standard library,
   `--sheet` the live feedback sheet. Ends with the checks that need a browser.
 - `parity.py`: what a reference region (default `regions/_full-example`) has that yours lacks: files, settings,
   fields, sections and menu entries.
-- `build_report.py`: the build report of a new map. `build_report.py REGION log STEP STATUS --note ...` records
+- `build_report.py`: the build report of a new map. `build_report.py REGION start` records the start;
+  `build_report.py REGION log STEP STATUS --note ...` records
   each step of `NEW-REGION-PROMPT.md` as the build goes (in `research/build-log.json`); `build_report.py REGION`
   writes `research/BUILD-REPORT.md`: every step's status (complete, issues to fix, needs you, skipped, not
-  started), checked against the files with the audit, the scorer and `parity.py`, and a to-do list to finish the map.
+  started), the wall-clock time next to the time logged per step (which adds up agents that ran in parallel),
+  checked against the files with the audit, the scorer and `parity.py`, and a to-do list to finish the map.
 - `logo_fit.py`: the `hub.logoBox` that makes a logo as large as the centre circle allows.
 - `checkslib.py`: helpers for a region's `checks.py` (`from checkslib import *`; build.py puts `tools/` on the
   import path): count by the field the text means (`in_network` for one network's databases, not every database

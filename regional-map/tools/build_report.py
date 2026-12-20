@@ -18,14 +18,19 @@
 """The build report of a region map: every step of the build, its status, and what is left to do.
 
 Usage:
+    python3 regional-map/tools/build_report.py REGION start
     python3 regional-map/tools/build_report.py REGION log STEP STATUS [--note TEXT] [--minutes N] [--todo TEXT]
                                                                        [--artifact URL]
     python3 regional-map/tools/build_report.py REGION [--out FILE] [--links]
 
-`log` records a step in REGION/research/build-log.json as the build goes (the steps of NEW-REGION-PROMPT.md:
+`start` records when the build began (run it first). `log` records a step in REGION/research/build-log.json as the build goes (the steps of NEW-REGION-PROMPT.md:
 A1 ... E18). STATUS is one of: complete, issues, needs-you, skipped, not-started. --note says what was done or
 why it was skipped, --minutes how long it took, --todo adds an item to the to-do list (repeatable), --artifact
-records the published map's link.
+records the published map's link. Each entry gets the time it was logged.
+
+The report gives two times: the wall-clock time, from `start` (or, without it, from the first logged step
+minus its minutes) to the last logged step, and the time logged, the sum of every step's minutes. The time
+logged is larger when agents ran in parallel; the wall-clock time is the real duration of the build.
 
 Without `log`, it writes the report (default REGION/research/BUILD-REPORT.md) and prints a summary. For each step
 it combines what the builder logged with what the files show: the region files, the publication searches and
@@ -85,6 +90,41 @@ def log_path(region):
     return Path(region) / "research" / "build-log.json"
 
 
+def now():
+    return dt.datetime.now().astimezone().replace(microsecond=0)
+
+
+def new_log():
+    return {"started": dt.date.today().isoformat(), "steps": {}, "todo": []}
+
+
+def cmd_start(region):
+    p = log_path(region)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    log = jload(p, new_log())
+    log["startedAt"] = now().isoformat()
+    p.write_text(json.dumps(log, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"Build started {log['startedAt']}")
+
+
+def wall_clock(log):
+    """(start, end) of the build from the log's times, or None when the log has none."""
+    ats = [(dt.datetime.fromisoformat(e["at"]), e.get("minutes", 0)) for e in log.get("steps", {}).values() if e.get("at")]
+    if not ats:
+        return None
+    end = max(a for a, _ in ats)
+    if log.get("startedAt"):
+        start = dt.datetime.fromisoformat(log["startedAt"])
+    else:
+        first, m = min(ats)
+        start = first - dt.timedelta(minutes=m)
+    return start, end
+
+
+def hm(minutes):
+    return f"{minutes // 60} h {minutes % 60} min" if minutes >= 60 else f"{minutes} min"
+
+
 def cmd_log(region, step, status, note, minutes, todos, artifact):
     step = step.upper()
     if step not in STEP_IDS:
@@ -93,9 +133,9 @@ def cmd_log(region, step, status, note, minutes, todos, artifact):
         sys.exit(f"unknown status {status!r}; use one of {', '.join(STATUSES)}")
     p = log_path(region)
     p.parent.mkdir(parents=True, exist_ok=True)
-    log = jload(p, {"started": dt.date.today().isoformat(), "steps": {}, "todo": []})
+    log = jload(p, new_log())
     e = log["steps"].setdefault(step, {})
-    e.update({"status": status, "date": dt.date.today().isoformat()})
+    e.update({"status": status, "date": dt.date.today().isoformat(), "at": now().isoformat()})
     if note:
         e["note"] = note
     if minutes is not None:
@@ -352,10 +392,18 @@ def write(region, S, log, cfg, data, pubs, out):
     r = Path(region)
     n = {k: sum(1 for s in S.values() if s.status == k) for k in STATUSES}
     mins = sum(s.logged.get("minutes", 0) for s in S.values())
+    wc = wall_clock(log)
+    times = ""
+    if wc:
+        times = (f" Wall-clock time: {hm(int((wc[1] - wc[0]).total_seconds() // 60))} "
+                 f"({wc[0]:%-d %b %H:%M} to {wc[1]:%-d %b %H:%M}).")
+    if mins:
+        times += (f" Time logged per step: {hm(mins)}" + (" (adds up steps that ran in parallel, so it can be more than "
+                  "the wall-clock time)" if wc else "") + ".")
     L = [f"# Build report: {cfg.get('title', r.name)}", "",
          f"Written {dt.date.today():%-d %b %Y} by `regional-map/tools/build_report.py` from the build log and the region "
          f"files. Region folder: `{r.name}`." + (f" Started {log['started']}." if log.get("started") else "")
-         + (f" Time logged: {mins // 60} h {mins % 60} min." if mins else ""), "",
+         + times, "",
          "**Status:** " + ", ".join(f"{n[k]} {STATUSES[k].lower()}" for k in ORDER if n[k]) + ".", "",
          f"**On the map:** {len(data.get('orgs', []))} organisations, {len(data.get('initiatives', []))} initiatives, "
          f"{len(data.get('databases', []))} OMOP databases, {len(pubs)} papers"
@@ -401,9 +449,12 @@ def main():
     ap.add_argument("--out", help="where to write the report (default REGION/research/BUILD-REPORT.md)")
     ap.add_argument("--links", action="store_true", help="let the audit check every link and DOI (needs the internet)")
     a = ap.parse_args()
+    if a.rest == ["start"]:
+        cmd_start(a.region)
+        return
     if a.rest:
         if len(a.rest) != 3 or a.rest[0] != "log":
-            sys.exit("use: build_report.py REGION log STEP STATUS [--note ...]")
+            sys.exit("use: build_report.py REGION start, or build_report.py REGION log STEP STATUS [--note ...]")
         cmd_log(a.region, a.rest[1], a.rest[2], a.note, a.minutes, a.todo, a.artifact)
         return
     S, log, cfg, data, pubs = evaluate(a.region, a.links)

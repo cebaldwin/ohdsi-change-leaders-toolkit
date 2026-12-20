@@ -9,6 +9,8 @@ would notice gets a line under "Unreleased" in the same commit.
 
 ### Added
 
+- Map: the build report gives the real wall-clock time of a build, from `build_report.py REGION start` to the
+  last logged step, next to the time logged per step, which adds up agents that ran in parallel.
 - Map: `tools/build_report.py` writes a build report for a new map: every step of the new-region prompt with
   its status (complete, issues to fix, needs you, skipped, not started), what was done and how long it took,
   and a to-do list to finish the map. It checks the builder's log against the region files, so a step logged as

@@ -29,7 +29,8 @@ unconfirmed holders, unchecked search hits, judgement calls (sector grouping, um
 the suggestions section).
 
 Build log: after each numbered step below, record it, with what you did, how long it took, and anything left
-for later, so the build report at the end can tell the map's owner exactly where the map stands:
+for later, so the build report at the end can tell the map's owner exactly where the map stands. Before step A1,
+record the start: `python3 regional-map/tools/build_report.py {REGION_FOLDER} start`. Then after each step:
 
     python3 regional-map/tools/build_report.py {REGION_FOLDER} log STEP STATUS --note "..." --minutes N [--todo "..."]
 
@@ -96,4 +97,4 @@ to fix), `needs-you` (waits on a decision or an action of the map's owner), `ski
     done, what needs the map's owner, what to do before sharing wider, what was skipped and why). It checks the
     log against the files: a step logged as complete that the audit, the scorer or the comparison shows is not
     gets "Issues to fix". Fix what you can, rerun it, then give the map's owner the report with the artifact link,
-    the time each part took, and what the toolkit lacked (add that to the toolkit's issues).
+    the wall-clock time and the time each part took, and what the toolkit lacked (add that to the toolkit's issues).
