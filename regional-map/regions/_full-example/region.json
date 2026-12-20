@@ -1,0 +1,291 @@
+{
+  "_about": "Full example region: every optional feature of the map, with invented data (Exampleland). Copy it for a new map that should start complete; copy _starter for a minimal one. See regional-map/README.md and regional-map/NEW-REGION-PROMPT.md.",
+  "pageTitle": "OMOP Landscape Exampleland (example)",
+  "eyebrow": "OHDSI Exampleland · example map, invented data",
+  "title": "Who is doing what with OMOP in Exampleland",
+  "byline": "An example map with <b>invented data</b>, showing every feature of the OHDSI Change Leaders Toolkit map. Built from the region folder <code>_full-example</code>. As of 19 Dec 2026.",
+  "mapTitle": "Radial map of organisations, OMOP initiatives, databases, publications and studies in Exampleland",
+  "searchPlaceholder": "Organisation, initiative or keyword",
+  "searchPlaceholders": {
+    "init": "Initiative, organisation or city, e.g. study-a-thon, registry, North City",
+    "db": "Database, data holder or data type, e.g. registry, primary care",
+    "pub": "Organisation, database or topic in the papers",
+    "study": "Study, organisation or database"
+  },
+  "hub": {
+    "label": "OHDSI Exampleland",
+    "logo": "logo.svg",
+    "logoBox": [
+      -50.0,
+      -50.0,
+      100.0,
+      100.0
+    ],
+    "logoOpacity": 0.6,
+    "labelOutline": true,
+    "labelY": 4,
+    "labelSize": 11
+  },
+  "feedback": {
+    "sheet": "https://example.org/feedback-sheet/edit#gid=7",
+    "initiativesSheet": "https://example.org/feedback-sheet/edit#gid=2",
+    "organisationsSheet": "https://example.org/feedback-sheet/edit#gid=3",
+    "databasesSheet": "https://example.org/feedback-sheet/edit#gid=4",
+    "publicationsSheet": "https://example.org/feedback-sheet/edit#gid=5",
+    "studiesSheet": "https://example.org/feedback-sheet/edit#gid=6",
+    "sourcesSheet": "https://example.org/feedback-sheet/edit#gid=8",
+    "questionsSheet": "https://example.org/feedback-sheet/edit#gid=9",
+    "missingSheet": "https://example.org/feedback-sheet/edit#gid=7"
+  },
+  "statusLabels": {
+    "lead": "Leads the node",
+    "active": "Known OMOP work",
+    "planned": "Planning OMOP work",
+    "declined": "Declined OMOP",
+    "none": "No known OMOP activity"
+  },
+  "verify": {
+    "nodeLabel": "From node records",
+    "nodeShort": "From the node",
+    "nodeText": "From the node's own records; nobody involved has checked it yet."
+  },
+  "texts": {
+    "overviewEngaged": "Who is already connected with the node is not on this example.",
+    "noFacts": "Nothing found in public sources yet. Does anyone in the node know someone here?"
+  },
+  "partners": {
+    "label": "Study partners",
+    "network": "In a data network (Example Data Network)",
+    "study": "In an initiative with OMOP studies",
+    "none": "No OMOP study experience known yet",
+    "approachLead": "contact the node directly.",
+    "approachNone": "contact the organisation directly, or ask the node whether anyone knows someone there."
+  },
+  "areaLabel": "Possible support area",
+  "viewLabel": "OMOP Map View",
+  "viewButtons": {
+    "init": "Initiatives",
+    "db": "Databases",
+    "pub": "Publications",
+    "study": "Studies"
+  },
+  "dbLevels": {
+    "mapped": {
+      "label": "Mapped, no known study",
+      "text": "The data, or a first part of it, is in the OMOP CDM, but no OMOP study or network is known yet."
+    }
+  },
+  "nav": [
+    {
+      "label": "Why this map",
+      "target": "why"
+    },
+    {
+      "label": "Battle Cards",
+      "target": "cardsBySector"
+    },
+    {
+      "label": "Key findings",
+      "target": "findings"
+    },
+    {
+      "label": "Initiatives",
+      "target": "initsSection"
+    },
+    {
+      "label": "Databases",
+      "target": "dbsSection"
+    },
+    {
+      "label": "Publications",
+      "target": "pubsSection"
+    },
+    {
+      "label": "Studies",
+      "target": "studiesSection"
+    },
+    {
+      "label": "Source Trust",
+      "target": "sourcesSection"
+    },
+    {
+      "label": "Open questions",
+      "target": "questionsBox"
+    },
+    {
+      "label": "Give feedback",
+      "target": "verifyHelp"
+    }
+  ],
+  "gradeDefault": [
+    "A",
+    "B"
+  ],
+  "gradeHelp": "At first the map shows only items whose best source is grade A or B. Click C, D or E to add those with weaker sources.",
+  "hideVerifyFilter": true,
+  "hideProgress": true,
+  "publications": {
+    "dataLabel": "Exampleland data used",
+    "authorsLabel": "Exampleland authors only",
+    "title": "Publications",
+    "overview": "Peer-reviewed OMOP and OHDSI papers in which Exampleland took part, each checked in the paper itself. The bigger the bubble, the more papers an organisation or database is linked to.",
+    "panelNote": "Peer-reviewed, each checked in the paper itself.",
+    "otherLabel": "Also named, not on the map"
+  },
+  "extraQuestions": [
+    [
+      "Health data access body",
+      "Is the Example Health Data Agency the body to show as the future health data access body, or is that not decided yet?"
+    ],
+    [
+      "Umbrella bodies",
+      "The map shows the Example Hospital Group and the Example Association of Regions as umbrella bodies. Which other bodies act as umbrellas for OMOP work?"
+    ],
+    [
+      "Sectors",
+      "Associations, funders and government bodies are counted together as “Public sector”. Is that the right grouping?"
+    ],
+    [
+      "Databases",
+      "Which OMOP CDM version does the Example Registry use? Public sources do not say."
+    ],
+    [
+      "Logo",
+      "The map shows the node's logo in its centre. Is that OK, or should it come off?"
+    ],
+    [
+      "Suggestions",
+      "The section “What the findings suggest” was written from the map data only. Which suggestions are right, which are wrong, and what is missing?"
+    ]
+  ],
+  "battleCards": {
+    "cards": {
+      "01": {
+        "label": "01 Data Partner",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p43"
+      },
+      "02": {
+        "label": "02 Pharma & Biotech",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p44"
+      },
+      "03": {
+        "label": "03 University Hospital Leadership",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p45"
+      },
+      "04": {
+        "label": "04 Regulators & National Authorities",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p46"
+      },
+      "05": {
+        "label": "05 Patient Organizations",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p47"
+      },
+      "06": {
+        "label": "06 Academic Research Institutions",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p48"
+      },
+      "00": {
+        "label": "Blank card to fill in",
+        "url": "https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit#slide=id.p42"
+      }
+    },
+    "byCategory": {
+      "univ": [
+        "06",
+        "01"
+      ],
+      "hosp": [
+        "03",
+        "01"
+      ],
+      "reg": [
+        "01",
+        "06"
+      ],
+      "gov": [
+        "04"
+      ],
+      "fund": [
+        "00"
+      ],
+      "umb": [
+        "00"
+      ],
+      "pharma": [
+        "02"
+      ],
+      "tech": [
+        "00"
+      ]
+    },
+    "byOrg": {},
+    "categoryNotes": {
+      "hosp": "Card 03 for hospital leadership; card 01 for the data team."
+    },
+    "noteLocal": "A one-page pitch of OHDSI and OMOP for this kind of stakeholder, written for this region; check figures before use.",
+    "noteGeneral": "A one-page pitch of OHDSI and OMOP for this kind of stakeholder, written for an international audience; check figures before use.",
+    "noteNone": "No card for this kind of stakeholder yet. Start from the blank card."
+  },
+  "layers": {
+    "label": "Level",
+    "umbrellaCats": [
+      "umb"
+    ],
+    "umbrella": "Umbrella bodies and groups",
+    "single": "Individual organisations"
+  },
+  "areaMore": true,
+  "hideFilterHint": true,
+  "startHere": {
+    "label": "Quick views",
+    "before": "openRow",
+    "items": [
+      {
+        "key": "partners",
+        "label": "Study partners",
+        "note": "Organisations in a data network, or in an initiative with OMOP studies."
+      },
+      {
+        "key": "join",
+        "label": "Projects open to join",
+        "note": "Running or starting initiatives that are open to new partners. Not known for every initiative: if you know, tell us in the feedback sheet."
+      }
+    ]
+  },
+  "sectors": {
+    "label": "Sector",
+    "map": {
+      "univ": "Research",
+      "reg": "Research",
+      "hosp": "Healthcare",
+      "gov": "Public sector",
+      "fund": "Public sector",
+      "umb": "Public sector",
+      "pharma": "Industry",
+      "tech": "Industry"
+    },
+    "order": [
+      "Research",
+      "Healthcare",
+      "Industry",
+      "Public sector"
+    ]
+  },
+  "changelog": {
+    "days": [
+      {
+        "date": "19 Dec 2026",
+        "items": [
+          "New: a study with an open call for data partners, in the Studies view. Source: the study's protocol page.",
+          "Region North now counts as known OMOP work, through its author on an included paper (the status rule). Source: the paper itself."
+        ]
+      },
+      {
+        "date": "18 Dec 2026",
+        "items": [
+          "First draft: 15 organisations, 6 initiatives, 4 OMOP databases, papers and studies, each with graded public sources. Nobody involved has checked it yet."
+        ]
+      }
+    ]
+  }
+}

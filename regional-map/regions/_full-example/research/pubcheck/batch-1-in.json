@@ -1,0 +1,8 @@
+[
+ {"cid": "c0001", "doi": null, "pmid": null, "url": "https://example.org/papers/statin-network-2025", "title": "An invented network study of statin use across five OMOP data sources", "journal": "Example Journal of Data Science", "year": 2025, "sources": ["pubmed", "dash"]},
+ {"cid": "c0002", "doi": null, "pmid": null, "url": "https://example.org/papers/registry-mapping-2024", "title": "Mapping the Example Registry to the OMOP CDM: an invented methods paper", "journal": "Example Methods Journal", "year": 2024, "sources": ["dash"]},
+ {"cid": "c0003", "doi": null, "pmid": null, "url": "https://example.org/papers/european-registry-2026", "title": "An invented study of a European registry in the OMOP CDM", "journal": "Example Epidemiology", "year": 2026, "sources": ["pubmed"]},
+ {"cid": "c0004", "doi": null, "pmid": null, "url": "https://example.org/papers/primary-care-quality-2023", "title": "An invented primary care data quality study in OMOP", "journal": "Example Medical Informatics", "year": 2023, "sources": ["pubmed"]},
+ {"cid": "c0005", "doi": null, "pmid": null, "url": "https://example.org/papers/older-adults-protocol-2026", "title": "An invented study-a-thon protocol on drug use in older adults", "journal": "Example Open Protocols", "year": 2026, "sources": ["map"]},
+ {"cid": "c0006", "doi": null, "pmid": null, "url": "https://example.org/posters/training", "title": "Invented poster: OMOP training days in Exampleland", "journal": null, "year": 2025, "sources": ["dash"]}
+]

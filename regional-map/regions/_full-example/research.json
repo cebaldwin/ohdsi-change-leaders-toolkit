@@ -1,0 +1,20 @@
+{
+ "_about": "Country settings for the research tools in regional-map/tools (collect_publications.py, load_publications.py, score_items.py, paper_text.py). The tools hold no country names of their own: everything national comes from here.",
+ "country": "Exampleland",
+ "pubmedAffiliation": "Exampleland[ad]",
+ "dashboardAffiliation": ["Exampleland"],
+ "nationalDomains": [".ex"],
+ "officialSources": [
+  "Example government report",
+  "Example Research Council award page",
+  "Example Data Network data partner list",
+  "Example Data Network catalogue",
+  "Example Data Network partner directory"
+ ],
+ "databaseNames": [
+  "Example National Patient Register",
+  "Example Prescribed Drug Register",
+  "Example Birth Cohort"
+ ],
+ "language": "English"
+}

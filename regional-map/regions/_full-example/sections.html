@@ -1,0 +1,150 @@
+  <section class="box verifybox" id="draftNote">
+    <h2>About this draft</h2>
+    <p class="sub">An example map with invented data. On a real draft, say here when and for whom it was built, which kinds of sources it rests on (graded A to E), that nobody involved has checked it yet, and how to give feedback.</p>
+  </section>
+
+  <section class="box verifybox" id="verifyHelp" aria-labelledby="fbTitle">
+    <div class="fbhead">
+      <h3 id="fbTitle">Human verification: help us verify the accuracy of what is on the map</h3>
+      <p>Know an organisation, initiative, OMOP database, paper or study on the map? Use the links below to tell us, in the feedback sheet, what is wrong, who is missing from an initiative, or what is not on the map yet: a check by people who know is what makes the map reliable.</p>
+    </div>
+    <div class="fbgrid" role="group" aria-labelledby="fbTitle">
+    <a class="fbcard" href="{{feedback.initiativesSheet}}"><b>Verify initiatives &#8599;</b><span>Every initiative on the map, one per row: is its status and description right, and who should be added to or removed from it?</span></a>
+    <a class="fbcard" href="{{feedback.organisationsSheet}}"><b>Verify organisations &#8599;</b><span>Every organisation on the map, one per row: is its name, status and description right?</span></a>
+    <a class="fbcard" href="{{feedback.databasesSheet}}"><b>Verify databases &#8599;</b><span>Every OMOP database on the map, one per row, prefilled from public catalogues and papers. Only tell us what is wrong.</span></a>
+    <a class="fbcard" href="{{feedback.publicationsSheet}}"><b>Verify publications &#8599;</b><span>Every paper in the Publications view, one per row, prefilled with its databases, organisations and how we checked it. Only tell us what is wrong.</span></a>
+    <a class="fbcard" href="{{feedback.studiesSheet}}"><b>Verify studies &#8599;</b><span>Every study in the Studies view, one per row: is its status right, and is an open call still open?</span></a>
+    <a class="fbcard" href="{{feedback.sourcesSheet}}"><b>Score sources &#8599;</b><span>Every source behind the map, one per row, with its trust grade (A to E): is the grade right, or should it be higher or lower?</span></a>
+    <a class="fbcard" href="{{feedback.missingSheet}}"><b>Add something missing &#8599;</b><span>An organisation, initiative, OMOP database, paper, study or contact page we do not have on the map yet.</span></a>
+    <a class="fbcard" href="{{feedback.questionsSheet}}"><b>Answer open questions &#8599;</b><span>Every open question on the map, one per row: know the answer, or part of it? Add it with a source.</span></a>
+    </div>
+    <p class="lede" style="font-size:13px"><b>Other ways to give feedback:</b> on GitHub? <a class="fb-inline" href="https://github.com/cebaldwin/ohdsi-change-leaders-toolkit/issues/new/choose">Open an issue &#8599;</a>. A real map adds the node's public contact route here (a contact page or a shared mailbox, never a personal address in the repository; a private overlay can add one at build time).</p>
+  </section>
+
+  <section class="box" id="cardsBySector" aria-labelledby="bcTitle">
+    <h2 id="bcTitle">Stakeholder OHDSI Battle Cards</h2>
+    <p class="sub">An OHDSI Battle Card is a one-page pitch of OHDSI and OMOP for one kind of stakeholder. Pick a sector to open the card that fits it; select an organisation on the map to see its card in the side panel. This example links the international cards 01&ndash;06.</p>
+    <p style="margin:10px 0 14px;display:flex;flex-wrap:wrap;gap:10px"><a class="fb" href="https://docs.google.com/presentation/d/14Cdh6ybSHnSVjfzjr1hzUEbIUBpCw_xlK5iP0bJQqsA/edit">View all OHDSI Battle Cards &rarr;</a> <a class="fb" href="https://github.com/cebaldwin/ohdsi-change-leaders-toolkit/issues/new/choose">Request a new OHDSI Battle Card &#8599;</a></p>
+    <p class="sub" style="margin-top:-6px">Need a card for a stakeholder that is not covered yet, or one tailored to your meeting? Ask for it with who it is for, what matters to them and what you want them to do.</p>
+    <details class="more">
+      <summary>Show the card for each sector, and where the cards come from</summary>
+    <div class="tablewrap"><table class="bctable"><thead><tr><th scope="col">Sector on the map</th><th scope="col">Organisations</th><th scope="col">OHDSI Battle Card</th></tr></thead><tbody id="bcRows"></tbody></table></div>
+    <div class="bcabout">
+      <h3>Where the OHDSI Battle Cards come from</h3>
+      <p>The cards were first presented at the OHDSI Global Symposium 2026, in the Change Leaders &amp; Leadership tutorial, where participants filled in a blank card for their own use case. Cards 01&ndash;06 are written for an international audience; the blank card 00 is for any stakeholder without a card yet. They are made with the <code>ohdsi-battle-cards</code> skill of the OHDSI Change Leaders Toolkit.</p>
+      <p>Regional cards, tailored to each sector on this map, can be built the same way once the sources behind the map have been checked.</p>
+    </div>
+    </details>
+  </section>
+
+  <section class="box findings" id="findings">
+    <h2>Key findings from this map</h2>
+    <p class="sub">From the map data as of 19 Dec 2026: 15 organisations and 6 initiatives. 8 organisations have known OMOP work, 2 plan it, and 5 have none known yet. These are signals, not conclusions: &ldquo;no known OMOP work&rdquo; often means only that public sources do not show it.</p>
+    <div class="ftabs" role="tablist" aria-label="Key findings by map view">
+      <button type="button" role="tab" class="ftab" id="ftab-init" data-ftab="init" aria-controls="fpanel-init" aria-selected="true">Initiatives</button>
+      <button type="button" role="tab" class="ftab" id="ftab-db" data-ftab="db" aria-controls="fpanel-db" aria-selected="false" tabindex="-1">Databases</button>
+      <button type="button" role="tab" class="ftab" id="ftab-pub" data-ftab="pub" aria-controls="fpanel-pub" aria-selected="false" tabindex="-1">Publications</button>
+      <button type="button" role="tab" class="ftab" id="ftab-study" data-ftab="study" aria-controls="fpanel-study" aria-selected="false" tabindex="-1">Studies</button>
+    </div>
+    <div class="fpanel" id="fpanel-init" data-fpanel="init" role="tabpanel" aria-labelledby="ftab-init">
+    <ol>
+      <li><b>Nothing here is checked by the people involved yet.</b> All 15 organisations and 6 initiatives rest on public sources only.</li>
+      <li><b>Research leads.</b> Research holds 38% of the organisations with known OMOP work (see the sector table below).</li>
+      <li><b>Most initiatives are running.</b> Of the 6 initiatives, 4 are running, 2 are planned or starting, and 0 have ended; 3 are open to new partners.</li>
+    </ol>
+    </div>
+    <div class="fpanel" id="fpanel-db" data-fpanel="db" role="tabpanel" aria-labelledby="ftab-db" hidden>
+    <ol>
+      <li><b>Few databases, from study-proven to planned.</b> The 4 OMOP databases: 1 study-proven, 1 in a network, 1 mapped and 1 planned. 2 are in the Example Data Network.</li>
+    </ol>
+    </div>
+    <div class="fpanel" id="fpanel-pub" data-fpanel="pub" role="tabpanel" aria-labelledby="ftab-pub" hidden>
+    <ol>
+      <li><b>Authors more than data.</b> Of the 5 peer-reviewed papers, 2 used Exampleland data in OMOP; the others have Exampleland authors only. Papers read in the abstract only: 1, to be rechecked.</li>
+    </ol>
+    </div>
+    <div class="fpanel" id="fpanel-study" data-fpanel="study" role="tabpanel" aria-labelledby="ftab-study" hidden>
+    <ol>
+      <li><b>One open call.</b> Of the 2 studies, 1 is looking for data partners now: see the &ldquo;Open calls&rdquo; quick view in the Studies view.</li>
+    </ol>
+    </div>
+    <details class="more">
+      <summary>What the findings suggest</summary>
+    <p><b>For the regional group:</b> ask the people involved to confirm what the map says, starting with the 8 open questions; help the 2 organisations that plan OMOP work get started; reach the 5 organisations with no known OMOP work through the umbrella bodies.</p>
+    <p><b>For researchers:</b> look for study partners among the 8 organisations with known OMOP work and the 3 initiatives open to new partners.</p>
+    </details>
+  </section>
+
+  <!-- SECTORS -->
+
+  <section class="box" id="initsSection">
+    <h2>Initiatives on the map</h2>
+    <p class="sub">Sorted from high to low confidence score. Click an initiative to see it on the map.</p>
+    <div class="cards" id="cards"></div>
+  </section>
+  <section class="box" id="dbsSection">
+    <h2>Databases on the map</h2>
+    <p class="sub">OMOP databases from public sources, from study-proven to planned. A database that exists but is not shown to be in OMOP is not counted.</p>
+    <div class="cards" id="dbCards"></div>
+  </section>
+  <section class="box" id="pubsSection">
+    <h2>Publications on the map</h2>
+    <p class="sub">Peer-reviewed OMOP and OHDSI papers with Exampleland data or an Exampleland author, from the publication searches, each checked in the paper itself (see <code>regional-map/research/PAPER-CHECK-BRIEF.md</code>).</p>
+    <div id="pubList"></div>
+  </section>
+  <section class="box" id="studiesSection">
+    <h2>Studies on the map</h2>
+    <p class="sub">Studies on OMOP data with Exampleland data or partners, and open calls for data partners.</p>
+    <div id="studyList"></div>
+  </section>
+
+  <section class="cols">
+    <div class="box" id="questionsBox">
+      <h2>Open questions for you to contribute to</h2>
+      <ul id="questions"></ul>
+    </div>
+    <div class="box">
+      <h2>What this draft does not show yet</h2>
+      <ul>
+        <li><b>Impact</b>: what the OMOP work produces.</li>
+        <li>Anything not in public sources: plans, contacts and work in progress that only the people involved know. <a class="fb-inline" href="{{feedback.missingSheet}}">Add what you know in the feedback sheet &#8599;</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SOURCES:START (written by tools/score_items.py; edit sources-trust.json, not this block) -->
+  <section class="box" id="sourcesSection">
+    <h2>Sources and how much we trust them</h2>
+    <style>.grade{display:inline-block;min-width:1.5em;padding:1px 5px;border-radius:4px;font-weight:700;font-size:12px;text-align:center;color:#fff}.gA{background:#2e7d4f}.gB{background:#3f6e9e}.gC{background:#1f3a52}.gD{background:#b26a00}.gE{background:#8a8f96}.srctable td{vertical-align:top}.srctable .chk{color:#2e7d4f;font-size:12px;font-weight:700;white-space:nowrap}</style>
+    <p class="sub">Everything on the map, in all four views, gets a confidence score worked out from its sources, so anyone can check it. Each source gets a trust grade. The score counts only sources that back what the map says about the item (its key claim: for a database, that it is in OMOP at the level shown; for a paper, its OMOP role and its link to the region; for a study, its status); a source that only shows the item exists is listed as &ldquo;context&rdquo; and not counted. The score starts from the best such source&rsquo;s value, adds 3 for each further one (at most 6) and 5 if someone involved has confirmed the entry, and stops at 98. A known doubt then moves the score down, always with the reason shown. A score of 95 or more, with a grade A source for the key claim and nothing left to confirm, is marked High confidence. Each side panel on the map shows the sources and the sum.</p>
+    <div class="tablewrap"><table class="bctable srctable"><thead><tr><th scope="col">Grade</th><th scope="col">Value</th><th scope="col">What counts</th><th scope="col">Sources of initiatives</th></tr></thead><tbody>
+      <tr><td><span class="grade gA">A</span> Official record or peer-reviewed</td><td>95</td><td>Official registers and catalogues (data network partner lists, real-world data catalogues, trial registries), EU project records and deliverables, government reports, research funder awards, and peer-reviewed papers.</td><td>4</td></tr>
+      <tr><td><span class="grade gB">B</span> Official site or public scientific output</td><td>85</td><td>The project&#x27;s or organisation&#x27;s own website, news or press release; OHDSI symposium posters, showcases and community call slides; public code (GitHub, Zenodo); preprints.</td><td>4</td></tr>
+      <tr><td><span class="grade gC">C</span> Node record</td><td>70</td><td>The node&#x27;s own dated records: node meetings, calls, notes and trackers. Written down by the node, but not published.</td><td>0</td></tr>
+      <tr><td><span class="grade gD">D</span> Low-trust public source</td><td>60</td><td>Blogs, vendor webinar or marketing pages, vacancy texts and other informal pages.</td><td>0</td></tr>
+      <tr><td><span class="grade gE">E</span> Undated internal list</td><td>50</td><td>Internal lists without a date or author.</td><td>0</td></tr>
+    </tbody></table></div>
+    <div class="tablewrap"><table class="bctable srctable"><thead><tr><th scope="col">On the map</th><th scope="col">What its score rests on</th><th scope="col">With a score</th><th scope="col">High confidence</th><th scope="col">Lowest scores</th></tr></thead><tbody>
+      <tr><td>Initiatives</td><td>Its graded sources; confirmation by someone involved adds 5.</td><td>6 of 6</td><td>3</td><td>Example Study-a-thon (85), OMOP training days (85), Primary–secondary data bridge (85)</td></tr>
+      <tr><td>Organisations</td><td>Its graded facts, each counted as a source; 3 off for each fact without a public source (at most 15). No graded fact, no score.</td><td>14 of 15</td><td>7</td><td>General Hospital (85), Hospital Group (85), Regions Assoc. (85)</td></tr>
+      <tr><td>Databases</td><td>Sources that show it is in OMOP at the level shown.</td><td>4 of 4</td><td>3</td><td>North GP data (85), Example Registry (95), National registers (95)</td></tr>
+      <tr><td>Publications</td><td>The paper itself (A); 10 off when only its abstract could be read.</td><td>5 of 5</td><td>4</td><td>An invented primary care data quality study in… (85), An invented study of a European registry in the… (95), An invented study-a-thon protocol on drug use in… (95)</td></tr>
+      <tr><td>Studies</td><td>Sources for its status: papers and catalogue entries (A), its own repository, protocol or results site (B); for a running or recruiting study a paper only gives context.</td><td>2 of 2</td><td>0</td><td>Example network study on drug use in older adults… (85), Example characterisation study of hospital… (85)</td></tr>
+    </tbody></table></div>
+    <details class="more">
+      <summary>Every initiative, its graded sources and its score (6)</summary>
+      <div class="tablewrap"><table class="bctable srctable"><thead><tr><th scope="col">Initiative</th><th scope="col">Sources and grades</th><th scope="col">How the score is made</th><th scope="col">Score</th></tr></thead><tbody>
+        <tr><td>Example Data Network</td><td><span class="grade gA">A</span> <a href="https://example.org/network/partners">Example Data Network data partner list</a><br><span class="grade gB">B</span> Example Data Network website</td><td>95 for the best source (A); +3 for 1 more source</td><td><b>98</b></td></tr>
+        <tr><td>National OMOP programme</td><td><span class="grade gA">A</span> <a href="https://example.org/council/award">Example Research Council award page</a><br><span class="grade gA">A</span> <a href="https://example.org/report">Example government report</a></td><td>95 for the best source (A); +3 for 1 more source</td><td><b>98</b></td></tr>
+        <tr><td>Registry to OMOP pilot</td><td><span class="grade gA">A</span> <a href="https://example.org/report">Example government report</a></td><td>95 for the best source (A)</td><td><b>95</b></td></tr>
+        <tr><td>Example Study-a-thon</td><td><span class="grade gB">B</span> <a href="https://example.org/studyathon">Example Study-a-thon project page</a></td><td>85 for the best source (B)</td><td><b>85</b></td></tr>
+        <tr><td>OMOP training days</td><td><span class="grade gB">B</span> <a href="https://example.org/university/news">Example University news</a></td><td>85 for the best source (B)</td><td><b>85</b></td></tr>
+        <tr><td>Primary–secondary data bridge</td><td><span class="grade gB">B</span> Example Region North news</td><td>85 for the best source (B)</td><td><b>85</b></td></tr>
+      </tbody></table></div>
+    </details>
+    <p class="sub" id="factsNote">Facts about organisations carry the same letters in their side panel. Of the 17 facts, 16 cite a public source (A 7, B 9) and 1 cites no source yet (?). Those without a grade A or B source are greyed: treat them as leads to check, not as facts. Initiatives with no public source carry a &ldquo;No public source yet&rdquo; label.</p>
+    <p class="sub">OHDSI Exampleland sets the grades and their values in the map&rsquo;s sources-trust.json: published, official sources need the least checking by people, so they count most; blogs count least. Nothing on this map has been confirmed by anyone involved yet, so no item gets the bonus for confirmation. Do you trust a source more or less than its grade says? <a class="fb-inline" href="https://example.org/feedback-sheet/edit#gid=8">Score the sources in the feedback sheet &#8599;</a>: every source on the map has its own row, where you can agree with its grade or suggest another. The map team reviews the scores and updates the grades.</p>
+  </section>
+  <!-- SOURCES:END -->
+
+  <!-- CHANGELOG -->

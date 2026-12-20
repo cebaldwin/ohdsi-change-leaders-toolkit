@@ -9,6 +9,43 @@ would notice gets a line under "Unreleased" in the same commit.
 
 ### Added
 
+- Map: `tools/build_report.py` writes a build report for a new map: every step of the new-region prompt with
+  its status (complete, issues to fix, needs you, skipped, not started), what was done and how long it took,
+  and a to-do list to finish the map. It checks the builder's log against the region files, so a step logged as
+  complete that the audit or the comparison shows is not gets "Issues to fix".
+- Map: opt-in settings in `region.json`, each off unless set, so existing maps build to the same bytes:
+  `changelog` writes a dated "Change log" section (newest day open) with a menu entry; `sectors` groups the
+  categories into sectors, writes a "Who takes part, by sector" Pareto table and adds a Sector filter;
+  `hub.logoOpacity` and `hub.labelOutline` show a logo in its own colours with the name readable over it;
+  `feedback.missingSheet` sends "Know a database that is missing?" to the "Add something missing" tab; and
+  `{{feedback.<key>}}` in an HTML part is filled with that sheet link at build time.
+- Map: `tools/feedback_sheet.py` builds the feedback sheet for any region (a Verify tab per kind of item, Score
+  sources, Answer open questions, Add something missing; dropdowns and colours that survive the upload to Google
+  Sheets), writes its links into the region (`link`), and keeps a live sheet in step with the map, in place
+  (`sync`, `check`). `regional-map/PUBLISHING.md` has the steps to upload, link, share and update a map.
+- Map: `tools/audit.py` checks a region before it is shared: data integrity, the status rule, every number in the
+  texts, dates, each feedback row link, the built page (anchors, duplicate ids, menu targets), and with `--links`
+  every link and DOI (through the doi.org handle API), listing sites that block scripts for a browser check.
+  `tools/parity.py` lists the features a reference region has and a new one lacks, in one command.
+  `tools/checkslib.py` gives a region's `checks.py` helpers that count by the right field.
+- `regional-map/NEW-REGION-PROMPT.md`: a prompt template with placeholders (country, requester, centre label,
+  deadline, scope, names policy, reference region) that walks a new map through set-up, research, publications,
+  checks and hand-over in order, and records every open question as it is found.
+- Map: research scripts for any region in `regional-map/tools/`, with the country settings in a region's
+  `research.json`: `collect_publications.py` (fails loudly when a source is down, and searches full text for the
+  region's own database names), `paper_text.py`, `load_publications.py` (asks to add databases used by a paper
+  that are not on the map) and `score_items.py` (official sources and national domains from `research.json`;
+  keeps approval dates and each file's format; counts the views the map has). `research/PAPER-CHECK-BRIEF.md`
+  asks checkers for the full text and marks "abstract only" papers for a recheck.
+- Map: a second example region, `regions/_full-example`, with invented data and every optional feature: four
+  views, "Report an error" and "Answer" links everywhere, the human verification box, the OHDSI Battle Cards
+  section, key findings with suggestions, sectors, umbrella layer, contact pages, open-to-join, database details,
+  quick views, a change log, a centre logo, its research files and an example feedback sheet. `_starter` stays minimal.
+- Research guides in `regional-map/research/`: `SOURCE-KINDS.md` (the kinds of sources a map should cover, EU-wide
+  ones filled in, a column for the national equivalent, and the standard questions for the regional contact) and
+  `RESEARCH-PLAYBOOK.md` (copy-paste briefs for research agents, the A–E grades and one status rule for every map).
+- Map: `tools/logo_fit.py` computes the `hub.logoBox` that makes a logo as large as the centre circle allows,
+  and the README has a recipe for a logo in the centre (a private first draft may show it; ask the logo owner's OK before sharing the map more widely).
 - Map: optional `hub.labelY` and `hub.labelSize` in `region.json` move and resize the name in the centre circle,
   so a larger logo fits above it. Maps without them look the same as before.
 - Map: an optional third view, **Publications** (`publications.json` in a region folder): bubbles sized by

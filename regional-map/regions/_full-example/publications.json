@@ -1,0 +1,178 @@
+{
+ "about": "Peer-reviewed OMOP and OHDSI papers with data or author organisations from the region, each checked in the paper itself. Written by regional-map/tools/load_publications.py from research/pubcheck; do not edit by hand.",
+ "papers": [
+  {
+   "id": "pub-european-registry-2026",
+   "title": "An invented study of a European registry in the OMOP CDM",
+   "journal": "Example Epidemiology",
+   "year": 2026,
+   "url": "https://example.org/papers/european-registry-2026",
+   "type": "network study",
+   "omop": "data in OMOP",
+   "links": {
+    "orgs": [
+     "exinst",
+     "exuni"
+    ]
+   },
+   "evidence": "Methods: the European Example Rare Disease Registry, converted to the OMOP CDM, is the data source; authors are at the Example Institute of Public Health and Example University.",
+   "read": "full text",
+   "checked": "19 Dec 2026",
+   "grade": "A",
+   "other": "European Example Rare Disease Registry",
+   "note": "The registry includes patients from Exampleland but is run at European level.",
+   "basis": [
+    {
+     "s": "Example Epidemiology, 2026 (full text read)",
+     "g": "A",
+     "u": "https://example.org/papers/european-registry-2026"
+    }
+   ],
+   "score": 95,
+   "scoreWhy": "Score 95 = 95 for the best source (A).",
+   "approved": {
+    "date": "19 Dec 2026",
+    "score": 95
+   }
+  },
+  {
+   "id": "pub-older-adults-protocol-2026",
+   "title": "An invented study-a-thon protocol on drug use in older adults",
+   "journal": "Example Open Protocols",
+   "year": 2026,
+   "url": "https://example.org/papers/older-adults-protocol-2026",
+   "type": "protocol",
+   "omop": "OHDSI tool used",
+   "links": {
+    "orgs": [
+     "exuni",
+     "exinst"
+    ],
+    "inits": [
+     "exstudy"
+    ]
+   },
+   "evidence": "Methods: the protocol was written at the Example Study-a-thon and uses the OHDSI HADES packages; affiliations Example University and Example Institute of Public Health.",
+   "read": "full text",
+   "checked": "19 Dec 2026",
+   "grade": "A",
+   "basis": [
+    {
+     "s": "Example Open Protocols, 2026 (full text read)",
+     "g": "A",
+     "u": "https://example.org/papers/older-adults-protocol-2026"
+    }
+   ],
+   "score": 95,
+   "scoreWhy": "Score 95 = 95 for the best source (A).",
+   "approved": {
+    "date": "19 Dec 2026",
+    "score": 95
+   }
+  },
+  {
+   "id": "pub-statin-network-2025",
+   "title": "An invented network study of statin use across five OMOP data sources",
+   "journal": "Example Journal of Data Science",
+   "year": 2025,
+   "url": "https://example.org/papers/statin-network-2025",
+   "type": "network study",
+   "omop": "data in OMOP",
+   "links": {
+    "dbs": [
+     "umcehr"
+    ],
+    "orgs": [
+     "exumc",
+     "exuni"
+    ],
+    "inits": [
+     "exnet"
+    ]
+   },
+   "evidence": "Methods and Table 1: the Example UMC hospital EHR data, in the OMOP CDM, is one of five data sources.",
+   "read": "full text",
+   "checked": "19 Dec 2026",
+   "grade": "A",
+   "basis": [
+    {
+     "s": "Example Journal of Data Science, 2025 (full text read)",
+     "g": "A",
+     "u": "https://example.org/papers/statin-network-2025"
+    }
+   ],
+   "score": 95,
+   "scoreWhy": "Score 95 = 95 for the best source (A).",
+   "approved": {
+    "date": "19 Dec 2026",
+    "score": 95
+   }
+  },
+  {
+   "id": "pub-registry-mapping-2024",
+   "title": "Mapping the Example Registry to the OMOP CDM: an invented methods paper",
+   "journal": "Example Methods Journal",
+   "year": 2024,
+   "url": "https://example.org/papers/registry-mapping-2024",
+   "type": "method",
+   "omop": "about OMOP",
+   "links": {
+    "dbs": [
+     "exregistry"
+    ],
+    "orgs": [
+     "exregctr"
+    ],
+    "inits": [
+     "exnet"
+    ]
+   },
+   "evidence": "Methods: describes the mapping of the Example Registry to the OMOP CDM; affiliation Example Registry Centre.",
+   "read": "full text",
+   "checked": "19 Dec 2026",
+   "grade": "A",
+   "note": "The acknowledgements thank the Example Data Network for funding the mapping.",
+   "basis": [
+    {
+     "s": "Example Methods Journal, 2024 (full text read)",
+     "g": "A",
+     "u": "https://example.org/papers/registry-mapping-2024"
+    }
+   ],
+   "score": 95,
+   "scoreWhy": "Score 95 = 95 for the best source (A).",
+   "approved": {
+    "date": "19 Dec 2026",
+    "score": 95
+   }
+  },
+  {
+   "id": "pub-primary-care-quality-2023",
+   "title": "An invented primary care data quality study in OMOP",
+   "journal": "Example Medical Informatics",
+   "year": 2023,
+   "url": "https://example.org/papers/primary-care-quality-2023",
+   "type": "single-database study",
+   "omop": "OHDSI tool used",
+   "links": {
+    "orgs": [
+     "exnorth"
+    ]
+   },
+   "evidence": "Abstract: the Data Quality Dashboard was run on primary care data in the OMOP CDM; affiliation Example Region North.",
+   "read": "abstract only",
+   "checked": "19 Dec 2026",
+   "grade": "A",
+   "note": "Only the abstract could be read. The methods may name the data source (possibly the Region North primary care data): recheck.",
+   "basis": [
+    {
+     "s": "Example Medical Informatics, 2023 (abstract read)",
+     "g": "A",
+     "u": "https://example.org/papers/primary-care-quality-2023"
+    }
+   ],
+   "score": 85,
+   "scoreWhy": "Score 85 = 95 for the best source (A), −10: checked in the abstract only."
+  }
+ ]
+}

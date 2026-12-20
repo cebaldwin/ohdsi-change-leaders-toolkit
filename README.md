@@ -44,7 +44,13 @@ open regional-map/dist/_starter.html
 # Start your own region (a region folder can live anywhere, also outside this repository)
 cp -R regional-map/regions/_starter regional-map/regions/my-region
 python3 regional-map/build.py regional-map/regions/my-region
+
+# See every feature, with invented data
+python3 regional-map/build.py regional-map/regions/_full-example
 ```
+
+For a new country's map, fill in [`regional-map/NEW-REGION-PROMPT.md`](regional-map/NEW-REGION-PROMPT.md) and give it to
+Claude Code: it walks through research, papers, the feedback sheet and the audit in order.
 
 To build OHDSI Battle Cards, see [`battle-cards/README.md`](battle-cards/README.md).
 

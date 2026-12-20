@@ -10,10 +10,16 @@ them. One region folder in, one self-contained HTML page out.
 - **Centre:** the node. Clicking it resets all filters.
 - **Side panel:** details, sources, how each item was checked, and the OHDSI Battle Card that fits.
 
-Example: [`regions/_starter`](regions/_starter/), a small region to copy. A node's own region folder can
+Examples: [`regions/_starter`](regions/_starter/), a small region to copy, and
+[`regions/_full-example`](regions/_full-example/), invented data that shows every optional feature (all four views,
+feedback links everywhere, verify box, sectors, change log, centre logo, research files and an example feedback
+sheet in `feedback-sheet/`). Copy `_full-example` for a map that should start complete. A node's own region folder can
 live outside this repository (`build.py path/to/region`), so its data stays with the node.
 
 ## Make a map of your region
+
+For a map that starts complete, with every feature, research, papers, a feedback sheet and an audit, fill in
+[`NEW-REGION-PROMPT.md`](NEW-REGION-PROMPT.md) and give it to Claude Code. By hand:
 
 ```bash
 cp -R regional-map/regions/_starter regional-map/regions/my-region
@@ -45,13 +51,16 @@ website, a Claude artifact). It loads only the IBM Plex fonts from Google Fonts.
 | `data.json` source grades | Optional: `factGrades` on an organisation (one letter per fact, from most to least trusted: A official record or paper, B official site or public scientific output, C internal record of the node, D low-trust page, E undated list, `?` no source cited) shows a small tag after each fact and greys facts without a public source. `sources` on an organisation (a list of `{"s": label, "g": grade, "u": "https://…"}`, `u` optional) adds a linked "Sources" list to its side panel, below the facts (rename the heading with `texts.orgSources`); use it for organisations whose facts don't cite a source, or to link the sources behind them. `verify.searched` on an organisation or initiative (a sentence) shows what a public search found, or that it found nothing, under its check level. `verify.basis` on an initiative (a list of `{"s": source, "g": grade}`) adds a "No public source yet" label when none of its sources is A or B. `verify.grade` on an initiative and `grade` plus `basis` on a database (the grade of the best source) turn on a "Source trust" filter row with chips A to E in both views; `region.json` `gradeDefault` (e.g. `["A", "B"]`) sets which grades show at first (and adds a "Show only trusted" link, renamed with `gradeTrustedLabel`, that resets all filters to those grades), and two tick boxes beside "Map view", "Show only trusted sources" (ticked at first; the `gradeDefault` grades, or A and B without it; rename with `gradeTrustedBox`) and "Show all data sources" (every grade), which set only the Source trust filter, and the Overview tiles add "of which N from trusted sources (A or B)" under the initiative and database counts (reword with `texts.trustedOfWhich`, using `{n}` and `{g}`), and `gradeHelp` adds a note under the row. `region.json` `hideStatusChips` (e.g. `["lead"]`) leaves those OMOP statuses out of the status filter row; organisations with them always show. `hideVerifyFilter: true` drops the Source verification filter row; every level then shows, and side panels still show how each item was checked. `hideProgress: true` drops the checking bar above the map. `hideFilterHint: true` drops the how-to-filter line under the filters, for regions whose intro already explains filtering. Rename the grades with `region.json` `factGrades` (`{"A": {"t": "…"}}`) and the legend with `texts.gradeLegend` |
 | `region.json` `layers` | Optional: turns on organisational layers. `umbrellaCats` lists categories whose organisations count as umbrella bodies; any organisation that others name in `memberOf`, or that has a `memberList`, counts too (such as a hospital group filed under hospitals). Adds a "Level" filter under "Show more filters" (umbrella bodies and groups / individual organisations) and a box in the side panel: an umbrella lists its members on the map with the source of its member list, a member shows "Member of", and each suggests the kind of outreach that fits (awareness and knowledge sharing through umbrellas, hands-on work with individual organisations). Texts: `label`, `tip`, `umbrella`, `single`, `membersTitle`, `memberOfTitle`, `noMembers`, `approachLabel`, `approachUmbrella`, `approachSingle` (with `{umbrellas}`), `searchMemberOf` |
 | `region.json` `startHere` | Optional: a "Quick views" row at the bottom of "Show more filters", with ready-made filter settings. `items` is a list of `{key, label, note}` with `key` one of `meeting` (focuses the search box), `partners` (study partner filter), `join` (initiatives open to new partners that are running or starting), `outreach` (organisations with OMOP work but no member yet); a key whose data is missing is left out. A second click, "Show all" or any filter change ends the preset Add `"before": "<row id>"` (for example `openRow`) to put the row above that filter row instead of at the bottom. |
+| `region.json` `changelog` | Optional: a "Change log" section, written by the build: `{"days": [{"date": "19 Dec 2026", "items": ["What changed, and where it came from.", ...]}, ...]}` (or the list of days on its own), newest first. Each day is a folded block with its number of changes; the newest is open. The section goes where `sections.html` has `<!-- CHANGELOG -->`, or at the end. With a `nav` menu, a "Change log" entry is added (set `"nav": "Other label"`, or `false` for none). Rename the texts with `texts` (`title`, `sub`, `show`). Add a line for every change from the first draft on, in the same change |
+| `region.json` `sectors` | Optional: groups the categories into sectors. `{"map": {"<category id>": "Research", ...}, "order": ["Research", ...]}`; every category needs a sector. The build writes a "Who takes part, by sector" section (a Pareto table: organisations with known OMOP work per sector, largest first, with share, running total and names; "On the map" counts all) where `sections.html` has `<!-- SECTORS -->`, or at the end, and adds a "Sector" filter row under "Show more filters" (`label`, `tip`; `"filter": false` leaves it out). With a `nav` menu, a "Who by sector" entry is added (`"nav"` renames it, `false` drops it). Rename the table texts with `texts` (`title`, `sub`, `sector`, `omop`, `onMap`, `share`, `running`, `names`). The numbers come from the data, so `checks.py` need not repeat them |
+| `{{feedback.<key>}}` in an HTML part | Replaced at build time by that link from `region.json` `feedback` (for example `{{feedback.missingSheet}}`), so the sheet links in `intro.html`, `undermap.html`, `sections.html` and `footer.html` live in one place and `tools/feedback_sheet.py link` updates them all. The build stops if the key is not set |
 | `intro.html` | Text under the title: why the map exists, how to use it, how to give feedback |
 | `undermap.html` | Optional: shown directly under the map, before the member section and `sections.html` (for example "How this map is generated") |
 | `sections.html` | Sections below the map. Keep the elements with `id="bcRows"`, `id="cards"`, `id="dbCards"` and `id="questions"` if you want the cards-per-sector table, the initiative cards, the OMOP database cards (only with `databases[]` in data.json; otherwise its section is removed) and the open questions filled in; leave any of them out to drop that part |
 | `footer.html` | Sources |
 | `publications.json` | Optional: peer-reviewed papers that show the region taking part in OMOP and OHDSI work. Adds a third map view, "Publications" (beside the databases view, whose layout it reuses): each organisation and database gets a bubble sized by its number of papers and the count after its name, and those without papers are greyed. Side panels of organisations, databases and initiatives get a "Publications (n)" part. A `<div id="pubList">` in `sections.html` (inside a `<section>`) becomes the list: filters (title, journal or author, year, type, involvement, database, organisation, initiative), a papers-per-year chart (click a bar to keep that year) and one row per paper with chips that open the database or organisation on the map. Shape: `{"papers": [{"id", "title", "year", "doi" or "url", "journal", "type", "links": {"dbs": [...], "orgs": [...], "inits": [...]}, "evidence", "read", "checked", "other", "note", "authors"}]}`. `links.dbs` are the region's databases used as data sources; `links.orgs` the region's organisations among the authors' affiliations; each paper needs at least one of them, and every id must be on the map (the build stops otherwise). A paper with `links.dbs` counts as "data used", the rest as "authors only". An organisation's count includes papers that used a database it holds. `read` is `full text` or `abstract only`; `evidence` (where the paper shows the link), `other` and `note` show under "How we checked". `region.json` `publications` renames the texts: `dataLabel`, `authorsLabel`, `dataInText`, `authorsInText` (the labels inside a sentence; default: first letter lower-cased), `title`, `overview`, `panelTitle`, `panelNote`, `topDbsTitle`, `topOrgsTitle`, `evidenceLabel`, `otherLabel`; `viewButtons.pub` renames the view button; `feedback.publicationsSheet` (one paper per row, in publications.json order from row 2) adds a "Report an error" link per paper. `authors` (optional, a list of names as in the paper) shows the first three under the title in the list and in the side panels, with `authorKeys` (optional, one per author in the same order, such as `rijnbeek|p`: surname and first initial, lower-case) makes each name a button that lists all papers with that key, and lets the map search find authors (one result per key, with its number of papers), and `orgAuthors` (optional, `{org id: [author positions]}`: the authors whose affiliation on that paper is that organisation) gives an organisation's side panel the number of its own authors and the names with the most papers, and a database's side panel the authors at its holders on the papers that used it (so also list the holders' ids there), and an initiative's side panel the authors at any map organisation on the papers that name it (so also list its members' ids; reword with `publications.mapAuthorsLabel`) (reword the note with `publications.orgAuthorsNote`), makes the list search find authors, and names any matching authors beyond the first three; leave it out to name organisations only |
 | `checks.py` | Optional: keeps the numbers in your text in step with the data. Define `checks(data)` returning a list of `(phrase, value)` pairs, for example `("{} organisations and {} initiatives", (len(data["orgs"]), len(data["initiatives"])))`. After each build, every phrase with `{}` filled in must appear in the page text (tags removed); if one doesn't, the build stops, names it and writes no page |
-| `logo.svg` | Optional. The node's logo, drawn faintly in the centre circle (white, any `viewBox`) |
+| `logo.svg` | Optional. The node's logo, drawn faintly in the centre circle (any `viewBox`; shapes without a `fill` are white). See "A logo in the centre" |
 
 The HTML parts are pasted into the page as they are, so you can use the page's own classes
 (`box`, `sub`, `lede`, `howto`, `fbgrid`, `fbcard`, ...; see `engine/page_template.html` and the
@@ -123,6 +132,9 @@ See [`regions/_starter/region.json`](regions/_starter/region.json) for every fie
   optionally `logoBox` (`[x, y, width, height]` around the centre, default `[-37, -37, 74, 74]`) to nudge the logo.
   Optionally `labelY` (the name's baseline, default `5`) and `labelSize` (font size in px, default `14`), for
   example to move a smaller name down so a larger logo fits above it.
+  Optionally `logoOpacity` (0 to 1; the default is faint, 0.2 in light and 0.16 in dark mode) and `labelOutline`
+  (`true`, or `{"color": "#0E1B26", "width": 3.2}`: a dark outline round the name so it reads on a logo in its own
+  colours). See "A logo in the centre" below.
 - `feedback`: links to a feedback sheet for organisations (`sheet`) and initiatives
   (`initiativesSheet`); `null` hides the feedback links in the panel. Optional `questionsSheet`: a sheet
   tab with one open question per row, in map order from row 2, answers in column D; each open question then gets an
@@ -130,6 +142,10 @@ See [`regions/_starter/region.json`](regions/_starter/region.json) for every fie
   from row 2, with "Is this correct?" in column K; each database card and side panel then links to its row.
   Every card and side panel shows these row links as a "Report an error" button (in a panel, right under the
   title); optional `reportLabel` changes its text.
+  Optional `missingSheet`: the tab for things missing from the map ("Add something missing"). The databases view's
+  "Know a database that is missing or wrong?" opens it (without it, `sheet`), and HTML parts can link it with
+  `{{feedback.missingSheet}}`. `tools/feedback_sheet.py link` sets every one of these keys; `sourcesSheet` (the
+  "Score sources" tab) and `organisationsSheet` are for HTML parts only.
 - `statusLabels`, `verify` and `texts`: wording that names your node.
 - `extraQuestions`: `[["Topic", "question"]]` added to the open questions.
 - `members` (optional): turns on the member layer when some organisations have `"member": true`. Keys:
@@ -144,6 +160,61 @@ See [`regions/_starter/region.json`](regions/_starter/region.json) for every fie
   (`noteLocal`, `noteGeneral`, `noteNone`). Card `"00"` is the blank card, offered when nothing fits.
 
 The starter links to the international cards 01–06 in the shared OHDSI Battle Cards deck.
+
+### A logo in the centre
+
+The centre circle has a radius of 46 (a 3-wide orange ring inside it), so a logo has a circle of radius about 44
+to fill. Recipe, worked out on an earlier map after six rounds by hand:
+
+1. A first draft is a private artifact, so it may show the logo without asking. Ask the logo owner's OK before
+   the map is shared beyond the map team; without it, set `"logo": null`.
+2. Save the logo as `logo.svg` in its own colours (give every shape a `fill`; shapes without one are drawn white).
+   No scripts, no `<style>` hacks: the build refuses scripts, and the settings below replace the style rules.
+3. Size it with `python3 regional-map/tools/logo_fit.py path/to/region/logo.svg`: it measures how far the drawing
+   reaches from the centre of its `viewBox` and prints the `hub.logoBox` that makes it as large as the circle allows.
+4. Set `"logoOpacity": 0.6` (dimmed, so the name reads over it), `"labelOutline": true` (a dark outline round
+   the name), and if needed a smaller name with `labelSize` (for example `11`) and `labelY` to centre it.
+5. Build, look at the map in light and dark mode, and adjust `labelY` by a unit or two if the name sits off-centre.
+
+## Tools for a region
+
+Scripts in [`tools/`](tools/), each with `--help`. All use the standard library, except where noted.
+
+- `feedback_sheet.py` (needs `openpyxl`, see `tools/requirements.txt`): builds the feedback sheet from a region
+  folder, writes its links into `region.json` and `data.json` (`link`), and keeps the live sheet in step with
+  the map (`sync`, `check`). Steps in [`PUBLISHING.md`](PUBLISHING.md).
+- Research pipeline for the Publications view and the scores (country settings in the region's `research.json`:
+  `country`, `pubmedAffiliation`, `dashboardAffiliation`, `nationalDomains`, `officialSources`, `databaseNames`,
+  `language`; see `regions/_full-example/research.json`):
+  - `collect_publications.py REGION`: leads from the map's own DOIs, the OHDSI dashboard, PubMed and a Europe PMC
+    full-text search that includes the region's own database names. A source that does not answer is retried,
+    then reported as FAILED with exit code 2 (never as 0 papers); `--allow-partial` goes on without it.
+    `--record DIR` saves the responses and `--fixtures DIR` replays them offline.
+  - `paper_text.py ID --region REGION`: a paper's metadata, affiliations, abstract and (from PubMed Central) full
+    text, with the lines to check; it ends with `READ: full text (PMC)` or `READ: abstract only`.
+  - [`research/PAPER-CHECK-BRIEF.md`](research/PAPER-CHECK-BRIEF.md): the brief for checker agents and the batch
+    formats; full text whenever it exists, and "abstract only" papers marked for a recheck.
+  - `load_publications.py REGION`: turns checked batches into `publications.json` through the name patterns in
+    `research/patterns.json`, lists what it left out and why, and asks "add <name> as a database node?" for
+    databases a paper used that are not on the map.
+  - `score_items.py REGION`: confidence scores for every item in every view from `sources-trust.json` (A 95 to
+    E 50), and the Sources section between `<!-- SOURCES:START -->` and `<!-- SOURCES:END -->`. Keeps each
+    file's own format and an approval's date while its score is unchanged; a second run changes nothing
+    (`--check` exits 1 if a run would change a file).
+  - `regionio.py`: shared helper for these scripts (JSON in the file's own format, `research.json`).
+- `audit.py`: run before every share and after every batch of changes; `--links` checks every link and DOI,
+  `--sheet` the live feedback sheet. Ends with the checks that need a browser.
+- `parity.py`: what a reference region (default `regions/_full-example`) has that yours lacks: files, settings,
+  fields, sections and menu entries.
+- `build_report.py`: the build report of a new map. `build_report.py REGION log STEP STATUS --note ...` records
+  each step of `NEW-REGION-PROMPT.md` as the build goes (in `research/build-log.json`); `build_report.py REGION`
+  writes `research/BUILD-REPORT.md`: every step's status (complete, issues to fix, needs you, skipped, not
+  started), checked against the files with the audit, the scorer and `parity.py`, and a to-do list to finish the map.
+- `logo_fit.py`: the `hub.logoBox` that makes a logo as large as the centre circle allows.
+- `checkslib.py`: helpers for a region's `checks.py` (`from checkslib import *`; build.py puts `tools/` on the
+  import path): count by the field the text means (`in_network` for one network's databases, not every database
+  at the network level), `views(data)` instead of a fixed number of views, `open_questions`, `status_counts`.
+- `mapshot.py` (needs `playwright`): a picture of just the map, for slides.
 
 ## Keeping some details out of the repository
 

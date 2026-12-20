@@ -557,7 +557,11 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     <span class="label" id="layerRowLabel" tabindex="0" data-tip="Umbrella bodies (federations, associations, hospital groups) reach many organisations at once, which suits awareness and knowledge sharing; hands-on work happens with individual organisations. An umbrella&rsquo;s side panel lists its members on the map."></span>
     <span id="layerChips" class="controls"></span>
   </div>
-  <div class="controls more" role="group" aria-label="Show organisations and initiatives by how they were checked" id="verifyRow">
+<!--@if:sectors-->  <div class="controls more" role="group" aria-labelledby="sectorRowLabel" id="sectorRow" hidden>
+    <span class="label" id="sectorRowLabel" tabindex="0" data-tip="The sector each organisation belongs to, grouped from the map&rsquo;s categories. The table &ldquo;Who takes part, by sector&rdquo; below the map counts them."></span>
+    <span id="sectorChips" class="controls"></span>
+  </div>
+<!--@end:sectors-->  <div class="controls more" role="group" aria-label="Show organisations and initiatives by how they were checked" id="verifyRow">
     <span class="label" tabindex="0" data-tip="How each item was checked: confirmed by people involved, from the node, from public sources only, or still to confirm.">Source verification</span>
     <span id="verifyChips" class="controls"></span>
   </div>
@@ -646,7 +650,12 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   const LKEYS = ['umbrella', 'single'].filter(k => D.orgs.some(o => lKey(o) === k));
   const HASL = !!CFG.layers && LKEYS.length > 1;
   const LLABEL = { umbrella: LY.umbrella || 'Umbrella bodies and groups', single: LY.single || 'Individual organisations' };
-  // ---- open to new partners (optional): it.openTo = {v: open|closed|unknown, note, s, g, u}; contacts: it.contact / o.contact = {s, u}.
+/*@if:sectors*/  // ---- sectors (optional): region.json "sectors" {label, tip, map: {category id: sector}, order: [...]} groups the
+  // categories into sectors; adds a "Sector" filter row under "Show more filters" (build.py draws the sector table).
+  const SC = CFG.sectors || {}, sKey = o => (SC.map || {})[o.cat] || o.cat;
+  const SKEYS = [...new Set([...(SC.order || []), ...D.orgs.map(sKey)])].filter(k => D.orgs.some(o => sKey(o) === k));
+  const HASS = SC.filter !== false && SKEYS.length > 1;
+/*@end:sectors*/  // ---- open to new partners (optional): it.openTo = {v: open|closed|unknown, note, s, g, u}; contacts: it.contact / o.contact = {s, u}.
   const OP = CFG.openTo || {};
   const OPEN = { open: OP.open || 'Open to new partners', closed: OP.closed || 'Not open to new partners', unknown: OP.unknown || 'Not known yet' };
   const oKey = it => (it.openTo && OPEN[it.openTo.v]) ? it.openTo.v : 'unknown';
@@ -812,7 +821,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (!s.size) s.add('aware');
     orgAreas[o.id] = D.areas.map(a => a.id).filter(a => s.has(a));
   });
-  const state = { areas: new Set(D.areas.map(a => a.id)), orgStatus: new Set(D.orgs.map(o => o.status)), orgLink: new Set(['in', 'out']), grade: new Set(), verify: new Set(['confirmed', 'node', 'public', 'toconfirm']), phase: new Set(['running', 'planned', 'ended']), member: new Set(CKEYS), partner: new Set(PKEYS), level: new Set(LKEYS), open: new Set(OKEYS), view: 'init', dbLevel: new Set(DBORDER), dbSrc: new Set(SRCKEYS), sel: null, q: '', hits: null };
+  const state = { areas: new Set(D.areas.map(a => a.id)), orgStatus: new Set(D.orgs.map(o => o.status)), orgLink: new Set(['in', 'out']), grade: new Set(), verify: new Set(['confirmed', 'node', 'public', 'toconfirm']), phase: new Set(['running', 'planned', 'ended']), member: new Set(CKEYS), partner: new Set(PKEYS), level: new Set(LKEYS), open: new Set(OKEYS), /*@if:sectors*/sector: new Set(SKEYS), /*@end:sectors*/view: 'init', dbLevel: new Set(DBORDER), dbSrc: new Set(SRCKEYS), sel: null, q: '', hits: null };
 
   function el(tag, attrs, parent) {
     const e = document.createElementNS(NS, tag);
@@ -953,11 +962,13 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   el('circle', { r: 46, fill: 'var(--navy)' }, hub);
   el('circle', { r: 46, fill: 'none', stroke: 'var(--orange)', 'stroke-width': 3 }, hub);
   // the node's logo (region config, optional), faint behind the name
-  if (CFG.hub.logo) { const mill = el('g', { class: 'hub-mill', 'aria-hidden': 'true' }, hub); mill.innerHTML = CFG.hub.logo; }
+  if (CFG.hub.logo) { const mill = el('g', { class: 'hub-mill', 'aria-hidden': 'true' }, hub); mill.innerHTML = CFG.hub.logo; /*@if:logoOpacity*/mill.style.opacity = CFG.hub.logoOpacity; /*@end:logoOpacity*/}
   const ht = el('text', { class: 'hub-text', 'text-anchor': 'middle', y: CFG.hub.labelY ?? 5 }, hub); ht.textContent = CFG.hub.label;
   if (CFG.hub.labelSize) ht.style.fontSize = CFG.hub.labelSize + 'px';
   ht.setAttribute('fill', 'var(--surface)');
-  nodeA11y(hub, CFG.hub.label + ': show the overview and reset all filters');
+/*@if:labelOutline*/  // hub.labelOutline: a dark outline round the name, so it reads on a logo in its own colours ({color, width} or true)
+  { const lo = CFG.hub.labelOutline === true ? {} : CFG.hub.labelOutline; Object.assign(ht.style, { paintOrder: 'stroke', stroke: lo.color || '#0E1B26', strokeWidth: (lo.width || 3.2) + 'px', strokeLinejoin: 'round' }); }
+/*@end:labelOutline*/  nodeA11y(hub, CFG.hub.label + ': show the overview and reset all filters');
   // the centre resets everything: overview in the panel and every filter option shown (same as Show all)
   const hubReset = () => { select(null); document.getElementById('showAll').click(); };
   hub.addEventListener('click', hubReset);
@@ -1139,7 +1150,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   GKEYS.forEach(k => state.grade.add(k));
   const initVisible = it => (!HASO || state.open.has(oKey(it))) && it.areas.some(a => state.areas.has(a)) && state.verify.has(it.verify.level) && state.phase.has(it.phase) && gradeOk(it.verify.grade);
   const linked = o => D.initiatives.some(it => it.members.includes(o.id));
-  const orgVisible = o => (!HASP || state.partner.has(pKey(o))) && (!HASL || state.level.has(lKey(o))) && (!HASC || cKey(o) === 'lead' || state.member.has(cKey(o))) && state.orgStatus.has(o.status) && state.orgLink.has(linked(o) ? 'in' : 'out') && state.verify.has(o.verify.level);
+  const orgVisible = o => /*@if:sectors*/(!HASS || state.sector.has(sKey(o))) && /*@end:sectors*/(!HASP || state.partner.has(pKey(o))) && (!HASL || state.level.has(lKey(o))) && (!HASC || cKey(o) === 'lead' || state.member.has(cKey(o))) && state.orgStatus.has(o.status) && state.orgLink.has(linked(o) ? 'in' : 'out') && state.verify.has(o.verify.level);
   const orgInits = id => D.initiatives.filter(it => it.members.includes(id));
 
   function highlight(ref) {
@@ -1248,7 +1259,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     if (onCardsFiltered) onCardsFiltered();
     if (onDbCardsFiltered) onDbCardsFiltered();
     const no = D.orgs.filter(orgVisible).length, ni = D.initiatives.filter(initVisible).length;
-    const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3 && (!HASC || state.member.size === CKEYS.length) && (!HASP || state.partner.size === PKEYS.length) && (!HASL || state.level.size === LKEYS.length) && (!HASO || state.open.size === OKEYS.length) && state.grade.size === GKEYS.length && state.dbLevel.size === DBORDER.length && state.dbSrc.size === SRCKEYS.length;
+    const all = no === D.orgs.length && ni === D.initiatives.length && state.areas.size === D.areas.length && state.verify.size === VORDER.length && state.phase.size === 3 && (!HASC || state.member.size === CKEYS.length) && (!HASP || state.partner.size === PKEYS.length) && (!HASL || state.level.size === LKEYS.length) && /*@if:sectors*/(!HASS || state.sector.size === SKEYS.length) && /*@end:sectors*/(!HASO || state.open.size === OKEYS.length) && state.grade.size === GKEYS.length && state.dbLevel.size === DBORDER.length && state.dbSrc.size === SRCKEYS.length;
     const nd = DBS.filter(dbVisible).length;
     document.getElementById('showing').textContent = state.view === 'pub'
       ? `Showing ${pubShown().length} of ${PUBS.length} publications, ${no} organisations and ${nd} OMOP databases.`
@@ -1439,7 +1450,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
     panel.append(h('h3', null, 'Source data (colour)'));
     const sv = h('div', 'legend'); SRCKEYS.forEach(k => { const d = h('div'); d.append(srcDot(k), SRC[k].label + ' (' + DBS.filter(x => x.sources.includes(k)).length + ')'); sv.append(d); }); panel.append(sv);
     panel.append(h('p', 'sub', 'A ring around a database shows its second source type. Organisations keep their place on the rim.'));
-    if (SHEET) { const p = h('p', 'sub'); const a = h('a', 'fb-inline', 'Know a database that is missing or wrong? Tell us in the feedback sheet \u2197'); a.href = SHEET; p.append(a); panel.append(p); }
+    if (/*@if:missingSheet*/FB.missingSheet || /*@end:missingSheet*/SHEET) { const p = h('p', 'sub'); const a = h('a', 'fb-inline', 'Know a database that is missing or wrong? Tell us in the feedback sheet \u2197'); a.href = /*@if:missingSheet*/FB.missingSheet || /*@end:missingSheet*/SHEET; p.append(a); panel.append(p); }
   }
   // A "Publications (n)" part in a side panel: the first few papers, a button for the rest.
   function pubItem(p) {
@@ -1881,7 +1892,13 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
       return s; };
     LKEYS.forEach(k => toggleChip(lChips, state.level, k, lIcon(k), LLABEL[k], D.orgs.filter(o => lKey(o) === k).length));
   }
-  if (HASDB) {
+/*@if:sectors*/  if (HASS) {
+    $id('sectorRow').hidden = false; $id('sectorRowLabel').textContent = SC.label || 'Sector';
+    if (SC.tip) $id('sectorRowLabel').dataset.tip = SC.tip;
+    const sIcon = () => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 16); s.setAttribute('height', 16); s.setAttribute('viewBox', '-8 -8 16 16'); el('rect', { x: -4, y: -4, width: 8, height: 8, rx: 2, fill: 'var(--navy)' }, s); return s; };
+    SKEYS.forEach(k => toggleChip($id('sectorChips'), state.sector, k, sIcon(), k, D.orgs.filter(o => sKey(o) === k).length));
+  }
+/*@end:sectors*/  if (HASDB) {
     $id('viewSwitch').hidden = false;
     const lc = $id('dbLevelChips'); DBORDER.forEach(k => toggleChip(lc, state.dbLevel, k, dbIcon(k), DBLEVEL[k].label, DBS.filter(x => x.level === k).length));
     const sc = $id('dbSrcChips'); SRCKEYS.forEach(k => toggleChip(sc, state.dbSrc, k, srcDot(k), SRC[k].label, DBS.filter(x => x.sources.includes(k)).length));
@@ -1940,7 +1957,7 @@ svg .node.hit text { font-weight: 700; fill: var(--ink); text-decoration: underl
   toggleChip(linkChips, state.orgLink, 'out', linkIcon(false), 'Not in an initiative yet', D.orgs.filter(o => !linked(o)).length);
   // Show all: every filter on. Show only trusted: the same, but source trust back to the region's default grades.
   function resetFilters(trusted) {
-    D.areas.forEach(a => state.areas.add(a.id)); D.orgs.forEach(o => state.orgStatus.add(o.status)); state.orgLink.add('in'); state.orgLink.add('out'); VORDER.forEach(k => state.verify.add(k)); Object.keys(PHASE).forEach(k => state.phase.add(k)); CKEYS.forEach(k => state.member.add(k)); PKEYS.forEach(k => state.partner.add(k)); LKEYS.forEach(k => state.level.add(k)); OKEYS.forEach(k => state.open.add(k)); DBORDER.forEach(k => state.dbLevel.add(k)); SRCKEYS.forEach(k => state.dbSrc.add(k)); GKEYS.forEach(k => state.grade.add(k));
+    D.areas.forEach(a => state.areas.add(a.id)); D.orgs.forEach(o => state.orgStatus.add(o.status)); state.orgLink.add('in'); state.orgLink.add('out'); VORDER.forEach(k => state.verify.add(k)); Object.keys(PHASE).forEach(k => state.phase.add(k)); CKEYS.forEach(k => state.member.add(k)); PKEYS.forEach(k => state.partner.add(k)); LKEYS.forEach(k => state.level.add(k)); /*@if:sectors*/SKEYS.forEach(k => state.sector.add(k)); /*@end:sectors*/OKEYS.forEach(k => state.open.add(k)); DBORDER.forEach(k => state.dbLevel.add(k)); SRCKEYS.forEach(k => state.dbSrc.add(k)); GKEYS.forEach(k => state.grade.add(k));
     if (trusted && GDEF) { state.grade.clear(); GDEF.forEach(k => state.grade.add(k)); }
     document.querySelectorAll('.filterbar .chip').forEach(b => b.setAttribute('aria-pressed', String(b.closest('#gradeChips') ? state.grade.has(b.dataset.key) : true)));
     applyFilters();
