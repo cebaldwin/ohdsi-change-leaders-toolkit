@@ -37,8 +37,9 @@ the suggestions section).
 2. Write `region.json`: titles, byline ("first draft, public sources only, not yet checked by anyone involved",
    with the date), `hub.label` = {NODE}, `sectors` for the region's categories, `nav`, and `research.json`
    (country, PubMed affiliation, national web domains, official source names, national database names).
-3. Logo: only with the logo owner's OK (ask {REQUESTER}; add it as an open question until then). Then follow
-   "A logo in the centre" in `regional-map/README.md` (`tools/logo_fit.py`, `logoOpacity`, `labelOutline`).
+3. Logo: the first draft is a private artifact, so it may show the node's logo without asking. Follow
+   "A logo in the centre" in `regional-map/README.md` (`tools/logo_fit.py`, `logoOpacity`, `labelOutline`). Ask the
+   logo owner's OK only before the map is shared beyond the map team.
 
 ### B. Research (about 30 to 60 minutes, agents in parallel)
 
@@ -47,7 +48,8 @@ the suggestions section).
 5. Run the playbook's briefs in parallel: EU networks and projects, national organisations, OMOP databases with
    their details (size and years, CDM version, networks, studies, access; "Not found in public sources" when
    not found), contact pages (public pages, never a person), and open-to-join status per initiative.
-6. Apply the status rule from the playbook to every organisation, the same way everywhere.
+6. Apply the status rule from the playbook to every organisation, the same way everywhere. On a first draft,
+   leave a status at `none` when the sources don't settle it: early feedback in the sheet sorts it out.
 7. Umbrella bodies: `memberOf` with a source per membership; give `memberList.n` only when a source gives the
    total ("X of Y members"), otherwise leave `n` out.
 
@@ -67,7 +69,7 @@ the suggestions section).
 12. Build: `python3 regional-map/build.py {REGION_FOLDER} -o /tmp/{COUNTRY}.html`.
 13. Feedback sheet: `regional-map/PUBLISHING.md` section 1 (build, upload, check the colours, link, rebuild).
 14. `python3 regional-map/tools/audit.py {REGION_FOLDER} --page /tmp/{COUNTRY}.html --links` and fix every FAIL;
-    look at every WARN. Then the browser checklist it prints: no console errors, every view and Quick view, light
+    look at every WARN (status warnings don't block a first draft: the feedback sheet settles them). Then the browser checklist it prints: no console errors, every view and Quick view, light
     and dark mode, national letters from a plain local server.
 15. `python3 regional-map/tools/parity.py {REGION_FOLDER} {REFERENCE}`: add what is missing, or say in "What this
     draft does not show yet" why it is left out.
@@ -75,7 +77,7 @@ the suggestions section).
 ### E. Hand over
 
 16. Publish as a private Claude artifact; for every later change, update it (PUBLISHING.md section 3).
-17. Tell the requester's contact person what needs a human: who to share the sheet and the map with (PUBLISHING.md
-    section 2), the logo owner's OK, and the open questions for the regional contact (SOURCE-KINDS.md lists the
-    standard ones).
+17. Tell the map's owner what needs a human: sharing the feedback sheet and the map with reviewers, which they
+    do by hand (PUBLISHING.md section 2), and the open questions for the regional contact (SOURCE-KINDS.md lists
+    the standard ones). Ask the logo owner's OK only when the map is to be shared beyond the map team.
 18. Report: the artifact link, the time each part took, what the toolkit lacked (add it to its issues).

@@ -166,7 +166,8 @@ The starter links to the international cards 01–06 in the shared OHDSI Battle 
 The centre circle has a radius of 46 (a 3-wide orange ring inside it), so a logo has a circle of radius about 44
 to fill. Recipe, worked out on an earlier map after six rounds by hand:
 
-1. Ask the logo owner's OK before sharing a map that shows their logo. Until then, keep `"logo": null`.
+1. A first draft is a private artifact, so it may show the logo without asking. Ask the logo owner's OK before
+   the map is shared beyond the map team; without it, set `"logo": null`.
 2. Save the logo as `logo.svg` in its own colours (give every shape a `fill`; shapes without one are drawn white).
    No scripts, no `<style>` hacks: the build refuses scripts, and the settings below replace the style rules.
 3. Size it with `python3 regional-map/tools/logo_fit.py path/to/region/logo.svg`: it measures how far the drawing

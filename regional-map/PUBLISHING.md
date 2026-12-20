@@ -67,8 +67,10 @@ with a new link.
   add their address > Editor). "Anyone with the link" is not needed and exposes the answers.
 - The map is shared separately. For a Claude artifact: open the artifact on claude.ai and use the **Share**
   button at the top right of the artifact page. The artifact pane inside the Claude app has no share setting.
-- Ask the logo owner's OK before you share a map that shows their logo in the centre (see the README's "A logo in
-  the centre"); until then, build with `"logo": null`.
+- Sharing is done by hand, by the map's owner: nothing in the toolkit shares a sheet or a map.
+- A first draft is a private artifact, so it may show the node's logo without asking. Ask the logo owner's OK
+  before the map is shared beyond the map team (see the README's "A logo in the centre"); without it, build with
+  `"logo": null`.
 - A short message for the share dialog (under 300 characters):
 
   > Here is the first draft of the OMOP map of {REGION}, from public sources only. Could you check what you

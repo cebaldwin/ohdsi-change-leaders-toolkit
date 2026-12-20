@@ -41,7 +41,7 @@ would notice gets a line under "Unreleased" in the same commit.
   ones filled in, a column for the national equivalent, and the standard questions for the regional contact) and
   `RESEARCH-PLAYBOOK.md` (copy-paste briefs for research agents, the A–E grades and one status rule for every map).
 - Map: `tools/logo_fit.py` computes the `hub.logoBox` that makes a logo as large as the centre circle allows,
-  and the README has a recipe for a logo in the centre (with the logo owner's OK first).
+  and the README has a recipe for a logo in the centre (a private first draft may show it; ask the logo owner's OK before sharing the map more widely).
 - Map: optional `hub.labelY` and `hub.labelSize` in `region.json` move and resize the name in the centre circle,
   so a larger logo fits above it. Maps without them look the same as before.
 - Map: an optional third view, **Publications** (`publications.json` in a region folder): bubbles sized by
