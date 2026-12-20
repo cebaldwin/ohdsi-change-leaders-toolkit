@@ -353,19 +353,13 @@ BROWSER = """Browser checklist (a script can't do these):
   - click a few "Report an error", "Answer" and tab links: each opens its own row or tab"""
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("region")
-    ap.add_argument("--page", help="the built page to check (default: build one in a temporary folder)")
-    ap.add_argument("--links", action="store_true", help="check every https link and DOI (needs the internet)")
-    ap.add_argument("--sheet", help="the live feedback sheet, downloaded as .xlsx")
-    a = ap.parse_args()
+def run(region, page=None, links=False, sheet=None):
+    """Run every check; return the report and the built page (None when the build stops)."""
     rep = Report()
-    region, cfg, data, errs = load(a.region)
+    region, cfg, data, errs = load(region)
     cfg["_dir"] = str(region)
     check_data(rep, cfg, data, errs)
     check_status(rep, data)
-    page = Path(a.page).read_text(encoding="utf-8") if a.page else None
     if page is None and not errs:
         try:
             page = build_page(region)
@@ -376,14 +370,24 @@ def main():
     check_feedback(rep, cfg, data)
     if page:
         check_page(rep, page)
-    if a.links:
+    if links:
         check_links(rep, region)
-    if a.sheet:
-        check_sheet(rep, region, a.sheet)
+    if sheet:
+        check_sheet(rep, region, sheet)
+    return rep, page
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("region")
+    ap.add_argument("--page", help="the built page to check (default: build one in a temporary folder)")
+    ap.add_argument("--links", action="store_true", help="check every https link and DOI (needs the internet)")
+    ap.add_argument("--sheet", help="the live feedback sheet, downloaded as .xlsx")
+    a = ap.parse_args()
+    rep, _ = run(a.region, Path(a.page).read_text(encoding="utf-8") if a.page else None, a.links, a.sheet)
     code = rep.print()
     print("\n" + BROWSER)
     sys.exit(code)
-
 
 if __name__ == "__main__":
     main()

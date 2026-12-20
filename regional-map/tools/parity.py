@@ -104,37 +104,41 @@ def region(r):
     }
 
 
+def compare(new_dir, ref_dir):
+    """What the reference has and the new region lacks: a list of (group, text) lines."""
+    new, ref = region(new_dir), region(ref_dir)
+    out = []
+    for k, label in (("files", "Files"), ("settings", "region.json settings"), ("sections", "Sections and parts"),
+                     ("menu", "Jump to entries")):
+        out += [(label, x) for x in sorted(ref[k] - new[k])]
+    for kind, f in ref["fields"].items():
+        nf = new["fields"].get(kind, {})
+        total = max(nf.values(), default=0)
+        if f and not nf:
+            out.append((f"Fields of {kind}", "none on this map"))
+            continue
+        out += [(f"Fields of {kind}", f"missing: {k}") for k in sorted(f) if k not in nf]
+        out += [(f"Fields of {kind}", f"on some items only: {k} {nf[k]}/{total}") for k in sorted(f)
+                if k in nf and nf[k] < total and k in EVERY]
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("new")
     ap.add_argument("reference", nargs="?", default=str(HERE.parent / "regions" / "_full-example"))
     ap.add_argument("--strict", action="store_true")
     a = ap.parse_args()
-    new, ref = region(a.new), region(a.reference)
-    missing = 0
+    lines = compare(a.new, a.reference)
     print(f"What {a.reference} has and {a.new} lacks:\n")
-    for k, label in (("files", "Files"), ("settings", "region.json settings"), ("sections", "Sections and parts"),
-                     ("menu", "Jump to entries")):
-        lack = sorted(ref[k] - new[k])
-        missing += len(lack)
-        print(f"{label}: " + (", ".join(lack) if lack else "none missing"))
-    print("\nFields (reference uses it; new region: how many items have it):")
-    for kind, f in ref["fields"].items():
-        nf = new["fields"].get(kind, {})
-        total = max(nf.values(), default=0)
-        if f and not nf:
-            missing += 1
-            print(f"  {kind}: none on this map")
-            continue
-        lack = [k for k in sorted(f) if k not in nf]
-        part = [f"{k} {nf[k]}/{total}" for k in sorted(f) if k in nf and nf[k] < total and k in EVERY]
-        missing += len(lack)
-        if lack or part:
-            print(f"  {kind}: " + "; ".join(x for x in (("missing: " + ", ".join(lack)) if lack else "",
-                                                         ("on some items only: " + ", ".join(part)) if part else "") if x))
+    groups = {}
+    for g, x in lines:
+        groups.setdefault(g, []).append(x)
+    for g, xs in groups.items():
+        print(f"{g}: " + ", ".join(xs))
+    missing = sum(1 for g, x in lines if not x.startswith("on some items only"))
     print(f"\n{missing} feature(s) missing." if missing else "\nNothing missing.")
     sys.exit(1 if a.strict and missing else 0)
-
 
 if __name__ == "__main__":
     main()

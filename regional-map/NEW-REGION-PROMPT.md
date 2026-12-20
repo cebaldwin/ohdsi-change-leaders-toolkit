@@ -28,6 +28,15 @@ you meet goes into `region.json` `extraQuestions` **when you meet it**, not at t
 unconfirmed holders, unchecked search hits, judgement calls (sector grouping, umbrella bodies, use of a logo,
 the suggestions section).
 
+Build log: after each numbered step below, record it, with what you did, how long it took, and anything left
+for later, so the build report at the end can tell the map's owner exactly where the map stands:
+
+    python3 regional-map/tools/build_report.py {REGION_FOLDER} log STEP STATUS --note "..." --minutes N [--todo "..."]
+
+STEP is the step's number with its letter (A1 to E18). STATUS is `complete`, `issues` (done, with something left
+to fix), `needs-you` (waits on a decision or an action of the map's owner), `skipped` (with the reason in
+`--note`) or `not-started`. Log a skipped step too: a step that is not logged shows as "Not started".
+
 ### A. Set up (about 10 minutes)
 
 1. `cp -R regional-map/regions/_full-example {REGION_FOLDER}`. It shows every feature. Replace its invented data,
@@ -80,4 +89,11 @@ the suggestions section).
 17. Tell the map's owner what needs a human: sharing the feedback sheet and the map with reviewers, which they
     do by hand (PUBLISHING.md section 2), and the open questions for the regional contact (SOURCE-KINDS.md lists
     the standard ones). Ask the logo owner's OK only when the map is to be shared beyond the map team.
-18. Report: the artifact link, the time each part took, what the toolkit lacked (add it to its issues).
+    Log the artifact link with step E16: `build_report.py {REGION_FOLDER} log E16 complete --artifact URL`.
+18. Build report: `python3 regional-map/tools/build_report.py {REGION_FOLDER}` writes
+    `{REGION_FOLDER}/research/BUILD-REPORT.md`: every step with its status (complete, issues to fix, needs you,
+    skipped, not started), what was done and found, the time taken, and a to-do list (issues to fix, steps not
+    done, what needs the map's owner, what to do before sharing wider, what was skipped and why). It checks the
+    log against the files: a step logged as complete that the audit, the scorer or the comparison shows is not
+    gets "Issues to fix". Fix what you can, rerun it, then give the map's owner the report with the artifact link,
+    the time each part took, and what the toolkit lacked (add that to the toolkit's issues).

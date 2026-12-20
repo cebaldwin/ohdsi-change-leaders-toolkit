@@ -9,6 +9,10 @@ would notice gets a line under "Unreleased" in the same commit.
 
 ### Added
 
+- Map: `tools/build_report.py` writes a build report for a new map: every step of the new-region prompt with
+  its status (complete, issues to fix, needs you, skipped, not started), what was done and how long it took,
+  and a to-do list to finish the map. It checks the builder's log against the region files, so a step logged as
+  complete that the audit or the comparison shows is not gets "Issues to fix".
 - Map: opt-in settings in `region.json`, each off unless set, so existing maps build to the same bytes:
   `changelog` writes a dated "Change log" section (newest day open) with a menu entry; `sectors` groups the
   categories into sectors, writes a "Who takes part, by sector" Pareto table and adds a Sector filter;
