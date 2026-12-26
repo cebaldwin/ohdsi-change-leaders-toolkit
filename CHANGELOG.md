@@ -9,6 +9,10 @@ would notice gets a line under "Unreleased" in the same commit.
 
 ### Added
 
+- Map: the feedback sheet starts with an "Instructions" tab (find your row, what the colours mean, how to write a
+  correction, what happens next; `build --contact` names who to ask), and `feedback_sheet.py locks` writes the
+  Google Sheets requests that lock the map's text and the map team's columns, so reviewers write only in the
+  orange columns.
 - Map: the build report gives the real wall-clock time of a build, from `build_report.py REGION start` to the
   last logged step, next to the time logged per step, which adds up agents that ran in parallel.
 - Map: `tools/build_report.py` writes a build report for a new map: every step of the new-region prompt with

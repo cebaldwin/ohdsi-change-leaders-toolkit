@@ -25,9 +25,14 @@
     sync REGION LIVE.xlsx      After the map changed: compare the map with the live sheet (File > Download >
                                Microsoft Excel) and write the row changes that bring the sheet in step, in place
                                (same file, same link). Refuses when someone has answered, unless --allow-answered.
+    locks REGION GIDS.json     Write the Google Sheets API requests that lock what reviewers must not change: the
+                               Instructions and Colour key tabs, every header row, and the navy (what the map says)
+                               and grey (map team) columns. Send them with spreadsheets.batchUpdate, for example
+                               with Claude and the Google Sheets connector. Only the sheet's owner can then edit
+                               those cells; reviewers keep the orange columns and can add rows.
     check REGION LIVE.xlsx     Exit 0 when the live sheet is in step with the map (every tab), 1 otherwise.
 
-Tabs: Colour key, Verify initiatives, Verify organisations, Verify databases, Verify publications, Verify studies
+Tabs: Instructions, Colour key, Verify initiatives, Verify organisations, Verify databases, Verify publications, Verify studies
 (only those the region has), Score sources, Answer open questions, Add something missing. Prefilled columns
 (navy headers) say what the map says; answer columns (orange, light yellow cells) are empty, with dropdowns;
 map-team columns are grey. Rows follow the map's order, because the map links to row numbers.
@@ -38,6 +43,9 @@ Lessons built in (from an earlier map):
 - Colour rules are formulas (=$K2="Correct"), never "cell is equal to" rules: the conversion to Google Sheets
   turns a text "equal" rule into a number rule that never matches. After the upload, pick an answer in one row
   of each tab and check that it colours.
+- Reviewers type into the navy columns when nothing stops them, and their corrections then overwrite what the map
+  says. The Instructions tab says where to write, and 'locks' makes the navy and grey columns read-only. The .xlsx
+  carries no locks into Google Sheets, so 'locks' runs after the upload.
 - The map links rows by position, so one new paper moves every later row. sync writes the inserts and rewrites
   that put each item back on its own row, and covers every tab, sources and questions included.
 
@@ -283,7 +291,45 @@ def tabs(region):
     return T, reg
 
 
-def build(region, out, about):
+def instructions(T, reg, about, contact):
+    """The rows of the Instructions tab: (label, text); a label without text is a section heading."""
+    names = ", ".join(t["title"] for t in T if t["key"] is not None)
+    return [
+        (f"How to give feedback on the map: {reg.get('title') or reg['hub']['label']}", None),
+        ("About this draft", about + " Your knowledge matters most where the map is wrong or incomplete. Only tell us "
+         "what is wrong; no need to confirm what is right."),
+        ("1. Find the right row", None),
+        ("Map links", "Every card and side panel on the map has a link that opens its own row here. Or open the tab "
+         f"({names}) and find the name in the first columns."),
+        ("2. Know the column colours", None),
+        ("Navy header", "What the map says now. Locked: please don't type here. Write your change in the orange columns "
+         "instead, so we can see both the map's text and your correction."),
+        ("Orange header", "For you. Type or pick your answer in these columns (light yellow cells)."),
+        ("Grey header", "For the map team (status, score, notes). Locked."),
+        ("3. Suggest a change", None),
+        ("Is this correct?", "Pick " + ", ".join(CORRECT[:-1]) + " or " + CORRECT[-1] + "."),
+        ("Your correction", "Write only what should change, in full. For a new description, write the whole new sentence. "
+         "Example: \"Status on the map: Running (not Planned).\""),
+        ("Stakeholders to add / remove", "Organisations that should be linked to this item, or that should not. One name "
+         "each, separated by commas, preferably the name as it appears on the map."),
+        ("Source or comment", "A link or document that shows it, or the person who can confirm it. Every fact on the map "
+         "needs a source; a correction without one goes on the map as your own statement (grade C)."),
+        ("Your name or organisation", "So we know who to ask if something is unclear."),
+        ("4. Add something new", None),
+        ("Add something missing", "An organisation, initiative, database or paper that is not on the map yet: add a row "
+         "in the tab \"Add something missing\", with a source or contact person if you have one."),
+        ("Answer open questions", "The map lists questions it could not answer from public sources. Answer them in the "
+         "tab \"Answer open questions\"."),
+        ("5. What happens next", None),
+        ("Map team", "We read every row, check it against the source and update the map. The grey status column then "
+         "shows " + ", ".join(STATUS[:-1]) + " or " + STATUS[-1] + ". Needs check means part of it is on the map and the "
+         "rest waits for a source or confirmation; the map's change log says what changed. To add more to a row marked "
+         "Applied to map, write in its orange columns again."),
+        ("Questions?", f"Contact {contact}."),
+    ]
+
+
+def build(region, out, about, contact="the map team"):
     from openpyxl import Workbook
     from openpyxl.comments import Comment
     from openpyxl.formatting.rule import FormulaRule
@@ -293,6 +339,19 @@ def build(region, out, about):
     T, reg = tabs(region)
     fill = lambda c: PatternFill("solid", fgColor=c)
     wb = Workbook(); wb.remove(wb.active)
+    ws = wb.create_sheet("Instructions")
+    for i, (a, b) in enumerate(instructions(T, reg, about, contact), 1):
+        x, y = ws.cell(i, 1, a), ws.cell(i, 2, b)
+        head = b is None
+        x.font = Font(name="Arial", size=12 if i == 1 else 10, bold=head or i == 1, color="FFFFFF" if i == 1 else "000000")
+        x.alignment = y.alignment = Alignment(wrap_text=True, vertical="top")
+        y.font = Font(name="Arial", size=10)
+        if i == 1:
+            ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=2); x.fill = fill(NAVY)
+        elif head:
+            x.fill = y.fill = fill(LGREY)
+    ws.column_dimensions["A"].width = 27; ws.column_dimensions["B"].width = 90
+    ws.sheet_properties.tabColor = ORANGE
     ws = wb.create_sheet("Colour key")
     key = [("Colour key", "What it means", NAVY), ("Column headers", None, None),
            ("Navy header", "What the map says (prefilled, no need to change)", NAVY), ("Orange header", "For you to fill in", ORANGE),
@@ -300,9 +359,9 @@ def build(region, out, about):
            ("Answers and status", None, None), ("Green", "Correct, approved or applied to the map", GREEN),
            ("Light orange", "Needs correction or a check; the correction cells of that row light up too", LORANGE),
            ("Blue", "New, waiting for the map team", BLUE), ("Grey", "Not sure, or not applied", LGREY), (None, None, None),
-           ("How to give feedback", "Find your row (the links on the map open it), pick an answer in \"Is this correct?\" and add "
-            "your correction if something is wrong. Only tell us what is wrong; no need to fill in what is right. Something "
-            "missing from the map? Add it in the tab \"Add something missing\".", None),
+           ("How to give feedback", "See the tab \"Instructions\": find your row (the links on the map open it), pick an "
+            "answer in \"Is this correct?\" and write your correction in the orange columns. The navy and grey columns are "
+            "locked. Something missing from the map? Add it in the tab \"Add something missing\".", None),
            ("About this draft", about, None)]
     for i, (a, b, c) in enumerate(key, 1):
         x, y = ws.cell(i, 1, a), ws.cell(i, 2, b)
@@ -340,7 +399,41 @@ def build(region, out, about):
     wb.save(out)
     print(f"{out}: " + ", ".join(f'{t["title"]} {len(t["rows"])}' for t in T if t["rows"]))
     print("Next: upload it to Google Drive, open it with Google Sheets, turn the support-area columns of the two Verify "
-          "tabs into checkboxes (Insert > Checkbox), pick an answer in one row per tab to check the colours, then run 'link'.")
+          "tabs into checkboxes (Insert > Checkbox), pick an answer in one row per tab to check the colours, then run "
+          "'link' and 'locks'.")
+
+
+def locks(region, gids_file, out):
+    """Google Sheets API requests (spreadsheets.batchUpdate) that lock the Instructions and Colour key tabs, every
+    header row, and the navy and grey columns of each data tab from row 2 down. With no editors listed, only the
+    owner (and whoever sends the requests) can edit them."""
+    T, _ = tabs(region)
+    g = read_json(gids_file)
+    need = ["Instructions", "Colour key"] + [t["title"] for t in T if t["rows"] or t["key"] is None]
+    miss = [x for x in need if x not in g]
+    if miss:
+        sys.exit(f"{gids_file} has no gid for: {', '.join(miss)}")
+    prot = lambda rng, why: {"addProtectedRange": {"protectedRange": {"range": rng, "description": why, "warningOnly": False}}}
+    req = [prot({"sheetId": g[x]}, f"{x} (map team only)") for x in ("Instructions", "Colour key")]
+    for t in T:
+        if t["title"] not in g:
+            continue
+        sid = g[t["title"]]
+        req.append(prot({"sheetId": sid, "startRowIndex": 0, "endRowIndex": 1}, "Headers (map team only)"))
+        runs, j = [], 0
+        while j < len(t["kinds"]):  # runs of columns of one kind: navy "n" or grey "g"
+            k, s = t["kinds"][j], j
+            while j < len(t["kinds"]) and t["kinds"][j] == k:
+                j += 1
+            if k in ("n", "g"):
+                runs.append((s, j, k))
+        for s, e, k in runs:
+            why = "What the map says (map team only)" if k == "n" else "Status and notes for the map team (map team only)"
+            req.append(prot({"sheetId": sid, "startRowIndex": 1, "startColumnIndex": s, "endColumnIndex": e}, why))
+    Path(out).write_text(json.dumps({"requests": req}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"{len(req)} protected ranges written to {out}. Send them as one spreadsheets.batchUpdate on the live sheet "
+          "(Claude with the Google Sheets connector, or the API). Then open the sheet as a reviewer, or check Data > "
+          "Protect sheets and ranges: the orange columns must stay editable.")
 
 
 def write_row(ws, i, r, kinds):
@@ -510,9 +603,14 @@ def main():
     b = sub.add_parser("build", help="write the workbook")
     b.add_argument("region"); b.add_argument("out")
     b.add_argument("--about", default="Every row comes from public sources. Nobody involved has checked it yet.",
-                   help="the 'About this draft' line of the Colour key tab")
+                   help="the 'About this draft' line of the Instructions and Colour key tabs")
+    b.add_argument("--contact", default="the map team", help="who reviewers contact, on the Instructions tab "
+                   "(an organisation or a public role; no personal email)")
     lk = sub.add_parser("link", help="write the sheet links into region.json and data.json")
     lk.add_argument("region"); lk.add_argument("url"); lk.add_argument("gids")
+    lo = sub.add_parser("locks", help="write the Sheets API requests that lock the map's and the map team's columns")
+    lo.add_argument("region"); lo.add_argument("gids")
+    lo.add_argument("--out", default="sheet-locks.json", help="where to write the requests (default sheet-locks.json)")
     s = sub.add_parser("sync", help="plan the row changes that bring a live sheet in step with the map")
     s.add_argument("region"); s.add_argument("live", help="the live sheet, downloaded as .xlsx")
     s.add_argument("--out", default="sheet-sync-plan.json", help="where to write the plan (default sheet-sync-plan.json)")
@@ -522,9 +620,11 @@ def main():
     c.add_argument("region"); c.add_argument("live")
     a = ap.parse_args()
     if a.cmd == "build":
-        build(a.region, a.out, a.about)
+        build(a.region, a.out, a.about, a.contact)
     elif a.cmd == "link":
         link(a.region, a.url, a.gids)
+    elif a.cmd == "locks":
+        locks(a.region, a.gids, a.out)
     elif a.cmd == "sync":
         sync(a.region, a.live, a.out, a.allow_answered, a.apply_to)
     else:

@@ -181,7 +181,8 @@ to fill. Recipe, worked out on an earlier map after six rounds by hand:
 Scripts in [`tools/`](tools/), each with `--help`. All use the standard library, except where noted.
 
 - `feedback_sheet.py` (needs `openpyxl`, see `tools/requirements.txt`): builds the feedback sheet from a region
-  folder, writes its links into `region.json` and `data.json` (`link`), and keeps the live sheet in step with
+  folder (with an Instructions tab first), writes its links into `region.json` and `data.json` (`link`), writes
+  the requests that lock the map's and the map team's columns in the live sheet (`locks`), and keeps the live sheet in step with
   the map (`sync`, `check`). Steps in [`PUBLISHING.md`](PUBLISHING.md).
 - Research pipeline for the Publications view and the scores (country settings in the region's `research.json`:
   `country`, `pubmedAffiliation`, `dashboardAffiliation`, `nationalDomains`, `officialSources`, `databaseNames`,

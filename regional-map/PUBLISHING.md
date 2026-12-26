@@ -11,8 +11,13 @@ folder, so it always matches the map.
 
 ```bash
 python3 -m venv /tmp/sheetenv && /tmp/sheetenv/bin/pip install -r regional-map/tools/requirements.txt
-/tmp/sheetenv/bin/python regional-map/tools/feedback_sheet.py build path/to/region /tmp/region-feedback.xlsx
+/tmp/sheetenv/bin/python regional-map/tools/feedback_sheet.py build path/to/region /tmp/region-feedback.xlsx \
+  --contact "the <node> map team"
 ```
+
+The first tab, "Instructions", tells reviewers how to find their row, what the column colours mean, how to
+write a correction (in the orange columns, never over the map's own text) and what happens next. `--contact`
+names who to ask: an organisation or a public role, never a personal email.
 
 1. Upload the .xlsx to Google Drive and open it with Google Sheets (File > Save as Google Sheets). Give it a
    clear name, for example "<Region> OMOP map (draft) - corrections and suggestions".
@@ -23,7 +28,7 @@ python3 -m venv /tmp/sheetenv && /tmp/sheetenv/bin/pip install -r regional-map/t
    Then clear your test answers.
 4. Write the tab ids to a file: open each tab and copy the number after `#gid=` from the address bar.
    ```json
-   {"Verify initiatives": 123, "Verify organisations": 456, "Verify databases": 789, "Verify publications": 1011,
+   {"Instructions": 0, "Colour key": 1, "Verify initiatives": 123, "Verify organisations": 456, "Verify databases": 789, "Verify publications": 1011,
     "Verify studies": 1213, "Score sources": 1415, "Answer open questions": 1617, "Add something missing": 1819}
    ```
 5. Link the map to the sheet; this writes every `feedback.*` key into `region.json` and every `verify.sheet` row
@@ -34,7 +39,17 @@ python3 -m venv /tmp/sheetenv && /tmp/sheetenv/bin/pip install -r regional-map/t
    HTML parts link the tabs with `{{feedback.initiativesSheet}}`, `{{feedback.missingSheet}}` and so on, so they
    follow. "Know a database that is missing?" and "What this draft does not show yet" go to the "Add something
    missing" tab (`feedback.missingSheet`), never to the organisations tab.
-6. Rebuild the map and click a few "Report an error" links: each must open its own row.
+6. Lock what reviewers must not change: the Instructions and Colour key tabs, the header rows, and the navy
+   (what the map says) and grey (map team) columns. An .xlsx carries no locks into Google Sheets, so this runs
+   on the live sheet:
+   ```bash
+   python3 regional-map/tools/feedback_sheet.py locks path/to/region /tmp/gids.json --out /tmp/locks.json
+   ```
+   Send the requests in `/tmp/locks.json` as one `spreadsheets.batchUpdate` (Claude with the Google Sheets
+   connector does this). Only the sheet's owner can then edit those cells; reviewers keep the orange columns and
+   can add rows. Without the locks, a reviewer types over the map's text, and the sheet no longer shows what the
+   map says (it happened on an earlier map).
+7. Rebuild the map and click a few "Report an error" links: each must open its own row.
 
 Keep the sheet's address and tab ids in the node's own files, not in this repository.
 

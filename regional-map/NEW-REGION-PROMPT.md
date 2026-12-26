@@ -77,7 +77,7 @@ to fix), `needs-you` (waits on a decision or an action of the map's owner), `ski
 11. Key findings and "What the findings suggest" (for the regional group and for researchers), from the map data
     only. Put every number in `checks.py` as a phrase (use `regional-map/tools/checkslib.py`).
 12. Build: `python3 regional-map/build.py {REGION_FOLDER} -o /tmp/{COUNTRY}.html`.
-13. Feedback sheet: `regional-map/PUBLISHING.md` section 1 (build, upload, check the colours, link, rebuild).
+13. Feedback sheet: `regional-map/PUBLISHING.md` section 1 (build with `--contact`, upload, check the colours, link, lock, rebuild).
 14. `python3 regional-map/tools/audit.py {REGION_FOLDER} --page /tmp/{COUNTRY}.html --links` and fix every FAIL;
     look at every WARN (status warnings don't block a first draft: the feedback sheet settles them). Then the browser checklist it prints: no console errors, every view and Quick view, light
     and dark mode, national letters from a plain local server.
